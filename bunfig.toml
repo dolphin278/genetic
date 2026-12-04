@@ -1,0 +1,11 @@
+[test]
+# 100% line and function coverage of the library on Bun (Node also gates
+# branches). Tests, fixtures and the .ts twins of the compiled .js are not
+# library code under measurement.
+coverageThreshold = { lines = 1, functions = 1 }
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["src/tests/**", "src/**/*.ts"]
+
+[fmt]
+# Keep oxfmt's style (vjuga precedent): without it bun fmt prints like Prettier.
+flavor = "oxfmt"

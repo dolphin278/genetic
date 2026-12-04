@@ -1,0 +1,206 @@
+# CI gates (spec §11). Actions pinned by SHA; comments name the release.
+name: ci
+on:
+  push:
+    branches: [master, main, v1-rewrite]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      - run: npm ci
+      - run: npm run lint:fmt
+      - run: npm run lint
+      - run: npm run lint:docs
+      - run: npm run lint:source
+      - run: npm run doc-snippets
+      - run: npm run pack-check
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        checker: [tsc, tsc-rs, bun-check]
+        config:
+          [tsconfig.json, tsconfig.test.json, tsconfig.consumer-strict.json, tsconfig.scripts.json]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      - run: npm ci
+      - if: matrix.checker == 'tsc'
+        run: npx tsc --noEmit -p ${{ matrix.config }}
+      - if: matrix.checker == 'tsc-rs'
+        run: npx tsc-rs --noEmit -p ${{ matrix.config }}
+      - if: matrix.checker == 'bun-check'
+        run: bun check --no-script --no-pretty -p ${{ matrix.config }}
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, runtime: node, node: 22 }
+          - { os: ubuntu-latest, runtime: node, node: 24 }
+          - { os: ubuntu-latest, runtime: node, node: 26 }
+          - { os: ubuntu-latest, runtime: bun, node: 26 }
+          - { os: macos-latest, runtime: node, node: 26 }
+          - { os: macos-latest, runtime: bun, node: 26 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      - run: npm ci
+      - if: matrix.runtime == 'node'
+        run: npm run coverage
+      - if: matrix.runtime == 'bun'
+        run: npm run coverage:bun
+      - if: matrix.runtime == 'node'
+        run: npm run test:fuzz
+        env: { GENETIC_FUZZ_RUNS: "10000" }
+      - if: matrix.runtime == 'bun'
+        run: bun test ./src/tests/fuzz/ --path-ignore-patterns='**/*.ts'
+        env: { GENETIC_FUZZ_RUNS: "10000" }
+
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      stat: ${{ steps.diff.outputs.stat }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then echo "stat=true" >>"$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^src/((Random|BitString|RealVector|Permutation|Selection)\.ts|internal/|tests/stat/)'; then
+            echo "stat=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "stat=false" >>"$GITHUB_OUTPUT"
+          fi
+
+  stat:
+    needs: changes
+    if: needs.changes.outputs.stat == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run test:stat
+
+  golden:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        target: [node-24, node-26, bun, bun-compile, scriptc]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.target == 'node-24' && 24 || 26 }}", cache: npm }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      # scriptc is the pinned devDependency (package.json), so npm ci installs it.
+      - run: npm ci
+      - run: scripts/smoke/run.sh ${{ startsWith(matrix.target, 'node') && 'node' || matrix.target }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-${{ matrix.os }}-${{ matrix.target }}
+          path: scripts/smoke/out/
+
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: scripts/smoke/consumer.sh
+
+  bun-aot:
+    # Non-blocking until a stable Bun documents --aot (spec §11).
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version: canary }
+      - run: npm ci
+      - run: scripts/smoke/run.sh bun-aot
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bun-aot-explain-${{ matrix.os }}
+          path: scripts/smoke/out/bun-aot/*.build.log
+
+  bench-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      - run: npm ci
+      - run: node src/benchmarks/all.bench.ts --smoke
+      - run: bun src/benchmarks/all.bench.ts --smoke
+      - name: e2e programs (bench/, owned by T4)
+        run: |
+          if [ -e bench/driver.ts ]; then node bench/driver.ts --smoke && bun bench/driver.ts --smoke; else echo "bench/driver.ts not present yet"; fi
+
+  alloc:
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [node, bun]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      - run: npm ci
+      - name: A1 allocation gate (src/tests/alloc.test.ts, owned by T4)
+        run: |
+          if [ ! -e src/tests/alloc.test.ts ]; then echo "src/tests/alloc.test.ts not present yet"; exit 0; fi
+          npm run build:test
+          if [ "${{ matrix.runtime }}" = node ]; then node --expose-gc --test src/tests/alloc.test.js; else bun test ./src/tests/alloc.test.js; fi

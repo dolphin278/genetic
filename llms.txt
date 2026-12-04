@@ -1,0 +1,30 @@
+# genetic
+
+> Seeded, typed genetic algorithms for Node.js >= 22 and Bun that also compile to native code with scriptc. Zero runtime dependencies, ESM only.
+> Install: `npm install genetic`
+> There is no root export. Import a module subpath:
+> `import * as GA from "genetic/GA"`
+> The 0.3 callback API (`new Task(options)`) is gone; see MIGRATION.md in the package.
+
+After install, read [AGENTS.md](./AGENTS.md) then one file:
+`node_modules/genetic/src/<Module>.d.ts`.
+
+## Engine
+
+- `genetic/GA`: `GA` — generational or (mu+mu) genetic algorithm over any genome type `G`. `make(config)` returns `Result<Ga<G>, ConfigError>`, `makeExn(config)` throws `RangeError`; required config: `representation`, `sense` ("maximize" | "minimize"), `populationSize`; optional `fitness`, `violation`, `seed` (bigint), `elitism` (default 1), `crossoverRate` (0.9), `mutationRate` (1), `selection` (tournament 2), `replacement`, `nonFinite`, `initial`, `clock`. Drive it with `run(ga, until, hooks)` → `Outcome`, `steps(ga, until)` (generator of `Step`), `ask(ga)` / `fitnessBuffer(ga)` / `tell(ga, fitness, violation)`, or `runAsync(ga, evaluate, until, options)`. Inspect with `population(ga)`, `seed(ga)`, `generation(ga)`. Genomes from `ask`, `Step.best` and `population` are engine-owned; clone before keeping. Use for any optimisation where you can score a candidate.
+- `genetic/Async`: `Async` — `limit(fitness, concurrency)` turns a per-genome async fitness `(genome, signal) => Promise<number>` into the batch evaluator `GA.runAsync` takes, with at most `concurrency` in flight; the first rejection aborts the rest. Use for I/O-bound fitness.
+- `genetic/Stop`: `Stop` — stop conditions as plain data. `generations(n)`, `evaluations(n)`, `target(fitness)`, `stagnation(generations, epsilon)`, `time(ms)`; a list means "stop when any fires", and the first one that fires names `Outcome.stopReason`. Throw `RangeError` on bad input.
+- `genetic/Selection`: `Selection` — parent selection over a lower-is-better score, safe for any fitness sign. `tournament(size)` (default 2), `truncation(fraction)`, `rank(pressure)` (default 1.5), `roulette()`; `validate(s, populationSize)`. Low-level `scratch(capacity)`, `order(...)`, `select(...)` are what the engine calls. Use to change selection pressure.
+
+## Genomes
+
+- `genetic/Representation`: `Representation` — the interface `{ create, clone, crossover, mutate }` the engine uses for a genome type `G`, plus `check(rep, equals, seed, trials)`, a seeded contract test that reports a crossover that modifies or returns a parent, a clone that returns its source or differs from it, and operator throws. Use to evolve your own genome type.
+- `genetic/BitString`: `BitString` — `Uint8Array` genomes of 0/1. `make(config)`, `makeExn(config)` with `length`, mutation `flip` (rate default 1/length), crossover `uniform` (default), `one-point`, `two-point`; helpers `count(bits)`, `parse(s)`, `format(bits)`. Use for subset selection, feature selection, knapsack, OneMax.
+- `genetic/RealVector`: `RealVector` — `Float64Array` genomes inside per-dimension bounds. `make(config)`, `makeExn(config)` with `lower`, `upper`, mutation `polynomial` (default) or `gaussian`, crossover `sbx` (default), `blend` or `uniform`, repair `reflect` (default) or `clamp`; `box(dimension, lower, upper)` builds a config. Use for continuous parameter tuning.
+- `genetic/Permutation`: `Permutation` — `Int32Array` orderings of 0..n-1. `make(config)`, `makeExn(config)` with `size`, mutation `inversion` (default), `swap`, `insert`, `scramble`, crossover `ox` (default), `pmx`, `cx`; `isPermutation(p)`. Use for routing (TSP), scheduling, ordering.
+
+## Support
+
+- `genetic/Random`: `Random` — seeded, splittable random streams (xoshiro256** seeded by SplitMix64) that give identical draws on every runtime. `make(seed)`, `stream(seed, generation, lane)`, `split(rng)`, `entropySeed()`, `float(rng)`, `int(rng, n)`, `chance(rng, p)`, `gaussian(rng)`, `shuffle(rng, a)`. Use inside custom operators; never `Math.random`.
+- `genetic/Result`: `Result` — tuple results `readonly [true, T] | readonly [false, E]`, read with `r[0]`. `ok(value)`, `err(error)`, `configError(code, path, message)`, `orThrow(r)`; `ConfigError` has `code`, `path`, `message`. Structurally compatible with `@dolphin278/vjuga/Result`.
+- `genetic/Problems`: `Problems` — standard test problems with bit-exact results on every runtime. `oneMax(bits)`, `leadingOnes(bits)`, `trap(bits, k)`, `sphere(x)`, `rastrigin(x)`, `rosenbrock(x)`, `ackley(x)`, `knapsackInstance(seed, n)`, `knapsackValue(k, bits)`, `knapsackExcess(k, bits)`, `knapsackOptimum(k)`, `berlin52`, `distanceMatrix(t)`, `tourLength(perm, dist, n)`. Use for demos, tests and benchmarks.

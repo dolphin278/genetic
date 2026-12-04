@@ -1,0 +1,244 @@
+import { it } from "node:test";
+import * as Arb from "@dolphin278/vjuga/Arbitrary";
+import * as Prop from "@dolphin278/vjuga/Property";
+import * as Async from "../../Async.ts";
+import * as GA from "../../GA.ts";
+import * as Selection from "../../Selection.ts";
+import * as Stop from "../../Stop.ts";
+import * as ReferenceGA from "../fixtures/ReferenceGA.ts";
+import * as TinyRep from "../fixtures/TinyRep.ts";
+import { fuzzRuns } from "../fixtures/Ulp.ts";
+
+type G = Float64Array;
+
+interface Case {
+  readonly d: number;
+  readonly size: number;
+  readonly maximize: boolean;
+  readonly selection: Selection.Selection;
+  readonly plus: boolean;
+  readonly elitism: number;
+  readonly crossoverRate: number;
+  readonly mutationRate: number;
+  readonly seed: bigint;
+  /** 0: plain sum; 1: some NaN under "worst"; 2: with violation; 3: negative, flat plateaus. */
+  readonly landscape: number;
+  readonly generations: number;
+}
+
+const rate = Arb.oneOf(Arb.constantFrom(0, 1, 0.5), Arb.float(0, 1));
+const caseArb: Arb.Arbitrary<Case> = Arb.gen((pick) => {
+  const size = pick(Arb.integer(2, 14));
+  const kind = pick(Arb.integer(0, 3));
+  const selection =
+    kind === 0
+      ? Selection.tournament(pick(Arb.integer(1, size)))
+      : kind === 1
+        ? Selection.truncation(pick(Arb.float(0.01, 1)))
+        : kind === 2
+          ? Selection.rank(pick(Arb.float(1, 2)))
+          : Selection.roulette();
+  const plus = pick(Arb.boolean());
+  return {
+    d: pick(Arb.integer(1, 4)),
+    size,
+    maximize: pick(Arb.boolean()),
+    selection,
+    plus,
+    elitism: plus ? 0 : pick(Arb.integer(0, size - 1)),
+    crossoverRate: pick(rate),
+    mutationRate: pick(rate),
+    seed: pick(Arb.bigint(0n, 2n ** 64n - 1n)),
+    landscape: pick(Arb.integer(0, 3)),
+    generations: pick(Arb.integer(0, 8)),
+  };
+});
+
+function fitnessOf(c: Case): (g: G) => number {
+  switch (c.landscape) {
+    case 1:
+      return (g) => (g[0]! < 0.2 ? NaN : TinyRep.sum(g));
+    case 3:
+      return (g) => -Math.floor(TinyRep.sum(g) * 4);
+    default:
+      return TinyRep.sum;
+  }
+}
+
+function violationOf(c: Case): ((g: G) => number) | undefined {
+  return c.landscape === 2 ? (g) => (g[0]! > 0.6 ? 0 : 0.6 - g[0]!) : undefined;
+}
+
+function configOf(c: Case, rep: GA.Config<G>["representation"]): GA.Config<G> {
+  return {
+    representation: rep,
+    sense: c.maximize ? "maximize" : "minimize",
+    populationSize: c.size,
+    fitness: fitnessOf(c),
+    violation: violationOf(c),
+    seed: c.seed,
+    selection: c.selection,
+    replacement: c.plus ? "plus" : "generational",
+    ...(c.plus ? {} : { elitism: c.elitism }),
+    crossoverRate: c.crossoverRate,
+    mutationRate: c.mutationRate,
+    nonFinite: "worst",
+    clock: () => 0,
+  };
+}
+
+function sameNumber(a: number, b: number): boolean {
+  return Object.is(a, b) || (Number.isNaN(a) && Number.isNaN(b));
+}
+
+function close(a: number, b: number): boolean {
+  if (Number.isNaN(a) || Number.isNaN(b)) return Number.isNaN(a) && Number.isNaN(b);
+  return Math.abs(a - b) <= 1e-9 * (1 + Math.abs(a) + Math.abs(b));
+}
+
+function better(c: Case, a: GA.Scored<G>, b: GA.Scored<G>): boolean {
+  // a strictly better than b in the canonical order (invalid = worst)
+  if (a.violation !== b.violation) return a.violation < b.violation;
+  const sa = Number.isFinite(a.fitness) ? (c.maximize ? -a.fitness : a.fitness) : Infinity;
+  const sb = Number.isFinite(b.fitness) ? (c.maximize ? -b.fitness : b.fitness) : Infinity;
+  return sa < sb;
+}
+
+const runs = Math.max(1, Math.floor(fuzzRuns() / 20));
+
+it("G9: the GA step trace equals ReferenceGA on random configs (catches indexing / recycling bugs in the optimised loop)", () => {
+  Prop.assert(
+    caseArb,
+    (c) => {
+      const rep = TinyRep.make(c.d).rep;
+      const ref = ReferenceGA.run(
+        {
+          rep,
+          maximize: c.maximize,
+          size: c.size,
+          fitness: fitnessOf(c),
+          violation: violationOf(c),
+          seed: c.seed,
+          elitism: c.elitism,
+          crossoverRate: c.crossoverRate,
+          mutationRate: c.mutationRate,
+          selection: c.selection,
+          plus: c.plus,
+        },
+        c.generations,
+      );
+      const ga = GA.makeExn(configOf(c, rep));
+      let g = 0;
+      for (const step of GA.steps(ga, [Stop.generations(c.generations)])) {
+        const r = ref[g++]!;
+        const pop = GA.population(ga);
+        const ok =
+          step.generation === r.generation &&
+          step.evaluations === r.evaluations &&
+          step.improved === r.improved &&
+          step.feasible === r.feasible &&
+          step.invalid === r.invalid &&
+          sameNumber(step.best.fitness, r.best.raw) &&
+          step.best.violation === r.best.viol &&
+          TinyRep.equals(step.best.genome, r.best.genome) &&
+          sameNumber(step.bestEver.fitness, r.bestEver.raw) &&
+          TinyRep.equals(step.bestEver.genome, r.bestEver.genome) &&
+          sameNumber(step.worst, r.worst) &&
+          close(step.mean, r.mean) &&
+          close(step.stdev, r.stdev) &&
+          pop.length === r.population.length &&
+          pop.every(
+            (m, i) =>
+              TinyRep.equals(m.genome, r.population[i]!.genome) &&
+              sameNumber(m.fitness, r.population[i]!.raw) &&
+              m.violation === r.population[i]!.viol,
+          );
+        if (!ok) return false;
+      }
+      return g === c.generations + 1;
+    },
+    { numRuns: runs },
+  );
+});
+
+it("G5: bestEver never gets worse; with elitism >= 1 or plus the population best never gets worse (catches elite off-by-one)", () => {
+  Prop.assert(
+    caseArb,
+    (c) => {
+      const ga = GA.makeExn(configOf(c, TinyRep.make(c.d).rep));
+      let prevEver: GA.Scored<G> | undefined;
+      let prevBest: GA.Scored<G> | undefined;
+      const keeps = c.plus || c.elitism >= 1;
+      for (const step of GA.steps(ga, [Stop.generations(c.generations + 4)])) {
+        if (prevEver !== undefined && better(c, prevEver, step.bestEver)) return false;
+        if (keeps && prevBest !== undefined && better(c, prevBest, step.best)) return false;
+        prevEver = step.bestEver;
+        prevBest = { ...step.best, genome: Float64Array.from(step.best.genome) };
+      }
+      return true;
+    },
+    { numRuns: runs },
+  );
+});
+
+function fingerprint(o: GA.Outcome<G>): string {
+  return [
+    o.stopReason,
+    o.generation,
+    o.evaluations,
+    o.best.fitness,
+    o.best.violation,
+    ...o.best.genome,
+  ].join("|");
+}
+
+it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled resolution) for the same seed (catches completion-order dependence)", async () => {
+  await Prop.assertAsync(
+    Arb.tuple(caseArb, Arb.integer(1, 16), Arb.bigint(0n, 2n ** 32n)),
+    async ([c, concurrency, jitterSeed]) => {
+      const rep = TinyRep.make(c.d).rep;
+      const until = [Stop.generations(c.generations)];
+      const viaRun = fingerprint(GA.run(GA.makeExn(configOf(c, rep)), until));
+      const it2 = GA.steps(GA.makeExn(configOf(c, rep)), until);
+      let r = it2.next();
+      while (r.done !== true) r = it2.next();
+      const viaSteps = fingerprint(r.value);
+      const manual = GA.makeExn(configOf(c, rep));
+      const fit = fitnessOf(c);
+      const vf = violationOf(c);
+      let gen = -1;
+      let last: GA.Step<G> | undefined;
+      while (gen < c.generations) {
+        const batch = GA.ask(manual);
+        const f = GA.fitnessBuffer(manual);
+        const v = new Float64Array(batch.length);
+        for (let i = 0; i < batch.length; i++) {
+          f[i] = fit(batch[i]!);
+          v[i] = vf === undefined ? 0 : vf(batch[i]!);
+        }
+        const s = GA.tell(manual, f, v);
+        if (!s[0]) return false;
+        last = s[1];
+        gen = last.generation;
+      }
+      let jitter = Number(jitterSeed % 7919n);
+      const delay = (): number => (jitter = (jitter * 31 + 7) % 7919) % 3;
+      const viaAsync = fingerprint(
+        await GA.runAsync(
+          GA.makeExn({ ...configOf(c, rep), fitness: undefined }),
+          Async.limit(
+            (g: G) => new Promise<number>((res) => setTimeout(() => res(fit(g)), delay())),
+            concurrency,
+          ),
+          until,
+        ),
+      );
+      const manualFp =
+        last === undefined
+          ? ""
+          : [last.bestEver.fitness, last.bestEver.violation, ...last.bestEver.genome].join("|");
+      return viaSteps === viaRun && viaAsync === viaRun && viaRun.endsWith(manualFp);
+    },
+    { numRuns: Math.max(1, Math.floor(runs / 10)) },
+  );
+});

@@ -1,0 +1,77 @@
+/**
+ * pack-check — asserts the npm tarball's file list (spec §11 quality).
+ *
+ * Runs `npm pack --dry-run --json` (which builds through `prepack`) and checks:
+ *   - every public module ships src/<M>.js and src/<M>.d.ts;
+ *   - every internal module ships src/internal/<M>.js and .d.ts (imported by
+ *     the public modules) while package.json keeps "./internal/*" unexported;
+ *   - nothing from src/tests, src/benchmarks, examples, scripts or bench ships;
+ *   - no .ts sources ship (scriptc 0.5.0 cannot compile a package whose .ts
+ *     modules import each other, probe P3), except .d.ts;
+ *   - LICENSE, README.md and package.json ship, and AGENTS.md, llms.txt and
+ *     MIGRATION.md ship whenever they exist in the repository;
+ *   - every docs/*.md ships (AGENTS.md sends agents to node_modules/genetic/docs/).
+ *
+ * Usage: node scripts/pack-check.ts   (exit 0 = file list as expected)
+ */
+import { execFile } from "node:child_process";
+import { access, readdir } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+const ROOT = new URL("..", import.meta.url).pathname;
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await access(join(ROOT, path));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function modules(dir: string): Promise<string[]> {
+  return (await readdir(join(ROOT, dir)))
+    .filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"))
+    .map((f) => f.slice(0, -3));
+}
+
+const { stdout } = await run("npm", ["pack", "--dry-run", "--json", "--ignore-scripts=false"], {
+  cwd: ROOT,
+  maxBuffer: 16 * 1024 * 1024,
+});
+const parsed: unknown = JSON.parse(stdout.slice(stdout.indexOf("[")));
+const entry = Array.isArray(parsed)
+  ? (parsed[0] as { files?: { path: string }[] } | undefined)
+  : undefined; // cast-ok: npm pack --json shape
+const files = new Set((entry?.files ?? []).map((f) => f.path));
+
+const problems: string[] = [];
+const need = (p: string): void => {
+  if (!files.has(p)) problems.push(`missing from tarball: ${p}`);
+};
+for (const m of await modules("src")) {
+  need(`src/${m}.js`);
+  need(`src/${m}.d.ts`);
+}
+for (const m of await modules("src/internal")) {
+  need(`src/internal/${m}.js`);
+  need(`src/internal/${m}.d.ts`);
+}
+for (const p of ["LICENSE", "README.md", "package.json"]) need(p);
+for (const p of ["AGENTS.md", "llms.txt", "MIGRATION.md"]) if (await exists(p)) need(p);
+for (const f of await readdir(join(ROOT, "docs"))) if (f.endsWith(".md")) need(`docs/${f}`);
+for (const p of files) {
+  if (/^(src\/(tests|benchmarks)\/|examples\/|scripts\/|bench\/)/.test(p))
+    problems.push(`must not ship: ${p}`);
+  if (p.endsWith(".ts") && !p.endsWith(".d.ts"))
+    problems.push(`must not ship TypeScript source (probe P3): ${p}`);
+}
+
+if (problems.length > 0) {
+  console.error(`pack-check: ${problems.length} problem(s)`);
+  for (const p of problems) console.error(`  ${p}`);
+  process.exit(1);
+}
+console.log(`pack-check: ok (${files.size} files)`);

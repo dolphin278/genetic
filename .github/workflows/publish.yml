@@ -1,0 +1,29 @@
+# Publish on a v* tag (spec §11, HC §9) through npm Trusted Publisher (OIDC):
+# no npm token is stored; provenance is attached.
+name: publish
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, registry-url: "https://registry.npmjs.org" }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run verify
+      - run: scripts/smoke/run.sh node
+      - run: scripts/smoke/run.sh bun
+      - run: scripts/smoke/run.sh scriptc
+      - run: npx npm@^11 publish --provenance --access public

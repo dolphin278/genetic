@@ -1,0 +1,42 @@
+// 0/1 knapsack with 100 items: the capacity limit is a `violation`, so any
+// feasible solution ranks above every infeasible one (Deb's rules).
+import * as BitString from "genetic/BitString";
+import * as GA from "genetic/GA";
+import * as Problems from "genetic/Problems";
+import * as Stop from "genetic/Stop";
+
+const k = Problems.knapsackInstance(1n, 100);
+const optimum = Problems.knapsackOptimum(k);
+
+const ga = GA.makeExn({
+  representation: BitString.makeExn({ length: 100 }),
+  fitness: (bits) => Problems.knapsackValue(k, bits),
+  violation: (bits) => Problems.knapsackExcess(k, bits),
+  sense: "maximize",
+  populationSize: 100,
+  seed: 11n,
+});
+
+let firstFeasible = -1;
+const out = GA.run(ga, [Stop.target(optimum), Stop.evaluations(50_000)], {
+  onStep: (step) => {
+    if (firstFeasible < 0 && step.feasible > 0) firstFeasible = step.generation;
+  },
+});
+const last = GA.population(ga);
+let feasible = 0;
+for (let i = 0; i < last.length; i++) if (last[i]!.violation === 0) feasible++;
+const percent = Math.round((out.best.fitness / optimum) * 10_000) / 100;
+console.log("capacity " + String(k.capacity) + " optimum " + String(optimum));
+console.log("first feasible member at generation " + String(firstFeasible));
+console.log("final population feasible " + String(feasible) + "/" + String(last.length));
+console.log(
+  "best value " +
+    String(out.best.fitness) +
+    " excess " +
+    String(out.best.violation) +
+    " = " +
+    String(percent) +
+    "% of optimum",
+);
+console.log("stop " + out.stopReason + " after " + String(out.evaluations) + " evaluations");
