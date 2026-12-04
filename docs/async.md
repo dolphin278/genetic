@@ -8,7 +8,7 @@ synchronous; only evaluation is awaited.
 ## `makeAsync` with `Async.limit`
 
 This calls a scoring service of yours at `sim.example`, so CI type-checks it
-but cannot run it. [`examples/async-fitness.ts`](../examples/async-fitness.ts)
+but cannot run it. [`examples/async-fitness.ts`](https://github.com/dolphin278/genetic/blob/master/examples/async-fitness.ts)
 is the runnable version.
 
 ```ts

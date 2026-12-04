@@ -37,14 +37,22 @@ there. It still has 2<sup>100</sup>, about 1.3 × 10<sup>30</sup>, possible
 settings, far too many to try. (In the literature this toy problem is called
 [OneMax](./glossary.md#benchmark-problem).)
 
+**Set up a folder.** 1.0 is not on npm yet: today `npm install genetic`
+installs 0.3.1, an older library whose API is different. Until 1.0 ships,
+follow the [README's "Try it"](../README.md#try-it): it builds 1.0 from the
+`v1-rewrite` branch and installs it into a new `ga-demo` folder. Once 1.0 is
+on npm, an empty folder needs one line:
+
 ```sh
-npm pkg set type=module   # in a fresh `npm init -y` project: genetic is ESM only
-npm install genetic       # once 1.0 is on npm; until then see the README's "Try it"
+npm init -y && npm pkg set type=module && npm install genetic
 ```
 
-1.0 is not on npm yet: today `npm install genetic` installs 0.3.1, whose API
-is different. The [README's "Try it"](../README.md#try-it) shows how to
-install 1.0 from the `v1-rewrite` branch.
+(`type=module` because the package uses `import`, not `require`.)
+
+**Run a snippet.** Save each program below in that folder as `run.ts` and run
+it with `node run.ts` (Node.js 22.18 or later runs TypeScript files as they
+are) or `bun run.ts`. A `!` after a value, as in `batch[i]!`, is TypeScript
+for "this is never undefined", so keep the `.ts` ending.
 
 ## 1. `run`: one call
 
@@ -82,6 +90,9 @@ the last round and the best score:
 target 45 100
 ```
 
+- `GA.makeExn(config)` builds the search. "Exn" means it throws an
+  exception on a bad setting; `GA.make` returns the error as a value instead
+  (see [When something is wrong](#when-something-is-wrong)).
 - `representation` says what an answer is and how to make, copy, mix and
   tweak one ([representation](./glossary.md#representation)). Here: 100
   switches stored as 0s and 1s (a [bit string](./glossary.md#bit-string)).
@@ -89,14 +100,58 @@ target 45 100
   switch from one parent or the other at random.
 - `fitness` scores an answer. `sense: "maximize"` says higher is better
   ([sense](./glossary.md#sense)).
-- `populationSize` is how many answers are held each round.
+- `populationSize` is how many answers are held each round. It and `sense`
+  are required; genetic does not guess them. 100 is a fine start; more
+  explores more per round and costs more per round.
 - `seed` makes the run repeatable: the same seed gives the same run on every
   machine ([seed](./glossary.md#seed)).
-- `until`, the list in the second argument, says when to stop; the run ends
-  when any item fires. Here: the score 100 is reached, or 1,000 rounds pass
+- The list in the second argument says when to stop (the docs call it
+  `until`); the run ends when any item fires. Here: the score 100 is
+  reached, or round 1,000 is done (round 0 scores the random start, so that
+  is 1,000 rounds of breeding)
   ([stop condition](./glossary.md#stop-condition)).
 - `onStep` is called after every round. Return `"stop"` from it to stop early
   (`stopReason` is then `"hook"`).
+- `out.best` is the best answer: `out.best.fitness` its score and
+  `out.best.genome` the answer, a `Uint8Array` of 0s and 1s. Switches are
+  numbered from 0: switch `i` is on when `out.best.genome[i] === 1`.
+
+### A rule that must hold
+
+Add a `violation` function next to `fitness` for rules an answer must never
+break. It returns 0 when the answer obeys them, and more the worse it breaks
+them; an answer with 0 always ranks above one that breaks a rule
+([constraint](./glossary.md#constraint)). At most 60 switches on:
+
+<!-- @run -->
+
+```ts
+import * as GA from "genetic/GA";
+import * as BitString from "genetic/BitString";
+import * as Stop from "genetic/Stop";
+
+const ga = GA.makeExn({
+  representation: BitString.makeExn({ length: 100 }),
+  fitness: (bits) => BitString.count(bits),
+  violation: (bits) => Math.max(0, BitString.count(bits) - 60), // 0 = rule holds
+  sense: "maximize",
+  populationSize: 100,
+  seed: 42n,
+});
+const out = GA.run(ga, [Stop.target(60), Stop.generations(1_000)]);
+const on: number[] = [];
+for (let i = 0; i < 100; i++) if (out.best.genome[i] === 1) on.push(i);
+console.log(String(out.best.fitness), String(out.best.violation), String(on.length));
+```
+
+It prints the best score, its violation and how many switches are on:
+
+```text
+60 0 60
+```
+
+`Stop.target` fires only on an answer whose `violation` is 0, so this stops
+at a best score of 60 with the rule kept.
 
 ## Watch it run
 
@@ -104,8 +159,9 @@ For a search that takes minutes, pass `Progress.reporter()` as the third
 argument instead. It reports the round, how many answers were scored, the
 best score and when it last improved, the gain over the last 10 rounds, the
 speed and the time left, and at the end why the search stopped. This version
-prints every 10 rounds to stdout and leaves out the clock, so its output is
-the same every time:
+prints every 10 rounds to the normal output (stdout) and leaves out the
+clock, so its output is the same every time. "% of budget" is how far the
+run is towards its round limit:
 
 <!-- @run -->
 
@@ -141,9 +197,15 @@ round 40/1,000 | 4% of budget | 4,060 scored | best 99 (found in round 33, 7 rou
 stopped: target reached | round 45 | 4,555 scored | best 100 (found this round) | seed 42
 ```
 
-With no options, `Progress.reporter()` writes to stderr at most once a second,
-adds the clock figures, and switches to JSON Lines when stderr is not a
-terminal. [progress.md](./progress.md) explains every field.
+To use the reporter and your own `onStep` together, combine them:
+`GA.run(ga, until, GA.hooks(Progress.reporter(), { onStep: (step) => { ... } }))`.
+
+With no options, `Progress.reporter()` writes to the error stream (stderr),
+which a terminal shows but `node run.ts > out.txt` does not capture, at most
+once a second, and adds the speed and the time left. When stderr goes to a
+file or another program instead of a terminal, it writes one JSON record per
+line (JSON Lines) for programs to read. [progress.md](./progress.md)
+explains every field.
 
 ## 2. `steps`: your own loop
 
@@ -175,8 +237,8 @@ console.log(r.value.stopReason); // the generator's return value is the Outcome
 It prints each improvement (`new best 63 at 0`, `new best 65 at 2`, …) and
 ends with `new best 100 at 45` and `target`: round 45, as in section 1.
 
-`for (const step of GA.steps(ga, until))` also works; use `next()` as above
-when you want the final `Outcome`.
+`for (const step of GA.steps(ga, [Stop.target(100), Stop.generations(1_000)]))`
+also works; use `next()` as above when you want the final `Outcome`.
 
 ## 3. ask/tell: you score the answers
 
@@ -215,7 +277,9 @@ optimum at generation 45
 Use this when the scoring happens somewhere else: a job queue, another
 process, a person rating answers. The first `ask` hands you every candidate
 answer; later ones hand you only the answers made new in that round. Calling
-`ask` twice before `tell` gives you the same batch again. Stop conditions do
+`ask` twice before `tell` gives you the same batch again. `GA.makeManualExn`
+is `GA.makeManual` that throws on a bad setting, as `GA.makeExn` does for
+`GA.make`. Stop conditions do
 not apply here: you decide when to stop ([ask/tell](./glossary.md#asktell);
 how many new answers a round makes is under
 [elitism](./glossary.md#elitism)).
@@ -250,8 +314,8 @@ minimising. A feasible member always beats an infeasible one
 (`"generations"`, `"evaluations"`, `"target"`, `"stagnation"`, `"time"`,
 `"hook"` or `"aborted"`), `generation`, `evaluations`, `elapsedMs` and `seed`.
 
-Store `seed` with your result. Running the same config with that seed
-reproduces the run exactly ([determinism.md](./determinism.md)).
+Store `seed` with your result. Running the same config and fitness with that
+seed, on the same genetic version, reproduces the run exactly ([determinism.md](./determinism.md)).
 
 ## When something is wrong
 
@@ -260,7 +324,8 @@ reproduces the run exactly ([determinism.md](./determinism.md)).
   `makeManual` is a compile error too.
 - A bad config: `makeExn` throws `RangeError` with a message naming the field
   and the value, and `cause` holding a `ConfigError` (`code`, `path`,
-  `message`). `GA.make` returns it as `[false, error]` instead.
+  `message`). `GA.make` returns it as `[false, error]` instead, and
+  `[true, ga]` when the config is valid.
 - Fitness returned NaN or ±Infinity: `run` throws `RangeError` naming the
   generation and batch index. Set `nonFinite: "worst"` to rank such members
   last instead.

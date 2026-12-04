@@ -6,7 +6,7 @@
  * `Math.log/exp/pow/cos` may differ by an ulp between V8, JavaScriptCore and
  * the libm a scriptc binary links, which forks a seeded run.
  *
- * Internal design: fdlibm algorithms re-expressed with `+ - * /`,
+ * Internal design: fdlibm algorithms re-expressed with `+ - * / %`,
  * `Math.floor` and `Math.abs` only. Exponent extraction and `2^k` scaling
  * multiply by exact powers of two (2^±64 jumps, then a 2^±63 table), so no
  * typed-array aliasing is needed. `normK` is module scratch for `normalize`.

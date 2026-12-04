@@ -109,7 +109,7 @@ stay.
 
 The one-per-second throttle reads the engine clock, so a run with an
 injected `Config.clock` is throttled, timed and forecast on that clock.
-[`examples/progress.ts`](../examples/progress.ts) uses a simulated clock
+[`examples/progress.ts`](https://github.com/dolphin278/genetic/blob/master/examples/progress.ts) uses a simulated clock
 (each score "takes" 5 ms) to show speed and ETA in a reproducible output.
 
 ## Determinism and golden files

@@ -43,6 +43,9 @@ of it the compilers the test suite checks against); the programs themselves
 need only `npm run build`, which turns the library's TypeScript into the
 JavaScript they import.
 
+Each program writes its result to the normal output (stdout) and a live
+progress report to the error stream (stderr); a terminal shows both.
+
 Add `--html delivery.html` to also write a page with charts, or
 `--svg delivery.svg` for the picture alone.
 Both files work offline and follow your light or dark theme. Without these
@@ -71,8 +74,8 @@ takes about a fifth of a second. With other seeds the search can stop a point
 or two short; the check line then says how close it got.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./img/story-packing-dark.svg">
-<img src="./img/story-packing.svg" width="360" alt="Every item as a bar of its size in litres, with its score: 47 packed items in blue, from the tent and first-aid kit down to the road atlas, and 13 items left at home in grey, such as the cool box and the inflatable kayak.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-packing-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-packing.svg" width="360" alt="Every item as a bar of its size in litres, with its score: 47 packed items in blue, from the tent and first-aid kit down to the road atlas, and 13 items left at home in grey, such as the cool box and the inflatable kayak.">
 </picture>
 
 ```sh
@@ -110,8 +113,8 @@ of a second. The terminal shows a text map of the first route and the last
 one, and the stops in order.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./img/story-delivery-dark.svg">
-<img src="./img/story-delivery.svg" width="830" alt="Four maps of the same 39 addresses. Round 0: a tangle of crossing lines, 126 km. Round 50: 73.1 km. Round 200: 53.7 km. Final, round 1042: a clean loop, 43 km.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-delivery-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-delivery.svg" width="400" alt="Four maps of the same 39 addresses. Round 0: a tangle of crossing lines, 126 km. Round 50: 73.1 km. Round 200: 53.7 km. Final, round 1042: a clean loop, 43 km.">
 </picture>
 
 ```sh
@@ -145,15 +148,18 @@ there are 21 shifts: 28 × 28 × … (21 times), a 31-digit number of rotas. A
 computer checking a billion a second would need 5,640 times the age of the
 universe.
 
-**What genetic did:** the best random rota broke 11 must-rules. By round 29
-it broke none. By round 86 it missed the wishes by 6 points, and the
-search stopped after 300 more rounds without improving: 77,014 rotas scored in
-about a third of a second. The terminal prints the finished rota and each
-person's shifts next to what they asked for.
+**What genetic did:** the best random rota broke 11 must-rules. By round 16
+it broke none. By round 212 it met every wish too, and the search stopped
+after 300 more rounds without improving: 102,088 rotas scored in about a
+third of a second. The terminal prints the finished rota and each
+person's shifts next to what they asked for. Results vary by seed: over seeds
+1 to 10, every must-rule held by round 12 to 29, and the final rota missed
+the wishes by 1 to 9 points. The program uses seed 14, one of the better
+runs.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./img/story-shifts-dark.svg">
-<img src="./img/story-shifts.svg" width="400" alt="The week's rota as a 7-by-3 grid of names, an asterisk marking who has keys, and a chart of broken must-rules falling from 11 in round 0 to 0 by round 29.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-shifts-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-shifts.svg" width="400" alt="The week's rota as a 7-by-3 grid of names, an asterisk marking who has keys, and a chart of broken must-rules falling from 11 in round 0 to 0 by round 16.">
 </picture>
 
 ```sh
@@ -167,10 +173,12 @@ which hour.
 
 **Under the hood:** the rota is a custom
 [representation](./glossary.md#representation) written in the example (a
-`Representation<Int32Array>`: how to make, copy, mix and tweak a rota). The
-must-rules are counted by `violation`, so a rota that breaks one always ranks
-below one that breaks none; the wishes are the
-[fitness](./glossary.md#fitness), minimised. In the progress lines, "breaks
+`Representation<Int32Array>`: how to make, copy, mix and tweak a rota). For
+your own rota, a simpler start needs no custom code: one yes/no per (person,
+shift) as a [bit string](./glossary.md#bit-string) (`genetic/BitString`),
+with the must-rules counted in `violation`. The must-rules are counted by
+`violation`, so a rota that breaks one always ranks below one that breaks
+none; the wishes are the [fitness](./glossary.md#fitness), minimised. In the progress lines, "breaks
 rules by N" means N must-rules are still broken
 ([constraint](./glossary.md#constraint)).
 
@@ -186,14 +194,16 @@ circles that is 655,360<sup>50</sup>, a 291-digit number.
 
 **What genetic did:** the search kept 50 candidate stacks for 3,000 rounds.
 Nobody told it where the eyes are; the score alone, how alike the stack and
-the picture look, pulled the circles into place. The best stack went from 67.8%
-alike to 90.6% alike, after 150,050 stacks scored in about 3.6 seconds. The
+the picture look, pulled the circles into place. The best stack went from 68.8%
+alike to 95.9% alike, after 150,050 stacks scored in about 3.6 seconds. The
 terminal draws the picture and the best stack at rounds 0, 100, 1,000 and
-3,000 with characters.
+3,000 with characters. Results vary by seed: over seeds 1 to 10 the start
+was 67.4% to 73% alike and the end 89.2% to 95.9%. The program uses seed 5,
+the best of those ten.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./img/story-picture-from-shapes-dark.svg">
-<img src="./img/story-picture-from-shapes.svg" width="704" alt="The target smiley, then the best stack of circles at rounds 0, 100, 1,000 and 3,000: random grey blobs become a recognisable smiley.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-picture-from-shapes-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-picture-from-shapes.svg" width="408" alt="The target smiley, then the best stack of circles at rounds 0, 100, 1,000 and 3,000: random grey blobs become a recognisable smiley.">
 </picture>
 
 ```sh
@@ -228,14 +238,16 @@ score is out of 80, a ceiling no brain reaches, because two of the tests start
 with the cart off-centre.
 
 **What genetic did:** with 50 candidate brains for 100 rounds, the best score
-went from 32.1 to 77.9, after 4,950 brains were tested, in about two thirds of a
-second. The best brain of round 0 keeps the pole up only by leaning hard while
-its cart drifts towards the end of the track; the final brain stays near the
-centre and recovers from the gust. The terminal plays both as a text film.
+went from 3.9 to 78.2, after 4,950 brains were tested, in about two thirds of a
+second. The best brain of round 0 lets the pole fall within a third of a
+second; the final brain keeps it up for all 20 seconds, near the centre of the
+track, and recovers from the gust. The terminal plays both as a text film.
+Results vary by seed: over seeds 1 to 10 the best random brain scored 3.4 to
+36.3, and the best after 100 rounds 77.7 to 78.2. The program uses seed 1.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./img/story-balance-a-pole-dark.svg">
-<img src="./img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge, leaning right, with the 12-degree fall limits dashed; the best score per round climbing from 32.1 to 77.9 out of 80; and the pole's lean over 20 seconds for the best brain of round 0 and of round 100. The first brain's pole leans hard while its cart drifts towards the end of the track. The final brain's pole stays near upright, swings when the gust hits at 10 seconds and settles again.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-balance-a-pole-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge, leaning right, with the 12-degree fall limits dashed; the best score per round climbing from 3.9 to 78.2 out of 80; and the pole's lean over 20 seconds for the best brain of round 0 and of round 100. The first brain's pole falls within a third of a second. The final brain's pole stays near upright, swings when the gust hits at 10 seconds and settles again.">
 </picture>
 
 ```sh
@@ -279,8 +291,8 @@ rather than squared ones, so the three junk readings cannot drag the curve
 towards them: choosing the scoring rule is up to you.
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./img/story-guess-the-formula-dark.svg">
-<img src="./img/story-guess-the-formula.svg" width="400" alt="Scale readings in kilograms over 3 seconds with three junk points far below, the fitted curve through the rest, and its dashed forecast to 6 seconds settling at 72.1 kg.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-guess-the-formula-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-guess-the-formula.svg" width="400" alt="Scale readings in kilograms over 3 seconds with three junk points far below, the fitted curve through the rest, and its dashed forecast to 6 seconds settling at 72.1 kg.">
 </picture>
 
 ```sh
@@ -304,11 +316,21 @@ The stories are long because they print maps, films and pictures. The search
 itself is a few lines. This program seats 40 wedding guests at 5 tables of 8
 so that the 15 couples sit together and 16 pairs of relatives sit apart: about
 6.4 × 10<sup>23</sup> ways to split the guests, two million years at a billion
-a second. It has no picture code, so you can copy it as it is
-([`examples/seating.ts`](../examples/seating.ts)) and change the three
-numbered parts: (1) what an answer is, (2) how to score it, (3) when to stop.
+a second. It has no picture code, so you can copy it as it is and change the
+three numbered parts: (1) what an answer is, (2) how to score it, (3) when to
+stop.
 
-<!-- @run @same-as examples/seating.ts -->
+Save it as `seating.ts` in a folder set up as in the
+[README's "Try it"](../README.md#try-it) and run `node seating.ts` (Node.js
+22.18 or later) or `bun seating.ts`. The plan goes to the normal output
+(stdout); the live progress report goes to the error stream (stderr), so
+`node seating.ts > plan.txt` saves only the plan. With stderr sent to a file,
+the report is one JSON record per line; [progress.md](./progress.md) explains
+its fields. In the repository the same program is
+[`examples/seating.ts`](https://github.com/dolphin278/genetic/blob/master/examples/seating.ts), plus a fingerprint line
+for the repository's own tests.
+
+<!-- @run -->
 
 ```ts
 import * as GA from "genetic/GA";
@@ -393,8 +415,12 @@ To adapt it, keep the shape and swap the parts:
   ([scale](#read-a-wobbling-scale-early), [pole](#balance-a-pole-on-a-cart)).
 
 The score is any function that takes an answer and returns a number. Rules
-that must never break can go in a separate `violation` function, as in
-[shifts](#write-a-week-of-shifts). In each story, the part to copy is the
+that must never break can go in a separate function next to `fitness`,
+`violation: (answer) => number`: it returns 0 when every rule holds and more
+the worse they are broken, and an answer with 0 always ranks above one that
+breaks a rule ([shifts](#write-a-week-of-shifts) does this). `Stop.target`
+fires only on an answer whose violation is 0, so a run never stops at a
+target score that breaks a rule. In each story, the part to copy is the
 `GA.makeExn` call (what an answer is and how to score it) and the `GA.run`
 call (when to stop); the rest prints the report and the pictures.
 
@@ -402,15 +428,16 @@ call (when to stop); the rest prints the report and the pictures.
 
 Every program above reports its progress while it searches: the round, how
 many answers have been scored, the best score so far, when it last improved
-and how much it gained over the last 10 rounds. Packing, delivery and shifts
+and how much it gained over the last 10 rounds. "% of budget" says how far
+the run is towards its round limit. Packing, delivery and shifts
 print those lines with the rest of their output and leave out the clock, so
 their text never changes. The other three use plain `Progress.reporter()`, as
 your own program would: it writes to stderr and adds the speed, the time so
 far and the time left ([progress.md](./progress.md);
-[`examples/progress.ts`](../examples/progress.ts) shows both formats).
+[`examples/progress.ts`](https://github.com/dolphin278/genetic/blob/master/examples/progress.ts) shows both formats).
 
 ## Feature examples
 
-The programs in [`examples/`](../examples) each show one part of the API, and
+The programs in [`examples/`](https://github.com/dolphin278/genetic/blob/master/examples) each show one part of the API, and
 use the technical terms. They report their progress on stderr too, with
 plain `Progress.reporter()`, so their printed output stays the same. The [README](../README.md#examples) lists them.

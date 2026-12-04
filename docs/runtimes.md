@@ -10,24 +10,26 @@ bytes on all of them ([determinism.md](./determinism.md)).
 From `scripts/smoke/README.md` (probed 2026-12-04 on macOS arm64; Linux by the
 CI `golden` job).
 
-| target                | version checked                      | how it is checked                                                       | blocking in CI |
-| --------------------- | ------------------------------------ | ----------------------------------------------------------------------- | -------------- |
-| Node.js               | 22, 24, 26 (tests); 24, 26 (goldens) | unit, property and golden tests                                         | yes            |
-| Bun                   | 1.4.4 (local), `.bun-version` (CI)   | unit, property and golden tests                                         | yes            |
-| `bun build --compile` | same Bun                             | golden tests                                                            | yes            |
-| scriptc native        | 0.5.0                                | golden tests, and `scriptc coverage --fail-on dynamic` on every example | yes            |
+| target                      | version checked                      | how it is checked                                                       | blocking in CI                           |
+| --------------------------- | ------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------- |
+| Node.js                     | 22, 24, 26 (tests); 24, 26 (goldens) | unit, property and golden tests                                         | yes                                      |
+| Bun                         | 1.4.4 (local), `.bun-version` (CI)   | unit, property and golden tests                                         | yes                                      |
+| `bun build --compile`       | same Bun                             | golden tests                                                            | yes                                      |
+| scriptc native              | 0.5.0                                | golden tests, and `scriptc coverage --fail-on dynamic` on every example | yes                                      |
+| Bun AOT (`--compile --aot`) | 1.4.6-canary.1                       | golden tests                                                            | no, until a stable Bun documents `--aot` |
 
 `--fail-on dynamic` fails only when a likely-hot function uses untyped values
 (SC6101). It does not require zero dynamic-tier statements: built from source,
-each example has 9 to 29 (`scripts/smoke/run.sh scriptc` prints the count per
+each example has 15 to 31 (`scripts/smoke/run.sh scriptc` prints the count per
 file), all on error-message, config-validation and opaque-handle paths.
-| Bun AOT (`--compile --aot`) | 1.4.6-canary.1 | golden tests | no, until a stable Bun documents `--aot` |
 
 "Golden" means each of the 23 golden programs (the 10 `examples/`, the 6
 `examples/stories/` and 7 probes in `scripts/smoke/probes/`) prints its
-committed `.out` byte for byte. Last local run, 2026-12-04 on macOS arm64
-with Node 26.14, Bun 1.4.4, scriptc 0.5.0 and Bun 1.4.6-canary.1: 23 of 23 on every
-target, `bun-aot` included.
+committed `.out` byte for byte; each example's output ends with a
+`fingerprint` line that hashes every bit of its run. Last local run, 2026-12-05 on macOS arm64 with Node
+26.14, Bun 1.4.4 and scriptc 0.5.0: 23 of 23 on node, bun, bun-compile and
+scriptc. `bun-aot` last passed 23 of 23 on 1.4.6-canary.1 on 2026-12-04,
+before the fingerprint lines were added.
 
 ## Node.js
 

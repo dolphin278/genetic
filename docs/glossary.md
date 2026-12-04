@@ -156,6 +156,10 @@ mix:
 
 **Also called:** recombination, mixing.
 
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
+
 ### Deterministic
 
 Giving the same result every time for the same input. genetic is
@@ -279,6 +283,10 @@ the search.
 **Also called:** fitness function, objective, objective function, score, cost
 (when lower is better).
 
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
+
 ### Fitness landscape
 
 A picture of all possible answers laid out like terrain, with each answer's
@@ -315,6 +323,10 @@ stays. Generation 0 is the starting population, scored.
 
 **Also called:** round, iteration.
 
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
+
 ### Generational replacement
 
 The default rule for who survives a round: the children replace the whole
@@ -342,6 +354,10 @@ cross them, repeat.
 [learn.md](./learn.md) has the history.
 
 **Also called:** GA.
+
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
 
 ### Genetic programming
 
@@ -488,6 +504,10 @@ Each preset chooses how:
 
 **Also called:** tweak, small random change.
 
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
+
 ### Operator
 
 One of the functions that make new answers from old ones: [crossover](#crossover)
@@ -539,6 +559,10 @@ more of the possibilities each round but cost more per round.
 
 **In genetic:** `populationSize` (required; 100 is a fine start),
 `GA.population`.
+
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
 
 ### Progress report
 
@@ -593,6 +617,10 @@ See [representations.md](./representations.md).
 
 **Also called:** encoding.
 
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
+
 ### Schema
 
 In the theory of genetic algorithms, a pattern shared by many bit strings, such
@@ -646,6 +674,10 @@ get a chance.
 
 **Also called:** parent selection, tournament, tournament selection, roulette,
 roulette selection, truncation selection, rank selection.
+
+**Learn more:** the first item of
+[learn.md](./learn.md#start-here-no-background-needed), a free chapter that
+builds a genetic algorithm step by step in JavaScript.
 
 ### Selection pressure
 

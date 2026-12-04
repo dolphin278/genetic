@@ -61,8 +61,8 @@ JavaScript engines do not promise the same last bit from `Math.log`,
 `Math.exp`, `Math.pow` or `Math.cos`, and native compilers link their own math
 library. One differing bit in a mutation step changes every later generation.
 genetic therefore computes these functions itself, in an internal module
-(`internal/DetMath`) built only from `+ - * /`, `Math.sqrt`, `Math.floor`,
-`Math.round`, `Math.abs` and comparisons, which IEEE 754 defines exactly.
+(`internal/DetMath`) built only from `+ - * / %`, `Math.floor`, `Math.abs`
+and comparisons, which IEEE 754 and the ECMAScript spec define exactly.
 Gaussian draws, bit-flip skipping, SBX, polynomial mutation and the test
 problems in `genetic/Problems` all use it.
 
@@ -89,11 +89,16 @@ needs all of them.
 
 ## The golden-file workflow
 
-Each `examples/*.ts` has a committed `examples/*.out`. CI runs every example
+Each `examples/*.ts` and `examples/stories/*.ts` has a committed `.out`. CI runs every example
 on every target and compares the output with the `.out` byte for byte
 (`scripts/smoke/run.sh`). Use the same pattern for your own project:
 
 1. Write a program with a fixed seed that prints scalars with `String(x)`.
+   Rounded output can hide a difference in the last bit, so also print a hash
+   of the full 64 bits of the numbers that matter (this repository's examples
+   end with a `fingerprint` line: FNV-1a over every round's best-so-far
+   fitness and the final population, from
+   [`examples/visual/fingerprint.ts`](https://github.com/dolphin278/genetic/blob/master/examples/visual/fingerprint.ts)).
 2. Run it once and commit its output as the expected file.
 3. In CI, run it on each runtime you ship and `diff -u` the output against the
    expected file.

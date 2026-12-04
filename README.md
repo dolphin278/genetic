@@ -7,8 +7,8 @@ enough.
 
 <p align="center">
   <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-delivery-dark.svg">
-  <img src="./docs/img/story-delivery.svg" width="830" alt="Four maps of a delivery route through 39 addresses. Round 0: a tangle of crossing lines, 126 km. Round 50: 73.1 km. Round 200: 53.7 km. Final, round 1042: a clean loop, 43 km.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-delivery-dark.svg">
+  <img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-delivery.svg" width="400" alt="Four maps of a delivery route through 39 addresses. Round 0: a tangle of crossing lines, 126 km. Round 50: 73.1 km. Round 200: 53.7 km. Final, round 1042: a clean loop, 43 km.">
   </picture>
 </p>
 
@@ -39,7 +39,9 @@ New to this? Plain-language [glossary](./docs/glossary.md) ·
 You need no formula for the best answer, only a way to score any answer. That
 is the whole requirement, which is why the same few lines can plan a route,
 write a rota or tune a controller. The search does not promise the very best
-answer; it finds a good one fast and reports how it got there.
+answer; it finds a good one fast and reports how it got there. If your
+problem already has a direct method that gives the exact answer, such as
+sorting a list or adding up a bill, use that instead.
 
 This method is called a
 [genetic algorithm](./docs/glossary.md#genetic-algorithm), because it borrows
@@ -47,17 +49,21 @@ from how living things evolve.
 
 ## Try it
 
-You need Node.js 22 or later, or Bun. Until 1.0 is on npm, build the package
-from the `v1-rewrite` branch, then install it into a new folder:
+You need Node.js 22.18 or later (it runs TypeScript files as they are), or
+Bun. Until 1.0 is on npm, build the package from the `v1-rewrite` branch, then
+install it into a new folder:
 
 ```sh
 git clone -b v1-rewrite https://github.com/dolphin278/genetic.git
 cd genetic && npm install && npm pack && cd ..   # makes genetic-1.0.0-alpha.0.tgz
 mkdir ga-demo && cd ga-demo
 npm init -y
-npm pkg set type=module
+npm pkg set type=module   # the package uses `import`, not `require`
 npm install ../genetic/genetic-1.0.0-alpha.0.tgz
 ```
+
+Once 1.0 is on npm, these lines become `npm init -y && npm pkg set
+type=module && npm install genetic` in an empty folder.
 
 The first `npm install` also fetches the build and test tools (about 600 MB);
 your `ga-demo` project gets only genetic itself, which has no dependencies.
@@ -66,10 +72,9 @@ Here is a toy problem whose answer you already know, so you can watch the
 search find it: 100 on/off switches, and the score is how many are on. There
 are 2<sup>100</sup> settings, about 1.3 × 10<sup>30</sup>; at a billion a
 second, checking them all would take about 2,900 times the age of the
-universe. Save this as `quickstart.mjs` (on Bun or Node 22.18+
-`quickstart.ts` works too):
+universe. Save this in the `ga-demo` folder as `quickstart.ts`:
 
-<!-- @run @same-as examples/quickstart.ts -->
+<!-- @run -->
 
 ```ts
 import * as GA from "genetic/GA";
@@ -88,7 +93,7 @@ const out = GA.run(ga, [Stop.target(100), Stop.generations(1_000)], Progress.rep
 console.log(out.stopReason, out.generation, out.best.fitness);
 ```
 
-Run it with `node quickstart.mjs` or `bun quickstart.mjs`. The last line says
+Run it with `node quickstart.ts` or `bun quickstart.ts`. The last line says
 why it stopped (the target score was reached), in which round, and the best
 score:
 
@@ -96,8 +101,9 @@ score:
 target 45 100
 ```
 
-Above it, in a terminal, `Progress.reporter()` shows the search as it runs
-(your times will differ):
+Above it, in a terminal, `Progress.reporter()` shows the search as it runs.
+"% of budget" is how far the run is towards its round limit (1,000 here);
+your times will differ:
 
 ```console
 start | seed 42 | 100 per round | maximize | stops at: best reaches 100, or round 1,000
@@ -107,12 +113,16 @@ stopped: target reached | round 45 | 4,555 scored | best 100 (found this round) 
 
 It scored 4,555 settings out of 1.3 × 10<sup>30</sup>. To solve your own
 problem, change the two lines that say what an answer is and how to score it.
-The report goes to stderr, so your program's own output stays clean; when
-stderr is a file or a pipe it writes one JSON object per line instead
+The report goes to the terminal's error stream (stderr), not to the normal
+output (stdout), so `node quickstart.ts > result.txt` saves only your
+program's own lines. When stderr itself goes to a file or another program,
+the report switches to a machine-readable form, one record per line
 ([docs/progress.md](./docs/progress.md)).
 
 What the names in the code mean, with their technical terms:
 
+- `GA.makeExn(config)` builds the search ("Exn": it throws an exception on
+  a bad setting; `GA.make` returns the error as a value instead).
 - `representation`: what an answer looks like, here 100 switches stored as
   0s and 1s ([representation](./docs/glossary.md#representation),
   [bit string](./docs/glossary.md#bit-string)).
@@ -129,15 +139,31 @@ What the names in the code mean, with their technical terms:
   ([stop condition](./docs/glossary.md#stop-condition),
   [generation](./docs/glossary.md#generation)). Keep a round limit next to a
   target: if the target is never reached, the limit ends the run.
-- `out.best.genome` is the best answer found (here a `Uint8Array`;
-  `BitString.format(out.best.genome)` prints it as `0`s and `1`s).
+- `out.best` is the best answer found: `out.best.fitness` is its score, and
+  `out.best.genome` the answer itself, here 100 numbers, 0 or 1. Switches
+  are numbered from 0: switch `i` is on when `out.best.genome[i] === 1`.
+  `BitString.format(out.best.genome)` prints all of them as `0`s and `1`s.
+- A rule an answer must never break goes in an optional `violation`
+  function, added to the `GA.makeExn({ ... })` settings next to `fitness`:
+  return 0 when the answer obeys every rule, and more the worse it breaks
+  them. An answer with 0 always beats one above 0, whatever their scores
+  ([constraint](./docs/glossary.md#constraint)). For example, to allow at
+  most 60 switches on:
+
+  ```ts
+  violation: (bits) => Math.max(0, BitString.count(bits) - 60),
+  ```
+
+  With that rule a score of 100 is out of reach, so also change the target to
+  `Stop.target(60)`; otherwise the run ends at the round limit, and the last
+  line starts with `generations`.
 
 Next: [getting started](./docs/getting-started.md) walks through this
 program and what it reports.
 
 ## What can I solve with this?
 
-Each of these is a runnable program in [`examples/stories/`](./examples/stories)
+Each of these is a runnable program in [`examples/stories/`](https://github.com/dolphin278/genetic/blob/master/examples/stories)
 that starts from an everyday problem, counts the possible answers, prints the
 search and the result, and ends with problems of the same shape. Add
 `--html page.html` to get an interactive page that works offline. Details and
@@ -148,49 +174,51 @@ how to run them: [the examples gallery](./docs/examples.md).
 39 addresses, a 47-digit number of routes. The route shrinks from 126 km to
 43 km (the picture at the top). _Also:_ home-visit rounds, warehouse
 picking, drill and laser paths.
-[`delivery.ts`](./examples/stories/delivery.ts)
+[`delivery.ts`](https://github.com/dolphin278/genetic/blob/master/examples/stories/delivery.ts)
 
 ### [Pack the car](./docs/examples.md#pack-the-car)
 
 60 things, 400 litres, 1.2 × 10<sup>18</sup> ways to choose. genetic finds the
 best possible load, and the program proves it is the best. _Also:_ spending a
 fixed budget, filling a release, loading a truck.
-[`packing.ts`](./examples/stories/packing.ts)
+[`packing.ts`](https://github.com/dolphin278/genetic/blob/master/examples/stories/packing.ts)
 
 ### [Write a week of shifts](./docs/examples.md#write-a-week-of-shifts)
 
 8 cafe staff, 21 shifts, rules that must hold and wishes that should.
-2.5 × 10<sup>30</sup> rotas; every must-rule holds by round 29. _Also:_ nurse
-rotas, school timetables, room bookings.
-[`shifts.ts`](./examples/stories/shifts.ts)
+2.5 × 10<sup>30</sup> rotas; every must-rule holds by round 16, and later every
+wish is met too. _Also:_ nurse rotas, school timetables, room bookings. For
+your own rota, the simplest start is a yes/no per (person, shift) as a
+`BitString`, with the must-rules in `violation`.
+[`shifts.ts`](https://github.com/dolphin278/genetic/blob/master/examples/stories/shifts.ts)
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-shifts-dark.svg">
-<img src="./docs/img/story-shifts.svg" width="400" alt="A week's rota of a cafe as a 7-by-3 grid of names, and a chart of broken must-rules falling from 11 to 0 by round 29.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-shifts-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-shifts.svg" width="400" alt="A week's rota of a cafe as a 7-by-3 grid of names, and a chart of broken must-rules falling from 11 to 0 by round 16.">
 </picture>
 
 ### [Paint a picture with 50 circles](./docs/examples.md#paint-a-picture-with-50-circles)
 
 Where should 50 see-through circles go to look like a smiley? A 291-digit
-number of stacks; 67.8% alike at the start, 90.6% after 3,000 rounds. _Also:_
+number of stacks; 68.8% alike at the start, 95.9% after 3,000 rounds. _Also:_
 tiny vector icons, matching a design or a lighting plan.
-[`picture-from-shapes.ts`](./examples/stories/picture-from-shapes.ts)
+[`picture-from-shapes.ts`](https://github.com/dolphin278/genetic/blob/master/examples/stories/picture-from-shapes.ts)
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-picture-from-shapes-dark.svg">
-<img src="./docs/img/story-picture-from-shapes.svg" width="704" alt="A grey smiley, then the best stack of 50 see-through circles at rounds 0, 100, 1,000 and 3,000: random blobs turn into the smiley.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-picture-from-shapes-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-picture-from-shapes.svg" width="408" alt="A grey smiley, then the best stack of 50 see-through circles at rounds 0, 100, 1,000 and 3,000: random blobs turn into the smiley.">
 </picture>
 
 ### [Balance a pole on a cart](./docs/examples.md#balance-a-pole-on-a-cart)
 
 A 25-dial controller learns from a score alone, no physics formula:
-3.8 × 10<sup>57</sup> settings, score 32.1 to 77.9 out of 80 in 100 rounds.
+3.8 × 10<sup>57</sup> settings, score 3.9 to 78.2 out of 80 in 100 rounds.
 _Also:_ thermostats, game bots, robots in a simulator.
-[`balance-a-pole.ts`](./examples/stories/balance-a-pole.ts)
+[`balance-a-pole.ts`](https://github.com/dolphin278/genetic/blob/master/examples/stories/balance-a-pole.ts)
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-balance-a-pole-dark.svg">
-<img src="./docs/img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge; the best score per round climbing from 32.1 to 77.9 out of 80; and the pole's lean over 20 seconds: the first brain's pole leans hard as its cart drifts towards the end of the track, the final brain's stays near upright and recovers from a gust at 10 seconds.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-balance-a-pole-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge; the best score per round climbing from 3.9 to 78.2 out of 80; and the pole's lean over 20 seconds: the first brain's pole falls within a third of a second, the final brain's stays near upright and recovers from a gust at 10 seconds.">
 </picture>
 
 ### [Read a wobbling scale early](./docs/examples.md#read-a-wobbling-scale-early)
@@ -198,19 +226,22 @@ _Also:_ thermostats, game bots, robots in a simulator.
 From 3 seconds of noisy readings, find the 5 numbers of the needle's swing:
 it predicts 72.1 kg against a true 72.4 (the plain average says 71). _Also:_
 growth curves, sensor calibration, fitting any model you can score.
-[`guess-the-formula.ts`](./examples/stories/guess-the-formula.ts)
+[`guess-the-formula.ts`](https://github.com/dolphin278/genetic/blob/master/examples/stories/guess-the-formula.ts)
 
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-guess-the-formula-dark.svg">
-<img src="./docs/img/story-guess-the-formula.svg" width="400" alt="Noisy scale readings over 3 seconds with three junk points low down, the fitted curve through them, and its dashed forecast settling at 72.1 kg.">
+<source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-guess-the-formula-dark.svg">
+<img src="https://github.com/dolphin278/genetic/raw/master/docs/img/story-guess-the-formula.svg" width="400" alt="Noisy scale readings over 3 seconds with three junk points low down, the fitted curve through them, and its dashed forecast settling at 72.1 kg.">
 </picture>
 
 ### Your own problem
 
 [Make it yours](./docs/examples.md#make-it-yours) is a short program,
-seating 24 wedding guests at 3 tables, with the three lines to change marked:
-what an answer is, how to score it, and when to stop.
-[`seating.ts`](./examples/seating.ts)
+seating 40 wedding guests at 5 tables of 8, with the three parts to change
+marked: what an answer is, how to score it, and when to stop.
+[`seating.ts`](https://github.com/dolphin278/genetic/blob/master/examples/seating.ts)
+
+Each story uses one fixed seed, so it prints the same thing every time; other
+seeds give other results, and the gallery gives the range over 10 seeds.
 
 ---
 
@@ -221,10 +252,11 @@ defined in the [glossary](./docs/glossary.md).
 
 ## Requirements
 
-ESM only (`npm pkg set type=module` makes the folder's `.js`/`.ts` files ES
-modules; npm 11 writes `"type": "commonjs"`), TypeScript types included
-(TypeScript 5.4 or later), zero runtime dependencies. Node.js 22.12 or later,
-or Bun 1.4.4 or later.
+ESM only: load it with `import`, not `require` (`npm pkg set type=module`
+makes the folder's `.js`/`.ts` files ES modules; npm 11 writes
+`"type": "commonjs"`). TypeScript types included
+(TypeScript 5.4 or later), zero runtime dependencies. Node.js 22.12 or later
+(22.18 or later to run `.ts` files directly), or Bun 1.4.4 or later.
 
 TypeScript projects need `"moduleResolution"` set to `node16`, `nodenext` or
 `bundler` (older resolution ignores the package's `exports` map), and
@@ -248,7 +280,7 @@ more per generation and costs more per generation.
 (neither) one you drive only with ask/tell, which also works on the other two.
 A wrong pairing, or a `make` config without `fitness`, is a compile error.
 `run`, `steps` and ask/tell give the same outcome for the same seed
-([`examples/three-styles.ts`](./examples/three-styles.ts) checks this).
+([`examples/three-styles.ts`](https://github.com/dolphin278/genetic/blob/master/examples/three-styles.ts) checks this).
 
 | style    | call                                                 | use it when                                         |
 | -------- | ---------------------------------------------------- | --------------------------------------------------- |
@@ -266,7 +298,7 @@ your own hooks
 
 Every example has a committed `.out` file, and CI compares each target's
 output with it byte for byte. The status below comes from
-[`scripts/smoke/README.md`](./scripts/smoke/README.md).
+[`scripts/smoke/README.md`](https://github.com/dolphin278/genetic/blob/master/scripts/smoke/README.md).
 
 | target                | status                                          |
 | --------------------- | ----------------------------------------------- |
@@ -288,17 +320,17 @@ the same, but it runs several times slower than on Node
 The story examples above are in [docs/examples.md](./docs/examples.md). These
 show one feature each:
 
-| file                                                  | shows                                                                 |
-| ----------------------------------------------------- | --------------------------------------------------------------------- |
-| [`quickstart.ts`](./examples/quickstart.ts)           | the program above                                                     |
-| [`progress.ts`](./examples/progress.ts)               | the progress report for people and as JSON Lines, with a fake clock   |
-| [`three-styles.ts`](./examples/three-styles.ts)       | run, steps and ask/tell reach one outcome                             |
-| [`rastrigin.ts`](./examples/rastrigin.ts)             | real vectors: SBX crossover, polynomial mutation, `RealVector.box`    |
-| [`tsp-berlin52.ts`](./examples/tsp-berlin52.ts)       | travelling salesman on TSPLIB berlin52, gap to the optimum 7542       |
-| [`knapsack.ts`](./examples/knapsack.ts)               | a capacity limit as `violation`; feasible solutions rank first        |
-| [`custom-genome.ts`](./examples/custom-genome.ts)     | your own genome type (an array of characters), `Representation.check` |
-| [`async-fitness.ts`](./examples/async-fitness.ts)     | `runAsync`, 8 evaluations in flight, stopped by an `AbortSignal`      |
-| [`legacy-0.3-port.ts`](./examples/legacy-0.3-port.ts) | the 0.3 demo ported; the input that crashed 0.3 now finishes          |
+| file                                                                                                  | shows                                                                 |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`quickstart.ts`](https://github.com/dolphin278/genetic/blob/master/examples/quickstart.ts)           | the program above                                                     |
+| [`progress.ts`](https://github.com/dolphin278/genetic/blob/master/examples/progress.ts)               | the progress report for people and as JSON Lines, with a fake clock   |
+| [`three-styles.ts`](https://github.com/dolphin278/genetic/blob/master/examples/three-styles.ts)       | run, steps and ask/tell reach one outcome                             |
+| [`rastrigin.ts`](https://github.com/dolphin278/genetic/blob/master/examples/rastrigin.ts)             | real vectors: SBX crossover, polynomial mutation, `RealVector.box`    |
+| [`tsp-berlin52.ts`](https://github.com/dolphin278/genetic/blob/master/examples/tsp-berlin52.ts)       | travelling salesman on TSPLIB berlin52, gap to the optimum 7542       |
+| [`knapsack.ts`](https://github.com/dolphin278/genetic/blob/master/examples/knapsack.ts)               | a capacity limit as `violation`; feasible solutions rank first        |
+| [`custom-genome.ts`](https://github.com/dolphin278/genetic/blob/master/examples/custom-genome.ts)     | your own genome type (an array of characters), `Representation.check` |
+| [`async-fitness.ts`](https://github.com/dolphin278/genetic/blob/master/examples/async-fitness.ts)     | `runAsync`, 8 evaluations in flight, stopped by an `AbortSignal`      |
+| [`legacy-0.3-port.ts`](https://github.com/dolphin278/genetic/blob/master/examples/legacy-0.3-port.ts) | the 0.3 demo ported; the input that crashed 0.3 now finishes          |
 
 ## What's inside
 
