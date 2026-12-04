@@ -8,15 +8,15 @@ enough.
 <p align="center">
   <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-delivery-dark.svg">
-  <img src="./docs/img/story-delivery.svg" width="830" alt="Four maps of a delivery route through 39 addresses. Round 0: a tangle of crossing lines, 119.6 km. Round 50: 68.9 km. Round 200: 54 km. Final, round 959: a clean loop, 43.1 km.">
+  <img src="./docs/img/story-delivery.svg" width="830" alt="Four maps of a delivery route through 39 addresses. Round 0: a tangle of crossing lines, 126 km. Round 50: 73.1 km. Round 200: 53.7 km. Final, round 1042: a clean loop, 43 km.">
   </picture>
 </p>
 
 A van has to visit 39 addresses and come back. There are about 10<sup>46</sup>
 possible routes: a computer checking a billion a second would need billions of
 billions of times the age of the universe to try them all. genetic started from
-random routes (the best was 119.6 km) and found a 43.1 km loop after measuring
-192,000 routes, in about a quarter of a second on a laptop.
+random routes (the best was 126 km) and found a 43 km loop after measuring
+208,600 routes, in about a quarter of a second on a laptop.
 [See how](./docs/examples.md#plan-a-delivery-round).
 
 > **1.0 is not on npm yet.** `npm install genetic` still installs 0.3.1, an
@@ -93,7 +93,7 @@ why it stopped (the target score was reached), in which round, and the best
 score:
 
 ```text
-target 36 100
+target 45 100
 ```
 
 Above it, in a terminal, `Progress.reporter()` shows the search as it runs
@@ -101,11 +101,11 @@ Above it, in a terminal, `Progress.reporter()` shows the search as it runs
 
 ```console
 start | seed 42 | 100 per round | maximize | stops at: best reaches 100, or round 1,000
-round 0/1,000 | 0% of budget | 100 scored | best 64 (found this round) | 123,052 scored/s | 4ms, ~813ms left
-stopped: target reached | round 36 | 3,664 scored | best 100 (found this round) | 407,354 scored/s | 12ms | seed 42
+round 0/1,000 | 0% of budget | 100 scored | best 63 (found this round) | 105,185 scored/s | 2ms, ~951ms left
+stopped: target reached | round 45 | 4,555 scored | best 100 (found this round) | 437,858 scored/s | 12ms | seed 42
 ```
 
-It scored 3,664 settings out of 1.3 × 10<sup>30</sup>. To solve your own
+It scored 4,555 settings out of 1.3 × 10<sup>30</sup>. To solve your own
 problem, change the two lines that say what an answer is and how to score it.
 The report goes to stderr, so your program's own output stays clean; when
 stderr is a file or a pipe it writes one JSON object per line instead
@@ -145,8 +145,8 @@ how to run them: [the examples gallery](./docs/examples.md).
 
 ### [Plan a delivery round](./docs/examples.md#plan-a-delivery-round)
 
-39 addresses, a 47-digit number of routes. The route shrinks from 119.6 km to
-43.1 km (the picture at the top). _Also:_ home-visit rounds, warehouse
+39 addresses, a 47-digit number of routes. The route shrinks from 126 km to
+43 km (the picture at the top). _Also:_ home-visit rounds, warehouse
 picking, drill and laser paths.
 [`delivery.ts`](./examples/stories/delivery.ts)
 
@@ -160,19 +160,19 @@ fixed budget, filling a release, loading a truck.
 ### [Write a week of shifts](./docs/examples.md#write-a-week-of-shifts)
 
 8 cafe staff, 21 shifts, rules that must hold and wishes that should.
-2.5 × 10<sup>30</sup> rotas; every must-rule holds by round 18. _Also:_ nurse
+2.5 × 10<sup>30</sup> rotas; every must-rule holds by round 29. _Also:_ nurse
 rotas, school timetables, room bookings.
 [`shifts.ts`](./examples/stories/shifts.ts)
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-shifts-dark.svg">
-<img src="./docs/img/story-shifts.svg" width="400" alt="A week's rota of a cafe as a 7-by-3 grid of names, and a chart of broken must-rules falling from 12 to 0 by round 18.">
+<img src="./docs/img/story-shifts.svg" width="400" alt="A week's rota of a cafe as a 7-by-3 grid of names, and a chart of broken must-rules falling from 11 to 0 by round 29.">
 </picture>
 
 ### [Paint a picture with 50 circles](./docs/examples.md#paint-a-picture-with-50-circles)
 
 Where should 50 see-through circles go to look like a smiley? A 291-digit
-number of stacks; 71% alike at the start, 94.6% after 3,000 rounds. _Also:_
+number of stacks; 67.8% alike at the start, 90.6% after 3,000 rounds. _Also:_
 tiny vector icons, matching a design or a lighting plan.
 [`picture-from-shapes.ts`](./examples/stories/picture-from-shapes.ts)
 
@@ -184,25 +184,25 @@ tiny vector icons, matching a design or a lighting plan.
 ### [Balance a pole on a cart](./docs/examples.md#balance-a-pole-on-a-cart)
 
 A 25-dial controller learns from a score alone, no physics formula:
-3.8 × 10<sup>57</sup> settings, score 7 to 78.1 out of 80 in 100 rounds.
+3.8 × 10<sup>57</sup> settings, score 32.1 to 77.9 out of 80 in 100 rounds.
 _Also:_ thermostats, game bots, robots in a simulator.
 [`balance-a-pole.ts`](./examples/stories/balance-a-pole.ts)
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-balance-a-pole-dark.svg">
-<img src="./docs/img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge; the best score per round climbing from 7 to 78.1 out of 80; and the pole's lean over 20 seconds: the first brain's pole falls within a second, the final brain's stays near upright and recovers from a gust at 10 seconds.">
+<img src="./docs/img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge; the best score per round climbing from 32.1 to 77.9 out of 80; and the pole's lean over 20 seconds: the first brain's pole leans hard as its cart drifts towards the end of the track, the final brain's stays near upright and recovers from a gust at 10 seconds.">
 </picture>
 
 ### [Read a wobbling scale early](./docs/examples.md#read-a-wobbling-scale-early)
 
 From 3 seconds of noisy readings, find the 5 numbers of the needle's swing:
-it predicts 72.6 kg against a true 72.4 (the plain average says 71). _Also:_
+it predicts 72.1 kg against a true 72.4 (the plain average says 71). _Also:_
 growth curves, sensor calibration, fitting any model you can score.
 [`guess-the-formula.ts`](./examples/stories/guess-the-formula.ts)
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-guess-the-formula-dark.svg">
-<img src="./docs/img/story-guess-the-formula.svg" width="400" alt="Noisy scale readings over 3 seconds with three junk points low down, the fitted curve through them, and its dashed forecast settling at 72.6 kg.">
+<img src="./docs/img/story-guess-the-formula.svg" width="400" alt="Noisy scale readings over 3 seconds with three junk points low down, the fitted curve through them, and its dashed forecast settling at 72.1 kg.">
 </picture>
 
 ### Your own problem
@@ -223,13 +223,16 @@ defined in the [glossary](./docs/glossary.md).
 
 ESM only (`npm pkg set type=module` makes the folder's `.js`/`.ts` files ES
 modules; npm 11 writes `"type": "commonjs"`), TypeScript types included
-(TypeScript 5.0 or later), zero runtime dependencies. Node.js 22.12 or later,
+(TypeScript 5.4 or later), zero runtime dependencies. Node.js 22.12 or later,
 or Bun 1.4.4 or later.
 
 TypeScript projects need `"moduleResolution"` set to `node16`, `nodenext` or
 `bundler` (older resolution ignores the package's `exports` map), and
 `@types/node` or the `dom` lib, which declare the `AbortSignal` type the API
 uses.
+
+Unions in outputs (`StopReason`, error `code`s, JSON Lines record types) may
+gain members in minor releases; give a `switch` over them a default branch.
 
 > **Upgrading from 0.3.x?** 1.0 is a new library under the old name: no
 > `Task`, no callbacks, no events. Read [MIGRATION.md](./MIGRATION.md).
@@ -240,6 +243,10 @@ more per generation and costs more per generation.
 
 ## Four ways to drive it
 
+`GA.make` (config with `fitness`) builds an engine for `run` and `steps`;
+`GA.makeAsync` (config with `evaluate`) one for `runAsync`; `GA.makeManual`
+(neither) one you drive only with ask/tell, which also works on the other two.
+A wrong pairing, or a `make` config without `fitness`, is a compile error.
 `run`, `steps` and ask/tell give the same outcome for the same seed
 ([`examples/three-styles.ts`](./examples/three-styles.ts) checks this).
 
@@ -248,10 +255,11 @@ more per generation and costs more per generation.
 | run      | `GA.run(ga, until, { onStep })`                      | fitness is a plain synchronous function             |
 | steps    | `for (const step of GA.steps(ga, until))`            | you want to log, plot or stop from your own loop    |
 | ask/tell | `GA.ask(ga)`, fill `GA.fitnessBuffer(ga)`, `GA.tell` | fitness runs elsewhere (a queue, a server)          |
-| async    | `GA.runAsync(ga, Async.limit(fitness, 8), until)`    | fitness does I/O ([docs/async.md](./docs/async.md)) |
+| async    | `GA.runAsync(ga, until, { signal })`                 | fitness does I/O ([docs/async.md](./docs/async.md)) |
 
-`Progress.reporter()` plugs into `run` as the hooks argument and into
-`runAsync` as `{ ...Progress.reporter(), signal }`
+`Progress.reporter()` plugs into `run` and `runAsync` as the options argument,
+or as `{ ...Progress.reporter(), signal }`; `GA.hooks(a, b)` combines it with
+your own hooks
 ([docs/progress.md](./docs/progress.md)).
 
 ## Runtimes
@@ -298,7 +306,7 @@ Import a module subpath. There is no root export.
 
 | module                   | what it gives you                                                 |
 | ------------------------ | ----------------------------------------------------------------- |
-| `genetic/GA`             | the engine: `make`, `run`, `steps`, `ask`/`tell`, `runAsync`      |
+| `genetic/GA`             | the engine: `make`, `makeAsync`, `makeManual`, `run`, `runAsync`  |
 | `genetic/Progress`       | a live report: round, best so far, stall, speed, ETA, stop reason |
 | `genetic/BitString`      | `Uint8Array` genomes: bit flip; uniform, one- and two-point       |
 | `genetic/RealVector`     | `Float64Array` genomes in a box: SBX, blend, Gaussian, polynomial |

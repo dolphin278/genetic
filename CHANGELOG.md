@@ -11,6 +11,73 @@ seed read this section to learn whether their run still reproduces.
 
 ## [Unreleased]
 
+Changes since `1.0.0-alpha.0`, from the 1.0 API and engine review.
+
+### Breaking changes
+
+- `GA` has one constructor per evaluation style: `make`/`makeExn` (config
+  requires `fitness`) returns `Ga<G, "sync">` for `run`/`steps`;
+  `makeAsync`/`makeAsyncExn` (config requires `evaluate`, a `BatchEvaluator`
+  such as `Async.limit(...)`) returns `Ga<G, "async">` for `runAsync`;
+  `makeManual`/`makeManualExn` (neither) returns `Ga<G, "manual">`.
+  `ask`/`fitnessBuffer`/`tell` take any kind. A missing or misspelled
+  `fitness`, or the wrong driver for an engine, is a compile error.
+- `runAsync(ga, until, options?)` no longer takes the evaluator, and
+  `run(ga, until, options?)` takes the same `RunOptions` (hooks plus
+  `signal`); `AsyncOptions` is removed. `run` checks the signal between
+  generations and stops with reason `"aborted"`.
+- `onStep` returns `void | "stop"`; `"stop"` ends the run with reason
+  `"hook"` (it was `false`).
+- `TellError` is a record `{ code, index, value }` instead of a string.
+- `Random.Rng` is opaque.
+- `Selection` exports only the scheme type and its four constructors;
+  `validate`, `scratch`, `order` and `select` are internal.
+- `Problems.knapsackValue(bits, k)`, `knapsackExcess(bits, k)` and
+  `tourLength(perm, dist)` take the genome first; `tourLength` lost `n`.
+- `package.json` `exports` lists the 12 module subpaths and
+  `./package.json`; `genetic/<Module>.js` no longer resolves.
+- Progress JSON Lines records start with `"v":1`. A call that throws ends
+  with a `{"type":"error",...}` record instead of an `end` record with
+  `"stopReason":"error"`, so `stopReason` is always a `Stop.StopReason`.
+- TypeScript 5.4 or later (`GA.hooks` uses `NoInfer`).
+
+### Added
+
+- `GA.hooks(...sets)` combines hook sets (for example
+  `Progress.reporter()` and your own `onStep`).
+- Optional `Representation.validate(genome)`, implemented by the three
+  presets; `make` checks `initial` with it (`ConfigError` code
+  `invalid-genome` at `initial[i]`). `Permutation`'s `clone` throws
+  `RangeError` on a source of the wrong length.
+- The drivers validate every `Stop` in `until` when the run starts
+  (`RangeError`, as the `Stop` constructors throw).
+
+### Fixed
+
+- A throw in `onStart` now reaches `onError`.
+- A resumed run whose generations, evaluations or target stop already holds
+  returns at once in `run`, `steps` and `runAsync`, without breeding another
+  generation.
+- `replacement: "plus"` with `elitism: 0` is accepted.
+- `seed` is stored and reported mod 2^64.
+
+### Trajectory changes
+
+- Ties in (violation, score) no longer favour the lower index: plus
+  replacement keeps an offspring over an equal parent (a constant-fitness
+  plateau no longer freezes the population), tournament keeps its first
+  draw, and rank selection gives tied members their average rank weight.
+- Permutation `swap`, `insert`, `inversion` and `scramble` draw the second
+  position from the other n - 1 positions, so a mutation always changes the
+  genome.
+- `Random.stream` adds the odd constant `0x9E3779B97F4A7C15` before the
+  outer mix, so `stream(s, 0, 0)` no longer equals `make(s)`. Every seeded
+  run changes; the `examples/*.out` goldens and story pictures are
+  regenerated.
+
+Output unions (`StopReason`, error `code`s, JSON Lines record types) may gain
+members in minor releases.
+
 ## [1.0.0] — unreleased
 
 A rewrite. The 0.3 API is removed; see [MIGRATION.md](./MIGRATION.md).
@@ -32,14 +99,14 @@ A rewrite. The 0.3 API is removed; see [MIGRATION.md](./MIGRATION.md).
   builds, checked against committed golden files.
 - Constraint handling (`violation`), elitism, (mu+mu) replacement, stop
   conditions, async fitness with bounded concurrency and `AbortSignal`.
-- TypeScript types (TypeScript 5.0 or later), `AGENTS.md`, `llms.txt` and the
+- TypeScript types (TypeScript 5.4 or later), `AGENTS.md`, `llms.txt` and the
   `docs/` guides in the package.
 - Module `Progress`: `Progress.reporter()` reports a long run's round,
   evaluations, best so far and when it last improved, recent gain,
   evaluations per second, elapsed time, ETA and stop reason, as text in a
   terminal and JSON Lines otherwise, on stderr. A line too wide for the
   terminal drops its least useful parts (`width` option), a call that throws
-  still ends with a `stopped: error` line or `"stopReason":"error"` record,
+  still ends with a `stopped: error` line or an `error` record,
   and a closed stderr (EPIPE) silences the report instead of ending the
   process. `GA.RunHooks` gains optional `onStart(RunStart)`, `onEnd(Outcome)`
   and `onError(error)` (called once before a `run`/`runAsync` call rethrows),

@@ -74,11 +74,12 @@ It prints the round and the best score every 10 rounds, then why it stopped,
 the last round and the best score:
 
 ```text
-0 64
-10 80
+0 63
+10 79
 20 91
-30 97
-target 36 100
+30 98
+40 99
+target 45 100
 ```
 
 - `representation` says what an answer is and how to make, copy, mix and
@@ -94,7 +95,7 @@ target 36 100
 - `until`, the list in the second argument, says when to stop; the run ends
   when any item fires. Here: the score 100 is reached, or 1,000 rounds pass
   ([stop condition](./glossary.md#stop-condition)).
-- `onStep` is called after every round. Return `false` from it to stop early
+- `onStep` is called after every round. Return `"stop"` from it to stop early
   (`stopReason` is then `"hook"`).
 
 ## Watch it run
@@ -132,11 +133,12 @@ GA.run(ga, [Stop.target(100), Stop.generations(1_000)], progress);
 
 ```text
 start | seed 42 | 100 per round | maximize | stops at: best reaches 100, or round 1,000
-round 0/1,000 | 0% of budget | 100 scored | best 64 (found this round)
-round 10/1,000 | 1% of budget | 1,090 scored | best 80 (found this round) | improved by 16 in last 10 rounds
-round 20/1,000 | 2% of budget | 2,080 scored | best 91 (found in round 19, 1 round ago) | improved by 11 in last 10 rounds
-round 30/1,000 | 3% of budget | 3,070 scored | best 97 (found this round) | improved by 6 in last 10 rounds
-stopped: target reached | round 36 | 3,664 scored | best 100 (found this round) | seed 42
+round 0/1,000 | 0% of budget | 100 scored | best 63 (found this round)
+round 10/1,000 | 1% of budget | 1,090 scored | best 79 (found in round 9, 1 round ago) | improved by 16 in last 10 rounds
+round 20/1,000 | 2% of budget | 2,080 scored | best 91 (found in round 19, 1 round ago) | improved by 12 in last 10 rounds
+round 30/1,000 | 3% of budget | 3,070 scored | best 98 (found this round) | improved by 7 in last 10 rounds
+round 40/1,000 | 4% of budget | 4,060 scored | best 99 (found in round 33, 7 rounds ago) | improved by 1 in last 10 rounds
+stopped: target reached | round 45 | 4,555 scored | best 100 (found this round) | seed 42
 ```
 
 With no options, `Progress.reporter()` writes to stderr at most once a second,
@@ -170,13 +172,16 @@ while (!r.done) {
 console.log(r.value.stopReason); // the generator's return value is the Outcome
 ```
 
-It prints each improvement (`new best 64 at 0`, `new best 65 at 2`, …) and
-ends with `new best 100 at 36` and `target`: round 36, as in section 1.
+It prints each improvement (`new best 63 at 0`, `new best 65 at 2`, …) and
+ends with `new best 100 at 45` and `target`: round 45, as in section 1.
 
 `for (const step of GA.steps(ga, until))` also works; use `next()` as above
 when you want the final `Outcome`.
 
 ## 3. ask/tell: you score the answers
+
+`GA.makeManual` builds an engine with no `fitness`; you score each batch
+yourself.
 
 <!-- @run -->
 
@@ -184,7 +189,7 @@ when you want the final `Outcome`.
 import * as GA from "genetic/GA";
 import * as BitString from "genetic/BitString";
 
-const ga = GA.makeExn({
+const ga = GA.makeManualExn({
   representation: BitString.makeExn({ length: 100 }),
   sense: "maximize", // no `fitness`: you supply the values
   populationSize: 100,
@@ -195,7 +200,7 @@ for (let g = 0; g < 1_000; g++) {
   const fit = GA.fitnessBuffer(ga); // same length as batch
   for (let i = 0; i < batch.length; i++) fit[i] = BitString.count(batch[i]!);
   const r = GA.tell(ga, fit);
-  if (!r[0]) throw new Error(r[1]); // "length-mismatch", "non-finite", ...
+  if (!r[0]) throw new Error(r[1].code); // "length-mismatch", "non-finite", ...
   if (r[1].bestEver.fitness === 100) {
     console.log("optimum at generation", String(r[1].generation));
     break;
@@ -204,7 +209,7 @@ for (let g = 0; g < 1_000; g++) {
 ```
 
 ```text
-optimum at generation 36
+optimum at generation 45
 ```
 
 Use this when the scoring happens somewhere else: a job queue, another
@@ -250,6 +255,9 @@ reproduces the run exactly ([determinism.md](./determinism.md)).
 
 ## When something is wrong
 
+- No `fitness` in a `GA.make` config (or a misspelled one) is a compile
+  error on the `make` line; `GA.run` on an engine from `makeAsync` or
+  `makeManual` is a compile error too.
 - A bad config: `makeExn` throws `RangeError` with a message naming the field
   and the value, and `cause` holding a `ConfigError` (`code`, `path`,
   `message`). `GA.make` returns it as `[false, error]` instead.

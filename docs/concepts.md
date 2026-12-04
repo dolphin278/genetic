@@ -108,9 +108,12 @@ condition fires, checked in list order. The one that fired is
 | `Stop.stagnation(g, epsilon)` | best-ever has not improved by more than `epsilon` (default 0) for `g` generations |
 | `Stop.time(ms)`               | `ms` milliseconds have passed by the config `clock`                               |
 
-Two more reasons exist: `"hook"` (your `onStep` returned `false`) and
-`"aborted"` (the `AbortSignal` given to `runAsync` fired). An empty `until` is
-a `RangeError`: a run with no stop condition would never end.
+Two more reasons exist: `"hook"` (your `onStep` returned `"stop"`) and
+`"aborted"` (the `signal` given to `run` or `runAsync` fired). The drivers
+check `until` when the run starts: an empty list, or a hand-built `Stop` the
+constructors would reject, is a `RangeError` (a run with no stop condition
+would never end). A resumed run whose generation, evaluation or target stop
+already holds returns at once without breeding.
 
 ## Who owns which genome
 

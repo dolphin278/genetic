@@ -53,22 +53,22 @@ console.log("results", String(out.best.fitness), String(out.seed));
 ```
 
 `GA.run` is synchronous and returns the result. There is no callback and no
-`setImmediate` between generations. For fitness that does I/O, use
-`GA.runAsync` (section 6).
+`setImmediate` between generations. For fitness that does I/O, build the
+engine with `GA.makeAsync` and drive it with `GA.runAsync` (section 6).
 
 ## 3. Your five functions
 
 Operators now **return** their result and receive a seeded `rng` to draw from.
 They live in a `Representation` record; `fitness` lives in the config.
 
-| 0.3                                      | 1.0                                                   | what changes                                                                       |
-| ---------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `getRandomSolution(cb)` → `cb(solution)` | `create(rng)` returns the genome                      | draw from `rng` with `genetic/Random`, not `Math.random`                           |
-| `fitness(solution, cb)` → `cb(number)`   | `fitness(genome)` returns a number                    | any sign is allowed; NaN or ±Infinity is an error by default. Async: `GA.runAsync` |
-| `mutate(solution, cb)` → `cb(mutated)`   | `mutate(child, rng)` returns the genome               | may change `child` in place and return it; the engine owns `child`                 |
-| `crossover(p1, p2, cb)` → `cb(child)`    | `crossover(a, b, rng, reuse)` returns a **new** child | must not change or return `a` or `b`; may write into `reuse`                       |
-| `stopCriteria()` with `this.generation`  | `until: Stop[]` argument to `run`                     | see section 4                                                                      |
-| —                                        | `clone(src, reuse)` returns a copy                    | new and required: the engine copies elites and best-ever solutions                 |
+| 0.3                                      | 1.0                                                   | what changes                                                                        |
+| ---------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `getRandomSolution(cb)` → `cb(solution)` | `create(rng)` returns the genome                      | draw from `rng` with `genetic/Random`, not `Math.random`                            |
+| `fitness(solution, cb)` → `cb(number)`   | `fitness(genome)` returns a number                    | any sign is allowed; NaN or ±Infinity is an error by default. Async: `GA.makeAsync` |
+| `mutate(solution, cb)` → `cb(mutated)`   | `mutate(child, rng)` returns the genome               | may change `child` in place and return it; the engine owns `child`                  |
+| `crossover(p1, p2, cb)` → `cb(child)`    | `crossover(a, b, rng, reuse)` returns a **new** child | must not change or return `a` or `b`; may write into `reuse`                        |
+| `stopCriteria()` with `this.generation`  | `until: Stop[]` argument to `run`                     | see section 4                                                                       |
+| —                                        | `clone(src, reuse)` returns a copy                    | new and required: the engine copies elites and best-ever solutions                  |
 
 If your genome is a list of bits, numbers in bounds or an ordering, you may not
 need operators at all: `genetic/BitString`, `genetic/RealVector` and
@@ -80,14 +80,14 @@ need operators at all: `genetic/BitString`, `genetic/RealVector` and
 1.0 takes a list of conditions; the run stops when any one fires, and
 `Outcome.stopReason` names it.
 
-| 0.3 `stopCriteria` body                      | 1.0                                                      |
-| -------------------------------------------- | -------------------------------------------------------- |
-| `return this.generation == 100`              | `Stop.generations(100)`                                  |
-| `return this.statistics.maxScore >= 3`       | `Stop.target(3)`                                         |
-| no progress for N generations (hand-written) | `Stop.stagnation(N)` or `Stop.stagnation(N, epsilon)`    |
-| wall-clock limit (hand-written)              | `Stop.time(ms)`                                          |
-| fitness-call budget (hand-written)           | `Stop.evaluations(n)`                                    |
-| any other condition                          | `onStep: (step) => !done(step)` (return `false` to stop) |
+| 0.3 `stopCriteria` body                      | 1.0                                                   |
+| -------------------------------------------- | ----------------------------------------------------- |
+| `return this.generation == 100`              | `Stop.generations(100)`                               |
+| `return this.statistics.maxScore >= 3`       | `Stop.target(3)`                                      |
+| no progress for N generations (hand-written) | `Stop.stagnation(N)` or `Stop.stagnation(N, epsilon)` |
+| wall-clock limit (hand-written)              | `Stop.time(ms)`                                       |
+| fitness-call budget (hand-written)           | `Stop.evaluations(n)`                                 |
+| any other condition                          | `onStep: (step) => (done(step) ? "stop" : undefined)` |
 
 ## 5. Options
 
@@ -107,7 +107,7 @@ An unset probability no longer switches an operator off silently.
 ## 6. Async fitness
 
 0.3 fitness took a callback. In 1.0 `fitness` is synchronous, and fitness
-that does I/O goes through `GA.runAsync`:
+that does I/O goes into `GA.makeAsync` as `evaluate`, driven by `GA.runAsync`:
 
 <!-- @run -->
 
@@ -124,12 +124,13 @@ async function score(x: Float64Array, signal: AbortSignal): Promise<number> {
   return x[0]! * x[0]! + x[1]! + x[2]!;
 }
 
-const ga = GA.makeExn({
+const ga = GA.makeAsyncExn({
   representation: RealVector.makeExn(RealVector.box(3, 0, 1)),
+  evaluate: Async.limit(score, 8),
   sense: "maximize",
   populationSize: 50,
 });
-const out = await GA.runAsync(ga, Async.limit(score, 8), [Stop.generations(20)]);
+const out = await GA.runAsync(ga, [Stop.generations(20)]);
 console.log(String(out.best.fitness));
 ```
 

@@ -7,8 +7,9 @@ break it.
 
 ## The seed contract
 
-- `seed` is a `bigint` ≥ 0 in the config; values of 2^64 and above are taken
-  mod 2^64.
+- `seed` is a `bigint` ≥ 0 in the config. The engine stores it mod 2^64, and
+  `Outcome.seed` and `GA.seed(ga)` report that stored value, so `2n ** 64n + 5n`
+  runs and reports as `5n`.
 - Without `seed`, the engine calls `Random.entropySeed()` (from
   `crypto.getRandomValues`) and reports the value in `Outcome.seed` and
   `GA.seed(ga)`. Store it: it is the replay handle.
@@ -29,7 +30,8 @@ stream from the seed:
 | 1    | `Random.stream(seed, g, 1)` | breeding generation `g` (selection, crossover, mutation) |
 
 `stream(seed, g, lane)` is `make(mix64((mix64(seed) + g·0xD1B54A32D192ED03 +
-lane·0x8CB92BA72F3D8DD7) mod 2^64))`, where `mix64` is the SplitMix64
+lane·0x8CB92BA72F3D8DD7 + 0x9E3779B97F4A7C15) mod 2^64))`; the added odd
+constant keeps `stream(s, 0, 0)` apart from `make(s)`. Here `mix64` is the SplitMix64
 finaliser and `make` seeds a xoshiro256** generator (Blackman & Vigna 2018)
 through SplitMix64. Consequences:
 

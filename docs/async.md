@@ -1,10 +1,11 @@
 # Async fitness
 
 When scoring a candidate means I/O (an HTTP call, a database query, a
-simulation in a subprocess), use `GA.runAsync`. The engine itself stays
+simulation in a subprocess), build the engine with `GA.makeAsync` and drive it
+with `GA.runAsync`. The engine itself stays
 synchronous; only evaluation is awaited.
 
-## `runAsync` with `Async.limit`
+## `makeAsync` with `Async.limit`
 
 This calls a scoring service of yours at `sim.example`, so CI type-checks it
 but cannot run it. [`examples/async-fitness.ts`](../examples/async-fitness.ts)
@@ -27,14 +28,15 @@ async function score(x: Float64Array, signal: AbortSignal): Promise<number> {
   return body;
 }
 
-const ga = GA.makeExn({
+const ga = GA.makeAsyncExn({
   representation: RealVector.makeExn(RealVector.box(4, 0, 1)),
+  evaluate: Async.limit(score, 8),
   sense: "minimize",
   populationSize: 40,
   seed: 3n,
 });
 const controller = new AbortController();
-const out = await GA.runAsync(ga, Async.limit(score, 8), [Stop.evaluations(2_000)], {
+const out = await GA.runAsync(ga, [Stop.evaluations(2_000)], {
   signal: controller.signal,
   onStep: (step) => console.log(String(step.generation), String(step.best.fitness)),
 });
@@ -42,19 +44,21 @@ console.log(out.stopReason, String(out.best.fitness), String(out.seed));
 ```
 
 - `Async.limit(fitness, concurrency)` turns a per-genome function
-  `(genome, signal) => Promise<number>` into the batch evaluator `runAsync`
-  needs, with at most `concurrency` calls in flight. Results land by index,
+  `(genome, signal) => Promise<number>` into the batch evaluator `makeAsync`
+  takes as `evaluate`, with at most `concurrency` calls in flight. Results land by index,
   so the order in which calls finish does not matter.
 - `concurrency` must be an integer ≥ 1; otherwise `limit` throws `RangeError`
   immediately.
-- The config has no `fitness`: `runAsync` takes the evaluator instead.
+- The config has `evaluate` instead of `fitness`. `GA.make` with no
+  `fitness`, or `GA.makeAsync` with a `fitness`, is a compile error, and
+  `GA.run` on an async engine is a compile error too.
 - For the same seed, `runAsync` reaches the same outcome as `GA.run` with the
   equivalent synchronous fitness. The engine draws no random numbers during
   evaluation.
 
 ## Your own batch evaluator
 
-`runAsync` accepts any `BatchEvaluator<G>`:
+`evaluate` accepts any `BatchEvaluator<G>`:
 `(batch, out, signal) => Promise<void>`. Write the fitness of `batch[i]` into
 `out[i]` and resolve. Use this to send a whole generation in one request (same
 imagined service):
@@ -93,7 +97,8 @@ actually stop.
 ## Ask/tell for remote or queued evaluation
 
 When evaluation happens in another process or on another machine, and
-possibly hours later, skip `runAsync` and drive the engine yourself:
+possibly hours later, build the engine with `GA.makeManual` (no `fitness`, no
+`evaluate`) and drive it yourself:
 
 <!-- @run -->
 
@@ -107,7 +112,7 @@ async function submitAndWait(jobs: readonly string[]): Promise<number[]> {
   return jobs.map((bits) => bits.split("1").length - 1);
 }
 
-const ga = GA.makeExn({
+const ga = GA.makeManualExn({
   representation: BitString.makeExn({ length: 32 }),
   sense: "maximize",
   populationSize: 20,
@@ -120,7 +125,7 @@ for (let g = 0; g < 50; g++) {
   const fit = GA.fitnessBuffer(ga);
   for (let i = 0; i < batch.length; i++) fit[i] = scores[i]!;
   const r = GA.tell(ga, fit);
-  if (!r[0]) throw new Error(r[1]);
+  if (!r[0]) throw new Error(`${r[1].code} at ${String(r[1].index)}`);
 }
 console.log(String(GA.population(ga)[0]!.fitness));
 ```

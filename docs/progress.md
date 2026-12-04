@@ -57,9 +57,9 @@ GA.run(ga, [Stop.target(200), Stop.generations(400), Stop.stagnation(100)], prog
 ```text
 start | seed 5 | 60 per round | maximize | stops at: best reaches 200, or round 400, or 100 rounds without gain
 round 0/400 | 0% of budget | 60 scored | best 116 (found this round)
-round 25/400 | 6% of budget | 1,535 scored | best 176 (found this round) | improved by 16 in last 10 rounds
-round 50/400 | 12% of budget | 3,010 scored | best 194 (found this round) | improved by 6 in last 10 rounds
-stopped: target reached | round 70 | 4,190 scored | best 200 (found this round) | seed 5
+round 25/400 | 6% of budget | 1,535 scored | best 170 (found this round) | improved by 15 in last 10 rounds
+round 50/400 | 12% of budget | 3,010 scored | best 191 (found in round 49, 1 round ago) | improved by 7 in last 10 rounds
+stopped: target reached | round 74 | 4,426 scored | best 200 (found this round) | seed 5
 ```
 
 The lines use everyday words; the API and the JSON records use the
@@ -77,16 +77,17 @@ The lines use everyday words; the API and the JSON records use the
 | `1.5s`                             | `elapsedMs`                      | engine clock since `GA.make`                                                                                           |
 | `~4.7s left`                       | `etaMs`                          | forecast from this call's pace through its budget                                                                      |
 | `stopped: target reached`          | `stopReason` (`end` record)      | which stop fired; the end line also repeats the seed, the replay handle                                                |
-| `stopped: error (boom)`            | `stopReason: "error"`, `error`   | the call threw after it started (a fitness error, an abort before the first round); the line shows the last round seen |
+| `stopped: error (boom)`            | `error` (`error` record)         | the call threw after it started (a fitness error, an abort before the first round); the line shows the last round seen |
 
 A JSON field is `null` when its figure is unknown, for example `etaMs` with
 no round, scoring or time limit. `Stop.target` and `Stop.stagnation` cannot
-be forecast, so they do not count toward `progress`. Each JSON record has a
-`type`: one `start` (seed, sense, population size, the stop list), `step`
-records, and one `end`, also when the call throws: then `stopReason` is
-`"error"`, `error` holds the message, and the counters are those of the last
-round seen (`null` before the first). A start with no end therefore means the
-process died. Numbers below 0.001 print to 4 significant digits in text
+be forecast, so they do not count toward `progress`. Each JSON record
+starts with `"v":1` (the schema version) and a `type`: one `start` (seed,
+sense, population size, the stop list), `step` records, then exactly one
+terminal record. That is `end` when the call returns (its `stopReason` is one
+of `Stop.StopReason`), or `error` when the call throws: `error` holds the
+message and the counters are those of the last round seen (`null` before the
+first). A start with no terminal record therefore means the process died. Numbers below 0.001 print to 4 significant digits in text
 (`0.0003805`) and in full in JSON.
 
 On a terminal, a step line that is wider than the window drops its least
@@ -123,8 +124,8 @@ only. That is how the examples keep their committed `.out` files.
 
 ## With your own `onStep`, `steps` or `runAsync`
 
-The reporter is a `GA.RunHooks` object (`onStart`, `onStep`, `onEnd`, `onError`), so it
-combines with your own hook by wrapping:
+The reporter is a `GA.RunHooks` object with all four hooks (`onStart`,
+`onStep`, `onEnd`, `onError`). `GA.hooks` combines it with your own:
 
 ```ts
 import * as BitString from "genetic/BitString";
@@ -140,16 +141,16 @@ const ga = GA.makeExn({
   seed: 1n,
 });
 const progress = Progress.reporter();
-GA.run(ga, [Stop.generations(300)], {
-  ...progress,
-  onStep: (step) => {
-    progress.onStep(step);
-    return step.bestEver.fitness < 64; // your own stop rule
-  },
-});
+GA.run(
+  ga,
+  [Stop.generations(300)],
+  GA.hooks(progress, {
+    onStep: (step) => (step.bestEver.fitness >= 64 ? "stop" : undefined), // your own stop rule
+  }),
+);
 ```
 
-`GA.runAsync` takes the same hooks next to `signal`:
+`GA.run` and `GA.runAsync` take the same hooks next to `signal`:
 `{ ...Progress.reporter(), signal }`. With `GA.steps` there is no hooks
 argument; call the reporter yourself and pass the stops so it can forecast:
 

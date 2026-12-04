@@ -41,7 +41,9 @@ you hand the scores back ("tell").
 tastes them all, then returns a score sheet.
 
 **In genetic:** `GA.ask`, `GA.fitnessBuffer`, `GA.tell`. Use it when scoring
-happens on a server, in a queue or in another process.
+happens on a server, in a queue or in another process. `GA.makeManual` builds
+an engine of kind `manual` that you drive only this way; ask/tell also work on
+the `sync` engines `GA.make` builds and the `async` ones from `GA.makeAsync`.
 
 ### Benchmark problem
 
@@ -547,8 +549,8 @@ scoring or time limit. The last line says why the run stopped.
 
 **Everyday picture:** the progress bar and "time remaining" of a file download.
 
-**In genetic:** `genetic/Progress`. Pass `Progress.reporter()` as the hooks of
-`GA.run` or `GA.runAsync`. It writes to stderr: readable lines (`"text"`) in a
+**In genetic:** `genetic/Progress`. Pass `Progress.reporter()` as the options of
+`GA.run` or `GA.runAsync`, or combine it with your own hooks via `GA.hooks`. It writes to stderr: readable lines (`"text"`) in a
 terminal, JSON Lines (`"jsonl"`) otherwise; `format: "auto"` (the default)
 picks between them. "breaks rules by N" in a line means the best answer still
 breaks must-rules ([constraint](#constraint)); "improved by N in last 10
@@ -697,8 +699,8 @@ or after three weekends, whichever comes first."
 - `Stop.stagnation(g)`: see [stagnation](#stagnation).
 - `Stop.time(ms)`: after `ms` milliseconds by the config `clock`.
 
-Two more reasons have no constructor: `hook` (your `onStep` returned `false`)
-and `aborted` (the `AbortSignal` given to `GA.runAsync` fired).
+Two more reasons have no constructor: `hook` (your `onStep` returned `"stop"`)
+and `aborted` (the `signal` given to `GA.run` or `GA.runAsync` fired).
 
 **Also called:** termination criterion, budget.
 

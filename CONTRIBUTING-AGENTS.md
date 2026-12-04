@@ -20,7 +20,7 @@ external skill to follow it.
 | path                         | what                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------- |
 | `src/<Module>.ts`            | one public module per file, imported as `genetic/<Module>`                |
-| `src/internal/*.ts`          | not exported (`DetMath`, `RngCore`, `Unreachable`)                        |
+| `src/internal/*.ts`          | not exported (`DetMath`, `RngCore`, `SelectionKernel`, `StopCheck`, …)    |
 | `src/tests/<Module>.test.ts` | unit tests, `node:test`, 100% coverage                                    |
 | `src/tests/fuzz/`            | property and stateful tests (vjuga `Arbitrary`/`Property`, devDependency) |
 | `src/tests/stat/`            | statistical tests, fresh seed per run                                     |

@@ -63,8 +63,8 @@ score is as high as possible and everything still fits?
 a billion a second would need 36 years.
 
 **What genetic did:** it kept 200 candidate packings and stopped when the best
-had not improved for 150 rounds. After 270 rounds and 53,930 packings scored
-(about one in every 21 trillion), its best packing scored 2085 and used 398 of
+had not improved for 150 rounds. After 295 rounds and 58,905 packings scored
+(about one in every 20 trillion), its best packing scored 2085 and used 398 of
 the 400 litres. A shortcut that works only for this exact puzzle proves 2085
 is the best possible score, and the program prints that check. The whole run
 takes about a fifth of a second. With other seeds the search can stop a point
@@ -104,14 +104,14 @@ same length. That is a 47-digit number of routes, about 10<sup>46</sup>. A
 computer checking a billion a second would need about 23 billion billion times
 the age of the universe.
 
-**What genetic did:** the best of 200 random routes was 119.6 km. After 959
-rounds and 192,000 routes measured, the best was 43.1 km, in about a quarter
+**What genetic did:** the best of 200 random routes was 126 km. After 1,042
+rounds and 208,600 routes measured, the best was 43 km, in about a quarter
 of a second. The terminal shows a text map of the first route and the last
 one, and the stops in order.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./img/story-delivery-dark.svg">
-<img src="./img/story-delivery.svg" width="830" alt="Four maps of the same 39 addresses. Round 0: a tangle of crossing lines, 119.6 km. Round 50: 68.9 km. Round 200: 54 km. Final, round 959: a clean loop, 43.1 km.">
+<img src="./img/story-delivery.svg" width="830" alt="Four maps of the same 39 addresses. Round 0: a tangle of crossing lines, 126 km. Round 50: 73.1 km. Round 200: 53.7 km. Final, round 1042: a clean loop, 43 km.">
 </picture>
 
 ```sh
@@ -145,15 +145,15 @@ there are 21 shifts: 28 × 28 × … (21 times), a 31-digit number of rotas. A
 computer checking a billion a second would need 5,640 times the age of the
 universe.
 
-**What genetic did:** the best random rota broke 12 must-rules. By round 18
-it broke none. By round 182 it missed the wishes by a single point, and the
-search stopped after 300 more rounds without improving: 96,118 rotas scored in
+**What genetic did:** the best random rota broke 11 must-rules. By round 29
+it broke none. By round 86 it missed the wishes by 6 points, and the
+search stopped after 300 more rounds without improving: 77,014 rotas scored in
 about a third of a second. The terminal prints the finished rota and each
 person's shifts next to what they asked for.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./img/story-shifts-dark.svg">
-<img src="./img/story-shifts.svg" width="400" alt="The week's rota as a 7-by-3 grid of names, an asterisk marking who has keys, and a chart of broken must-rules falling from 12 in round 0 to 0 by round 18.">
+<img src="./img/story-shifts.svg" width="400" alt="The week's rota as a 7-by-3 grid of names, an asterisk marking who has keys, and a chart of broken must-rules falling from 11 in round 0 to 0 by round 29.">
 </picture>
 
 ```sh
@@ -186,8 +186,8 @@ circles that is 655,360<sup>50</sup>, a 291-digit number.
 
 **What genetic did:** the search kept 50 candidate stacks for 3,000 rounds.
 Nobody told it where the eyes are; the score alone, how alike the stack and
-the picture look, pulled the circles into place. The best stack went from 71%
-alike to 94.6% alike, after 150,050 stacks scored in about 3.6 seconds. The
+the picture look, pulled the circles into place. The best stack went from 67.8%
+alike to 90.6% alike, after 150,050 stacks scored in about 3.6 seconds. The
 terminal draws the picture and the best stack at rounds 0, 100, 1,000 and
 3,000 with characters.
 
@@ -228,13 +228,14 @@ score is out of 80, a ceiling no brain reaches, because two of the tests start
 with the cart off-centre.
 
 **What genetic did:** with 50 candidate brains for 100 rounds, the best score
-went from 7 to 78.1, after 4,950 brains were tested, in about two thirds of a
-second. The best brain of round 0 lets the pole fall within a second; the
-final brain recovers from the gust. The terminal plays both as a text film.
+went from 32.1 to 77.9, after 4,950 brains were tested, in about two thirds of a
+second. The best brain of round 0 keeps the pole up only by leaning hard while
+its cart drifts towards the end of the track; the final brain stays near the
+centre and recovers from the gust. The terminal plays both as a text film.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./img/story-balance-a-pole-dark.svg">
-<img src="./img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge, leaning right, with the 12-degree fall limits dashed; the best score per round climbing from 7 to 78.1 out of 80; and the pole's lean over 20 seconds for the best brain of round 0 and of round 100. The first brain's pole leans past 12 degrees and falls within a second. The final brain's pole stays near upright, swings when the gust hits at 10 seconds and settles again.">
+<img src="./img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge, leaning right, with the 12-degree fall limits dashed; the best score per round climbing from 32.1 to 77.9 out of 80; and the pole's lean over 20 seconds for the best brain of round 0 and of round 100. The first brain's pole leans hard while its cart drifts towards the end of the track. The final brain's pole stays near upright, swings when the gust hits at 10 seconds and settles again.">
 </picture>
 
 ```sh
@@ -271,7 +272,7 @@ is no school recipe for these numbers, the way there is for fitting a straight
 line.
 
 **What genetic did:** with 100 candidate curves, it scored 29,800 curves in
-about a quarter of a second. The curve it found settles at 72.6 kg; the
+about a quarter of a second. The curve it found settles at 72.1 kg; the
 made-up truth the readings came from is 72.4 kg. The average of all readings
 says 71 kg and the last reading says 73.3 kg. The score adds plain distances
 rather than squared ones, so the three junk readings cannot drag the curve
@@ -279,7 +280,7 @@ towards them: choosing the scoring rule is up to you.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./img/story-guess-the-formula-dark.svg">
-<img src="./img/story-guess-the-formula.svg" width="400" alt="Scale readings in kilograms over 3 seconds with three junk points far below, the fitted curve through the rest, and its dashed forecast to 6 seconds settling at 72.6 kg.">
+<img src="./img/story-guess-the-formula.svg" width="400" alt="Scale readings in kilograms over 3 seconds with three junk points far below, the fitted curve through the rest, and its dashed forecast to 6 seconds settling at 72.1 kg.">
 </picture>
 
 ```sh
@@ -373,12 +374,12 @@ for (let t = 0; t < GUESTS / SEATS; t++) {
 ```
 
 ```text
-wishes broken: 0, after round 42
-table 1: guests 2, 3, 12, 13, 20, 21, 24, 25
-table 2: guests 4, 5, 16, 17, 26, 27, 33, 38
-table 3: guests 8, 9, 22, 23, 30, 35, 36, 39
-table 4: guests 0, 1, 10, 11, 14, 15, 28, 29
-table 5: guests 6, 7, 18, 19, 31, 32, 34, 37
+wishes broken: 0, after round 97
+table 1: guests 2, 3, 8, 9, 30, 35, 36, 39
+table 2: guests 4, 5, 12, 13, 14, 15, 31, 38
+table 3: guests 0, 1, 10, 11, 16, 17, 26, 27
+table 4: guests 18, 19, 22, 23, 28, 29, 32, 37
+table 5: guests 6, 7, 20, 21, 24, 25, 33, 34
 ```
 
 To adapt it, keep the shape and swap the parts:

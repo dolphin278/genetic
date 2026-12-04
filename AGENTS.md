@@ -11,12 +11,14 @@ npm install genetic
 ```
 
 - Zero runtime dependencies.
-- ESM only (`"type": "module"`); TypeScript `.d.ts` included (TypeScript >= 5.0).
+- ESM only (`"type": "module"`); TypeScript `.d.ts` included (TypeScript >= 5.4).
 - Node.js >= 22, Bun >= 1.4.4. The same code compiles natively with scriptc 0.5.0.
 - Named exports only, no default exports.
 - API style: build with `make(config)` (returns a `Result`) or `makeExn(config)`
   (throws `RangeError`), then call free functions on the handle:
   `GA.run(ga, until)`.
+- Unions in outputs (`StopReason`, error `code`s, JSONL record `type`s) may
+  gain members in minor releases: give a `switch` over them a default branch.
 - **There is no root export.** `import ... from "genetic"` does not resolve.
   Import a module subpath: `import * as GA from "genetic/GA"`.
 
@@ -51,9 +53,9 @@ Add that paragraph to your app's `AGENTS.md`. In a monorepo, resolve
 | ---------------------------------------------------------------------- | ------------- | ------------------------------------------------------------ |
 | Optimise with a synchronous fitness function                           | `GA`          | `makeExn`, `run`, `Outcome`                                  |
 | Log or stop from my own loop                                           | `GA`          | `steps` (a generator of `Step`)                              |
-| See progress of a long run (round, best, stall, speed, ETA, stop)      | `Progress`    | `reporter(options)` as `GA.run(ga, until, hooks)`            |
-| Evaluate fitness somewhere else (queue, server, batch)                 | `GA`          | `ask`, `fitnessBuffer`, `tell`                               |
-| Evaluate fitness with I/O (fetch, a database, a subprocess)            | `GA`, `Async` | `runAsync`, `Async.limit(fitness, concurrency)`              |
+| See progress of a long run (round, best, stall, speed, ETA, stop)      | `Progress`    | `reporter(options)` as `GA.run(ga, until, options)`          |
+| Evaluate fitness somewhere else (queue, server, batch)                 | `GA`          | `makeManualExn`, `ask`, `fitnessBuffer`, `tell`              |
+| Evaluate fitness with I/O (fetch, a database, a subprocess)            | `GA`, `Async` | `makeAsyncExn`, `runAsync`, `Async.limit`                    |
 | Stop after N generations, N evaluations, a target, a plateau or a time | `Stop`        | `generations`, `evaluations`, `target`, `stagnation`, `time` |
 | Add a constraint                                                       | `GA`          | `Config.violation` (>= 0, 0 = feasible)                      |
 | Inspect the current population                                         | `GA`          | `population`, `generation`, `seed`                           |
@@ -132,8 +134,14 @@ Wrong: `import { GA } from "genetic"` (no root export), `require("genetic")`
    `Math.cos`/`Math.exp`/`Math.log` differ in the last bit.
 9. **`make` returns a `Result`.** Read it as `const r = GA.make(c); if (r[0])
    use(r[1]); else report(r[1])`. Use `makeExn` when a bad config is a bug.
-10. **Async fitness goes through `runAsync`.** `fitness` in `Config` is
-    synchronous; returning a Promise from it is a type error.
+10. **Pick the constructor by how fitness is computed.** `GA.make` needs a
+    synchronous `fitness` and gives an engine for `run`/`steps`;
+    `GA.makeAsync` needs `evaluate` (e.g. `Async.limit(fitness, 8)`) and gives
+    one for `runAsync`; `GA.makeManual` takes neither, for `ask`/`tell` only.
+    A Promise-returning `fitness`, a missing `fitness` in `make`, or `run` on
+    an async engine is a type error.
+11. **Stop early from a hook with `"stop"`.** `onStep` returns `"stop"` (or
+    nothing); combine hook sets with `GA.hooks(a, b)`.
 
 ## Editing this repository
 
