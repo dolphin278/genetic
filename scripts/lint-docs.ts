@@ -6,8 +6,9 @@
  *     at most 40 lines whose first line is `<Module> — <sentence>`;
  *   - every public module (src/*.ts) has src/tests/<Module>.test.ts;
  *   - every examples/*.ts and examples/stories/*.ts has a committed .out;
- *   - package.json exports: "." and "./internal/*" are null and no export
- *     target points into src/internal or src/tests or src/benchmarks.
+ *   - package.json exports list exactly one "./<Module>" subpath per public
+ *     module (src/*.ts) plus "./package.json", and no export target points
+ *     into src/internal or src/tests or src/benchmarks.
  * Enforced once AGENTS.md exists (the docs task has landed):
  *   - README.md and AGENTS.md contain the required links and consumer pointer;
  *   - every `name(` cited in llms.txt for a module is a real export of it;
@@ -105,9 +106,21 @@ async function checkExports(): Promise<void> {
     return;
   }
   const map = exportsField as Record<string, ExportTarget>; // cast-ok: JSON object checked above
-  if (map["."] !== null) problems.push('package.json: exports["."] must be null (no root export)');
-  if (map["./internal/*"] !== null)
-    problems.push('package.json: exports["./internal/*"] must be null');
+  // Exactly one subpath per public module, plus ./package.json: no root, no wildcard.
+  const want = new Set(["./package.json", ...(await tsModules("src")).map((m) => `./${m}`)]);
+  for (const key of Object.keys(map)) {
+    if (!want.has(key))
+      problems.push(`package.json: exports["${key}"] is not a public module subpath`);
+  }
+  for (const key of want) {
+    if (!(key in map)) problems.push(`package.json: exports lacks "${key}"`);
+    else if (key !== "./package.json") {
+      const m = key.slice(2);
+      const t = targets(map[key]!);
+      if (!t.includes(`./src/${m}.js`) || !t.includes(`./src/${m}.d.ts`))
+        problems.push(`package.json: exports["${key}"] must map to ./src/${m}.js and .d.ts`);
+    }
+  }
   for (const [key, value] of Object.entries(map)) {
     for (const target of targets(value)) {
       if (/\/(internal|tests|benchmarks)\//.test(target)) {

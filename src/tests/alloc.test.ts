@@ -86,7 +86,7 @@ function cases(): readonly Case<unknown>[] {
   const perm: Case<Int32Array> = {
     name: "Permutation ox+inversion",
     rep: Permutation.makeExn({ size: 52 }),
-    fitness: (t) => Problems.tourLength(t, dist, 52),
+    fitness: (t) => Problems.tourLength(t, dist),
   };
   const perm2: Case<Int32Array> = {
     name: "Permutation pmx+scramble",
@@ -95,7 +95,7 @@ function cases(): readonly Case<unknown>[] {
       crossover: { kind: "pmx" },
       mutation: { kind: "scramble" },
     }),
-    fitness: (t) => Problems.tourLength(t, dist, 52),
+    fitness: (t) => Problems.tourLength(t, dist),
   };
   // Each case is used with one engine at a time; G is erased only to list them together.
   return [bits, bits2, reals, reals2, perm, perm2] as unknown as readonly Case<unknown>[]; // cast-ok: heterogeneous test table
@@ -108,7 +108,7 @@ function drive<G>(
   generations: number,
 ): { readonly net: number; readonly replaced: number; readonly improvements: number } {
   const c: Count = { fresh: 0, replaced: 0 };
-  const ga = GA.makeExn({
+  const ga = GA.makeManualExn({
     representation: counted(k.rep, c),
     sense: "minimize",
     populationSize: 40,
@@ -182,7 +182,7 @@ describe("A1 heap gate", () => {
       { skip: gc === undefined ? "needs node --expose-gc or Bun (CI alloc job)" : false },
       () => {
         const collect = gc!;
-        const ga = GA.makeExn({
+        const ga = GA.makeManualExn({
           representation: k.rep,
           sense: "minimize",
           populationSize: 40,

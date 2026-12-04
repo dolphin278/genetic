@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Selection from "../Selection.ts";
+import * as Kernel from "../internal/SelectionKernel.ts";
 import * as Random from "../Random.ts";
 import * as ScriptedRng from "./fixtures/ScriptedRng.ts";
 
@@ -9,12 +10,12 @@ const MAX_FLOAT = 1 - 2 ** -53;
 function ordered(score: readonly number[], violation?: readonly number[]): Int32Array {
   const n = score.length;
   const out = new Int32Array(n);
-  Selection.order(
+  Kernel.order(
     Float64Array.from(score),
     violation === undefined ? new Float64Array(n) : Float64Array.from(violation),
     n,
     out,
-    Selection.scratch(n),
+    Kernel.scratch(n),
   );
   return out;
 }
@@ -30,11 +31,11 @@ function pick(
   const sc = Float64Array.from(score);
   const v = violation === undefined ? new Float64Array(n) : Float64Array.from(violation);
   const ord = new Int32Array(n);
-  const scr = Selection.scratch(n);
-  Selection.order(sc, v, n, ord, scr);
+  const scr = Kernel.scratch(n);
+  Kernel.order(sc, v, n, ord, scr);
   const out = new Int32Array(count);
   const rng = ScriptedRng.make(words);
-  Selection.select(s, sc, v, ord, n, rng, out, count, scr);
+  Kernel.select(s, sc, v, ord, n, rng, out, count, scr);
   assert.equal(ScriptedRng.used(rng), words.length, "every scripted draw consumed");
   return [...out];
 }
@@ -59,7 +60,7 @@ describe("Selection constructors and validate", () => {
       Selection.rank(2),
       Selection.roulette(),
     ];
-    for (const s of okCases) assert.deepEqual(Selection.validate(s, 10), [true, s]);
+    for (const s of okCases) assert.deepEqual(Kernel.validate(s, 10), [true, s]);
     const bad: readonly [Selection.Selection, string, string][] = [
       [Selection.tournament(NaN), "not-finite", "selection.size"],
       [Selection.tournament(1.5), "not-integer", "selection.size"],
@@ -73,7 +74,7 @@ describe("Selection constructors and validate", () => {
       [Selection.rank(2.01), "out-of-range", "selection.pressure"],
     ];
     for (const [s, code, path] of bad) {
-      const r = Selection.validate(s, 10);
+      const r = Kernel.validate(s, 10);
       assert.equal(r[0], false, JSON.stringify(s));
       if (!r[0]) {
         assert.equal(r[1].code, code);
@@ -85,7 +86,7 @@ describe("Selection constructors and validate", () => {
 
   it("validate rejects an unknown kind from untyped callers with invalid-choice (catches a switch without default)", () => {
     // @ts-expect-error deliberately outside the union
-    const r = Selection.validate({ kind: "sus" }, 10);
+    const r = Kernel.validate({ kind: "sus" }, 10);
     assert.equal(r[0], false);
     if (!r[0]) {
       assert.equal(r[1].code, "invalid-choice");
@@ -95,12 +96,12 @@ describe("Selection constructors and validate", () => {
   });
 
   it("scratch rejects a capacity that is not an integer >= 1 (catches zero-length buffers)", () => {
-    assert.throws(() => Selection.scratch(0), RangeError);
-    assert.throws(() => Selection.scratch(1.5), RangeError);
+    assert.throws(() => Kernel.scratch(0), RangeError);
+    assert.throws(() => Kernel.scratch(1.5), RangeError);
   });
 });
 
-describe("Selection.order", () => {
+describe("Kernel.order", () => {
   it("sorts by violation, then score, then index (catches violation ignored / unstable ties)", () => {
     assert.deepEqual([...ordered([3, -1, 2, Infinity])], [1, 2, 0, 3]);
     assert.deepEqual([...ordered([5, 5, 0, 5], [0, 0, 1, 0])], [0, 1, 3, 2]);
@@ -119,18 +120,12 @@ describe("Selection.order", () => {
 
   it("throws RangeError when n exceeds the scratch capacity or is < 1 (catches out-of-bounds scratch writes)", () => {
     const s = new Float64Array(4);
-    assert.throws(
-      () => Selection.order(s, s, 4, new Int32Array(4), Selection.scratch(3)),
-      RangeError,
-    );
-    assert.throws(
-      () => Selection.order(s, s, 0, new Int32Array(4), Selection.scratch(3)),
-      RangeError,
-    );
+    assert.throws(() => Kernel.order(s, s, 4, new Int32Array(4), Kernel.scratch(3)), RangeError);
+    assert.throws(() => Kernel.order(s, s, 0, new Int32Array(4), Kernel.scratch(3)), RangeError);
     const rng = Random.stream(1n, 0, 0);
     assert.throws(
       () =>
-        Selection.select(
+        Kernel.select(
           Selection.roulette(),
           s,
           s,
@@ -139,22 +134,22 @@ describe("Selection.order", () => {
           rng,
           new Int32Array(1),
           1,
-          Selection.scratch(2),
+          Kernel.scratch(2),
         ),
       RangeError,
     );
   });
 });
 
-describe("Selection.select (hand-computed draws)", () => {
+describe("Kernel.select (hand-computed draws)", () => {
   it("select throws TypeError on a kind outside the union (catches a silent no-op that leaves stale parents)", () => {
-    const sc = Selection.scratch(2);
+    const sc = Kernel.scratch(2);
     const z = new Float64Array(2);
     // @ts-expect-error deliberately outside the union
     const sus: Selection.Selection = { kind: "sus" };
     const rng = Random.stream(1n, 0, 0);
     assert.throws(
-      () => Selection.select(sus, z, z, Int32Array.of(0, 1), 2, rng, new Int32Array(1), 1, sc),
+      () => Kernel.select(sus, z, z, Int32Array.of(0, 1), 2, rng, new Int32Array(1), 1, sc),
       TypeError,
     );
   });
@@ -166,6 +161,62 @@ describe("Selection.select (hand-computed draws)", () => {
     const words = [0, 3, 3, 1, 2, 2].map(ScriptedRng.int);
     assert.deepEqual(pick(Selection.tournament(2), score, words, 3), [0, 1, 2]);
     assert.deepEqual(pick(Selection.tournament(1), score, [ScriptedRng.int(3)], 1), [3]);
+  });
+
+  it("tournament breaks a (violation, score) tie by keeping the first draw, whatever the row index (catches the 19:1 low-row bias)", () => {
+    // rows 1 and 3 tie; first draw 3, then 1: the earlier draw (3) stays
+    const tied = [5, 2, 7, 2];
+    assert.deepEqual(pick(Selection.tournament(2), tied, [3, 1].map(ScriptedRng.int), 1), [3]);
+    assert.deepEqual(pick(Selection.tournament(2), tied, [1, 3].map(ScriptedRng.int), 1), [1]);
+    // equal score, lower violation still wins
+    assert.deepEqual(
+      pick(Selection.tournament(2), tied, [3, 1].map(ScriptedRng.int), 1, [0, 0, 0, 1]),
+      [1],
+    );
+    // all tied: each row wins about 1/n of 4,000 picks
+    const n = 4;
+    const flat = new Float64Array(n);
+    const ord = new Int32Array(n);
+    const scr = Kernel.scratch(n);
+    Kernel.order(flat, flat, n, ord, scr);
+    const out = new Int32Array(4000);
+    Kernel.select(
+      Selection.tournament(2),
+      flat,
+      flat,
+      ord,
+      n,
+      Random.stream(9n, 0, 0),
+      out,
+      4000,
+      scr,
+    );
+    const hits = [0, 0, 0, 0];
+    for (const r of out) hits[r]! += 1;
+    for (const h of hits) assert.ok(h > 850 && h < 1150, `hits ${hits.join(",")}`);
+  });
+
+  it("rank gives tied rows the average weight of their positions (catches ties ranked by row index)", () => {
+    // scores [1, 1, 2, 2], rank(2): position weights 2, 4/3, 2/3, 0 -> tied pairs 5/3, 5/3, 1/3, 1/3 (total 4)
+    // u = 0.4375·4 = 1.75 lands in row 1 (old weights put it in row 0)
+    assert.deepEqual(pick(Selection.rank(2), [1, 1, 2, 2], [ScriptedRng.float(0.4375)], 1), [1]);
+    // u = 0.9375·4 = 3.75 lands in the last row, whose own position weight is 0
+    assert.deepEqual(pick(Selection.rank(2), [1, 1, 2, 2], [ScriptedRng.float(0.9375)], 1), [3]);
+  });
+
+  it("order with lateFirst puts later rows first on a tie (catches plus survival preferring parents on a plateau)", () => {
+    const n = 40; // past one insertion run, so the merge honours it too
+    const flat = new Float64Array(n);
+    const ord = new Int32Array(n);
+    Kernel.order(flat, flat, n, ord, Kernel.scratch(n), true);
+    assert.deepEqual(
+      [...ord],
+      Array.from({ length: n }, (_, i) => n - 1 - i),
+    );
+    const sc = Float64Array.of(1, 0, 1, 0);
+    const ord4 = new Int32Array(4);
+    Kernel.order(sc, new Float64Array(4), 4, ord4, Kernel.scratch(4), true);
+    assert.deepEqual([...ord4], [3, 1, 2, 0]);
   });
 
   it("truncation draws uniformly among the best ceil(f·n) (catches m = floor, which excludes the boundary member)", () => {
@@ -209,11 +260,11 @@ describe("Selection.select (hand-computed draws)", () => {
     ] as const) {
       const scores = Float64Array.from({ length: n }, (_, i) => i);
       const v = new Float64Array(n);
-      const scr = Selection.scratch(n);
+      const scr = Kernel.scratch(n);
       const ord = new Int32Array(n);
-      Selection.order(scores, v, n, ord, scr);
+      Kernel.order(scores, v, n, ord, scr);
       const out = new Int32Array(20_000);
-      Selection.select(
+      Kernel.select(
         Selection.truncation(f),
         scores,
         v,
@@ -240,12 +291,12 @@ describe("Selection.select (hand-computed draws)", () => {
     const scores = new Float64Array(n).fill(Infinity);
     const v = Float64Array.from({ length: n }, (_, i) => (i * 7) % 5);
     const ord = new Int32Array(n);
-    const scr = Selection.scratch(n);
-    Selection.order(scores, v, n, ord, scr);
+    const scr = Kernel.scratch(n);
+    Kernel.order(scores, v, n, ord, scr);
     const a = new Int32Array(500);
     const b = new Int32Array(500);
-    Selection.select(Selection.roulette(), scores, v, ord, n, Random.stream(5n, 0, 0), a, 500, scr);
-    Selection.select(Selection.rank(2), scores, v, ord, n, Random.stream(5n, 0, 0), b, 500, scr);
+    Kernel.select(Selection.roulette(), scores, v, ord, n, Random.stream(5n, 0, 0), a, 500, scr);
+    Kernel.select(Selection.rank(2), scores, v, ord, n, Random.stream(5n, 0, 0), b, 500, scr);
     assert.deepEqual([...a], [...b]);
   });
 
@@ -258,11 +309,11 @@ describe("Selection.select (hand-computed draws)", () => {
       const canonical = Float64Array.from(fitness, (f) => (maximize ? -f : f));
       const v = new Float64Array(n);
       const ord = new Int32Array(n);
-      const scr = Selection.scratch(n);
-      Selection.order(canonical, v, n, ord, scr);
+      const scr = Kernel.scratch(n);
+      Kernel.order(canonical, v, n, ord, scr);
       assert.equal(ord[0], maximize ? 2 : 5);
       const out = new Int32Array(200);
-      Selection.select(
+      Kernel.select(
         Selection.tournament(n),
         canonical,
         v,

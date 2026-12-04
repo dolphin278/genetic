@@ -11,7 +11,7 @@ function tick(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-function config(): GA.Config<G> {
+function config(): GA.ManualConfig<G> {
   return {
     representation: TinyRep.make(3).rep,
     sense: "maximize",
@@ -19,6 +19,14 @@ function config(): GA.Config<G> {
     seed: 5n,
     clock: () => 0,
   };
+}
+
+/** An async engine over `config()` (plus `over`) scoring with `evaluate`. */
+function mk(
+  evaluate: GA.BatchEvaluator<G>,
+  over: Partial<GA.ManualConfig<G>> = {},
+): GA.Ga<G, "async"> {
+  return GA.makeAsyncExn({ ...config(), ...over, evaluate });
 }
 
 const nanEval: GA.BatchEvaluator<G> = async (_b, out) => {
@@ -111,7 +119,7 @@ describe("GA.runAsync (G12)", () => {
     const ctrl = new AbortController();
     ctrl.abort(reason);
     await assert.rejects(
-      GA.runAsync(GA.makeExn(config()), sumEval, [Stop.generations(3)], { signal: ctrl.signal }),
+      GA.runAsync(mk(sumEval), [Stop.generations(3)], { signal: ctrl.signal }),
       (e: unknown) => e === reason,
     );
     const mid = new AbortController();
@@ -120,7 +128,7 @@ describe("GA.runAsync (G12)", () => {
       assert.equal(signal.aborted, true, "per-generation signal is linked");
     };
     await assert.rejects(
-      GA.runAsync(GA.makeExn(config()), evaluate, [Stop.generations(3)], { signal: mid.signal }),
+      GA.runAsync(mk(evaluate), [Stop.generations(3)], { signal: mid.signal }),
       (e: unknown) => e === reason,
     );
   });
@@ -137,7 +145,7 @@ describe("GA.runAsync (G12)", () => {
         }
         for (let i = 0; i < batch.length; i++) out[i] = TinyRep.sum(batch[i]!);
       };
-      const o = await GA.runAsync(GA.makeExn(config()), evaluate, [Stop.generations(10)], {
+      const o = await GA.runAsync(mk(evaluate), [Stop.generations(10)], {
         signal: ctrl.signal,
       });
       assert.equal(o.stopReason, "aborted");
@@ -146,7 +154,7 @@ describe("GA.runAsync (G12)", () => {
     }
     // aborted between generations (by the hook): checked before the next ask
     const ctrl = new AbortController();
-    const o = await GA.runAsync(GA.makeExn(config()), sumEval, [Stop.generations(10)], {
+    const o = await GA.runAsync(mk(sumEval), [Stop.generations(10)], {
       signal: ctrl.signal,
       onStep: (s) => {
         if (s.generation === 2) ctrl.abort();
@@ -159,38 +167,35 @@ describe("GA.runAsync (G12)", () => {
   it("an evaluator rejection aborts its generation signal and rejects unchanged; the engine resumes (catches a swallowed error)", async () => {
     const boom = new Error("remote down");
     let seen: AbortSignal | undefined;
-    const ga = GA.makeExn(config());
-    await GA.runAsync(ga, sumEval, [Stop.generations(1)]);
     const failing: GA.BatchEvaluator<G> = async (_b, _o, signal) => {
       seen = signal;
       throw boom;
     };
-    await assert.rejects(
-      GA.runAsync(ga, failing, [Stop.generations(3)]),
-      (e: unknown) => e === boom,
-    );
+    let current = sumEval;
+    const ga = mk((b, o, signal) => current(b, o, signal));
+    await GA.runAsync(ga, [Stop.generations(1)]);
+    current = failing;
+    await assert.rejects(GA.runAsync(ga, [Stop.generations(3)]), (e: unknown) => e === boom);
     assert.equal(seen?.aborted, true);
-    const resumed = await GA.runAsync(ga, sumEval, [Stop.generations(3)]);
-    const clean = await GA.runAsync(GA.makeExn(config()), sumEval, [Stop.generations(3)]);
+    current = sumEval;
+    const resumed = await GA.runAsync(ga, [Stop.generations(3)]);
+    const clean = await GA.runAsync(mk(sumEval), [Stop.generations(3)]);
     assert.equal(resumed.best.fitness, clean.best.fitness);
     assert.equal(resumed.evaluations, clean.evaluations);
   });
 
   it("hooks, stops, violation and errors behave as in run (catches driver drift)", async () => {
-    const hook = await GA.runAsync(GA.makeExn(config()), sumEval, [Stop.generations(9)], {
-      onStep: (s) => s.generation < 1,
+    const hook = await GA.runAsync(mk(sumEval), [Stop.generations(9)], {
+      onStep: (s) => (s.generation < 1 ? undefined : "stop"),
     });
     assert.equal(hook.stopReason, "hook");
-    const ev = await GA.runAsync(GA.makeExn(config()), sumEval, [Stop.evaluations(12)], {});
+    const ev = await GA.runAsync(mk(sumEval), [Stop.evaluations(12)], {});
     assert.equal(ev.stopReason, "evaluations");
-    const withViol = await GA.runAsync(GA.makeExn({ ...config(), violation: () => 0.5 }), sumEval, [
+    const withViol = await GA.runAsync(mk(sumEval, { violation: () => 0.5 }), [
       Stop.generations(2),
     ]);
     assert.equal(withViol.best.violation, 0.5);
-    await assert.rejects(GA.runAsync(GA.makeExn(config()), sumEval, []), RangeError);
-    await assert.rejects(
-      GA.runAsync(GA.makeExn(config()), nanEval, [Stop.generations(2)]),
-      RangeError,
-    );
+    await assert.rejects(GA.runAsync(mk(sumEval), []), RangeError);
+    await assert.rejects(GA.runAsync(mk(nanEval), [Stop.generations(2)]), RangeError);
   });
 });

@@ -14,8 +14,11 @@
  *
  * Design tradeoffs: the shared scratch makes an instance NOT reentrant: use
  * one instance per engine (and never from two async evaluations at once).
- * Cut points are two independent `int(rng, n)` draws, ordered, so i = j
- * (a one-gene segment) has probability 1/n. CX makes no draws.
+ * Crossover cut points are two independent `int(rng, n)` draws, ordered, so
+ * i = j (a one-gene segment) has probability 1/n; mutation positions are
+ * always distinct. CX makes no draws. `clone` throws on a source of the
+ * wrong length and `validate` rejects non-permutations, so the crossovers
+ * (which cycle forever on a non-permutation) only see valid genomes.
  *
  * Prior art: Davis 1985 (OX), Goldberg & Lingle 1985 (PMX), Oliver, Smith
  * & Holland 1987 (CX); inversion/swap/insert/scramble as in Eiben & Smith,
@@ -38,9 +41,11 @@ import type { Representation } from "./Representation.ts";
 import { type ConfigError, configError, err, ok, orThrow, type Result } from "./Result.ts";
 
 /**
- * One move per call. `inversion` reverses `[i..j]`; `swap` exchanges
- * positions i and j; `insert` moves the gene at i to position j; `scramble`
- * shuffles `[i..j]`. Default `inversion`.
+ * One move per call over two distinct positions i != j (i uniform, then j
+ * uniform over the other n - 1): `inversion` reverses `[min..max]`; `swap`
+ * exchanges positions i and j; `insert` moves the gene at i to position j;
+ * `scramble` shuffles `[min..max]`. A move never leaves the genome
+ * unchanged by picking i = j. Default `inversion`.
  */
 export type PermMutation = { readonly kind: "inversion" | "swap" | "insert" | "scramble" };
 
@@ -81,10 +86,16 @@ function target(
     : new Int32Array(n);
 }
 
+/** A second position, uniform over the n - 1 positions other than `i`. One draw. */
+function other(rng: Rng, n: number, i: number): number {
+  const j = int(rng, n - 1);
+  return j >= i ? j + 1 : j;
+}
+
 function inversion(n: number): Mutate {
   return (p, rng) => {
     let i = int(rng, n);
-    let j = int(rng, n);
+    let j = other(rng, n, i);
     if (i > j) {
       const t = i;
       i = j;
@@ -104,7 +115,7 @@ function inversion(n: number): Mutate {
 function swap(n: number): Mutate {
   return (p, rng) => {
     const i = int(rng, n);
-    const j = int(rng, n);
+    const j = other(rng, n, i);
     const t = p[i]!;
     p[i] = p[j]!;
     p[j] = t;
@@ -115,7 +126,7 @@ function swap(n: number): Mutate {
 function insert(n: number): Mutate {
   return (p, rng) => {
     const i = int(rng, n);
-    const j = int(rng, n);
+    const j = other(rng, n, i);
     const v = p[i]!;
     if (i < j) for (let k = i; k < j; k++) p[k] = p[k + 1]!;
     else for (let k = i; k > j; k--) p[k] = p[k - 1]!;
@@ -127,7 +138,7 @@ function insert(n: number): Mutate {
 function scramble(n: number): Mutate {
   return (p, rng) => {
     let i = int(rng, n);
-    let j = int(rng, n);
+    let j = other(rng, n, i);
     if (i > j) {
       const t = i;
       i = j;
@@ -296,6 +307,11 @@ export function make(c: PermutationConfig): Result<Representation<Int32Array>, C
       return p;
     },
     clone: (src, reuse) => {
+      // A short source would leave a zero-padded non-permutation that sends
+      // OX/PMX/CX into an endless cycle; `validate` keeps such genomes out.
+      if (src.length !== n) {
+        throw new RangeError(`Permutation.clone: source must have length ${n}, got ${src.length}`);
+      }
       const out =
         reuse !== undefined && reuse.length === n && reuse !== src ? reuse : new Int32Array(n);
       out.set(src);
@@ -303,6 +319,10 @@ export function make(c: PermutationConfig): Result<Representation<Int32Array>, C
     },
     crossover,
     mutate,
+    validate: (g) => {
+      if (g.length !== n) return `must have length ${n}, got ${g.length}`;
+      return isPermutation(g) ? undefined : `must hold each of 0..${n - 1} exactly once`;
+    },
   };
   return ok(rep);
 }

@@ -16,7 +16,7 @@ const ga = GA.makeExn({
     crossover: { kind: "ox" },
     mutation: { kind: "inversion" },
   }),
-  fitness: (tour) => Problems.tourLength(tour, dist, tsp.n),
+  fitness: (tour) => Problems.tourLength(tour, dist),
   sense: "minimize",
   populationSize: 100,
   // (mu+mu): parents compete with offspring. On berlin52 this reaches a ~5%

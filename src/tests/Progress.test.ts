@@ -17,7 +17,7 @@ function ticking(stepMs: number): () => number {
   };
 }
 
-function engine(over: Partial<GA.Config<G>> = {}): GA.Ga<G> {
+function engine(over: Partial<GA.SyncConfig<G>> = {}): GA.Ga<G, "sync"> {
   return GA.makeExn<G>({
     representation: TinyRep.make(3).rep,
     sense: "maximize",
@@ -26,6 +26,18 @@ function engine(over: Partial<GA.Config<G>> = {}): GA.Ga<G> {
     seed: 11n,
     clock: () => 0,
     ...over,
+  });
+}
+
+/** An async engine with the same settings as `engine`, scoring with `evaluate`. */
+function asyncEngine(evaluate: GA.BatchEvaluator<G>): GA.Ga<G, "async"> {
+  return GA.makeAsyncExn<G>({
+    representation: TinyRep.make(3).rep,
+    sense: "maximize",
+    populationSize: 10,
+    evaluate,
+    seed: 11n,
+    clock: () => 0,
   });
 }
 
@@ -76,7 +88,7 @@ describe("GA hooks onStart/onEnd", () => {
     const ga = engine({ sense: "minimize" });
     const reasons: string[] = [];
     GA.run(ga, [Stop.generations(100)], {
-      onStep: (s) => s.generation < 2,
+      onStep: (s) => (s.generation < 2 ? undefined : "stop"),
       onEnd: (o) => void reasons.push(o.stopReason),
     });
     let start: GA.RunStart | undefined;
@@ -100,13 +112,13 @@ describe("GA hooks onStart/onEnd", () => {
       onStart: (): void => void seen.push("start"),
       onEnd: (o: GA.Outcome<G>): void => void seen.push(o.stopReason),
     };
-    await GA.runAsync(engine(), evaluate, [Stop.generations(2)], hooks);
-    await GA.runAsync(engine(), evaluate, [Stop.generations(9)], {
+    await GA.runAsync(asyncEngine(evaluate), [Stop.generations(2)], hooks);
+    await GA.runAsync(asyncEngine(evaluate), [Stop.generations(9)], {
       ...hooks,
-      onStep: () => false,
+      onStep: () => "stop",
     });
     const ctrl = new AbortController();
-    await GA.runAsync(engine(), evaluate, [Stop.generations(50)], {
+    await GA.runAsync(asyncEngine(evaluate), [Stop.generations(50)], {
       ...hooks,
       signal: ctrl.signal,
       onStep: (s) => {
@@ -124,7 +136,10 @@ describe("GA hooks onStart/onEnd", () => {
       }
       await evaluate(batch, out, signal);
     };
-    await GA.runAsync(engine(), slow, [Stop.generations(50)], { ...hooks, signal: ctrl2.signal });
+    await GA.runAsync(asyncEngine(slow), [Stop.generations(50)], {
+      ...hooks,
+      signal: ctrl2.signal,
+    });
     // Abort while the evaluator runs, evaluator resolves anyway: the post-evaluate check.
     const ctrl4 = new AbortController();
     let calls4 = 0;
@@ -133,7 +148,7 @@ describe("GA hooks onStart/onEnd", () => {
       if (calls4 === 3) ctrl4.abort();
       await evaluate(batch, out, signal);
     };
-    await GA.runAsync(engine(), ignoring, [Stop.generations(50)], {
+    await GA.runAsync(asyncEngine(ignoring), [Stop.generations(50)], {
       ...hooks,
       signal: ctrl4.signal,
     });
@@ -141,7 +156,7 @@ describe("GA hooks onStart/onEnd", () => {
     const ctrl3 = new AbortController();
     ctrl3.abort(new Error("early"));
     await assert.rejects(
-      GA.runAsync(engine(), evaluate, [Stop.generations(5)], { ...hooks, signal: ctrl3.signal }),
+      GA.runAsync(asyncEngine(evaluate), [Stop.generations(5)], { ...hooks, signal: ctrl3.signal }),
       /early/,
     );
     assert.deepEqual(seen, [
@@ -202,8 +217,8 @@ describe("Progress.reporter options", () => {
     assert.equal(got.length, 4);
     assert.match(got[0]!, /^start \| seed 11/);
     assert.match(got[1]!, /^stopped: round limit reached/);
-    assert.match(got[2]!, /^\{"type":"start"/);
-    assert.match(got[3]!, /^\{"type":"end"/);
+    assert.match(got[2]!, /^\{"v":1,"type":"start"/);
+    assert.match(got[3]!, /^\{"v":1,"type":"end"/);
     // A custom writer under auto gets JSON Lines even on a terminal.
     const { p, lines } = captured({ timing: false });
     GA.run(engine(), [Stop.generations(0)], p);
@@ -263,7 +278,7 @@ describe("Progress figures", () => {
     // run 10.5 s for 21/41 of the budget, so 10 s left and 190 / 10.5 s = 18 scored/s.
     assert.match(
       lines[3]!,
-      /^round 20\/40 \| 51% of budget \| 190 scored \| best [0-9.]+ \(found [a-z0-9 ,]+\) \| improved by [0-9.]+ in last 10 rounds \| 18 scored\/s \| 11\.0s, ~10\.0s left\n$/,
+      /^round 20\/40 \| 51% of budget \| 190 scored \| best [0-9.]+ \(found [a-z0-9 ,]+\) \| (improved by [0-9.]+|no gain) in last 10 rounds \| 18 scored\/s \| 11\.0s, ~10\.0s left\n$/,
     );
     assert.match(
       lines.at(-1)!,
@@ -599,13 +614,13 @@ describe("Progress review fixes", () => {
     const evaluate: GA.BatchEvaluator<G> = async () => {};
     const j = captured({ format: "jsonl" });
     await assert.rejects(
-      GA.runAsync(engine(), evaluate, [Stop.generations(5)], { ...j.p, signal: ctrl.signal }),
+      GA.runAsync(asyncEngine(evaluate), [Stop.generations(5)], { ...j.p, signal: ctrl.signal }),
       /early/,
     );
     const end = json(j.lines.at(-1)!);
     assert.deepEqual(
-      [end["type"], end["stopReason"], end["error"], end["generation"], end["best"]],
-      ["end", "error", "early", null, null],
+      [end["v"], end["type"], end["stopReason"], end["error"], end["generation"], end["best"]],
+      [1, "error", undefined, "early", null, null],
     );
     assert.equal(typeof end["elapsedMs"], "number");
     const t = captured({ format: "text", timing: false });
@@ -673,15 +688,19 @@ describe("Progress review fixes", () => {
       throw err;
     };
     await assert.rejects(
-      GA.runAsync(engine(), bad, [Stop.generations(3)], { onError: (e) => void seen.push(e) }),
+      GA.runAsync(asyncEngine(bad), [Stop.generations(3)], { onError: (e) => void seen.push(e) }),
     );
     await assert.rejects(
-      GA.runAsync(engine(), async () => {}, [Stop.generations(1)], {
-        onEnd: () => {
-          throw endErr;
+      GA.runAsync(
+        asyncEngine(async () => {}),
+        [Stop.generations(1)],
+        {
+          onEnd: () => {
+            throw endErr;
+          },
+          onError: (e) => void seen.push(e),
         },
-        onError: (e) => void seen.push(e),
-      }),
+      ),
       /in onEnd/,
     );
     assert.deepEqual(seen, [err, err]);

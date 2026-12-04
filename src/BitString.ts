@@ -213,6 +213,14 @@ export function make(c: BitStringConfig): Result<Representation<Uint8Array>, Con
     },
     crossover,
     mutate,
+    validate: (g) => {
+      if (g.length !== L) return `must have length ${L}, got ${g.length}`;
+      for (let i = 0; i < L; i++) {
+        const b = g[i]!;
+        if (b !== 0 && b !== 1) return `gene ${i} must be 0 or 1, got ${b}`;
+      }
+      return undefined;
+    },
   };
   return ok(rep);
 }

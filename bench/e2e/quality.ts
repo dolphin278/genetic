@@ -64,7 +64,7 @@ for (let s = 1; s <= seeds; s++) {
   const tsp = GA.run(
     GA.makeExn({
       representation: Permutation.makeExn({ size: 52 }),
-      fitness: (t) => Problems.tourLength(t, dist, 52),
+      fitness: (t) => Problems.tourLength(t, dist),
       sense: "minimize",
       populationSize: 100,
       replacement: "plus",
@@ -79,8 +79,8 @@ for (let s = 1; s <= seeds; s++) {
   const ks = GA.run(
     GA.makeExn({
       representation: BitString.makeExn({ length: 100 }),
-      fitness: (b) => Problems.knapsackValue(k, b),
-      violation: (b) => Problems.knapsackExcess(k, b),
+      fitness: (b) => Problems.knapsackValue(b, k),
+      violation: (b) => Problems.knapsackExcess(b, k),
       sense: "maximize",
       populationSize: 100,
       seed,

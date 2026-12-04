@@ -6,6 +6,9 @@
  * TSP a `Permutation` genome. Pass a function straight in as `fitness`, or
  * `knapsackExcess` as `violation`.
  *
+ * Every scoring function takes the genome first and the instance (or
+ * parameter) second: `knapsackValue(bits, k)`, `tourLength(perm, dist)`.
+ *
  * Internal design: plain loops over typed arrays, no allocation per call
  * (except the instance builders and `knapsackOptimum`). Every transcendental
  * goes through `internal/DetMath` and every other operation is exact or
@@ -30,7 +33,7 @@
  * console.log(String(Problems.oneMax(bits)), String(Problems.leadingOnes(bits)));
  * const dist = Problems.distanceMatrix(Problems.berlin52);
  * const tour = new Int32Array(52).map((_, i) => i);
- * console.log(String(Problems.tourLength(tour, dist, 52)));
+ * console.log(String(Problems.tourLength(tour, dist)));
  * ```
  */
 
@@ -169,7 +172,7 @@ export function knapsackInstance(seed: bigint, n: number): Knapsack {
   return { values, weights, capacity: Math.floor(total / 2) };
 }
 
-function checkBits(fn: string, k: Knapsack, bits: Uint8Array): void {
+function checkBits(fn: string, bits: Uint8Array, k: Knapsack): void {
   if (bits.length !== k.values.length) {
     throw new RangeError(
       `Problems.${fn}: bits length ${bits.length} differs from item count ${k.values.length}`,
@@ -182,8 +185,8 @@ function checkBits(fn: string, k: Knapsack, bits: Uint8Array): void {
  * `knapsackExcess` as the violation). Maximise. Throws `RangeError` when
  * `bits.length` differs from the item count. O(n), no allocation.
  */
-export function knapsackValue(k: Knapsack, bits: Uint8Array): number {
-  checkBits("knapsackValue", k, bits);
+export function knapsackValue(bits: Uint8Array, k: Knapsack): number {
+  checkBits("knapsackValue", bits, k);
   const v = k.values;
   let s = 0;
   for (let i = 0; i < bits.length; i++) if (bits[i] === 1) s += v[i]!;
@@ -195,8 +198,8 @@ export function knapsackValue(k: Knapsack, bits: Uint8Array): number {
  * be passed as `violation`. Throws `RangeError` when `bits.length` differs from
  * the item count. O(n), no allocation.
  */
-export function knapsackExcess(k: Knapsack, bits: Uint8Array): number {
-  checkBits("knapsackExcess", k, bits);
+export function knapsackExcess(bits: Uint8Array, k: Knapsack): number {
+  checkBits("knapsackExcess", bits, k);
   const w = k.weights;
   let s = 0;
   for (let i = 0; i < bits.length; i++) if (bits[i] === 1) s += w[i]!;
@@ -313,14 +316,16 @@ export function distanceMatrix(t: Tsp): Float64Array {
 
 /**
  * Length of the closed tour `perm[0] → … → perm[n−1] → perm[0]` over the
- * row-major matrix `dist`. Minimise. Throws `RangeError` unless
- * `perm.length = n` and `dist.length = n²`; does not check that `perm` is a
- * permutation (an out-of-range city gives NaN). O(n), no allocation.
+ * row-major n×n matrix `dist`, where n = `perm.length`. Minimise. Throws
+ * `RangeError` unless n >= 1 and `dist.length = n²`; does not check that
+ * `perm` is a permutation (an out-of-range city gives NaN). O(n), no
+ * allocation.
  */
-export function tourLength(perm: Int32Array, dist: Float64Array, n: number): number {
-  if (perm.length !== n || dist.length !== n * n || n < 1) {
+export function tourLength(perm: Int32Array, dist: Float64Array): number {
+  const n = perm.length;
+  if (n < 1 || dist.length !== n * n) {
     throw new RangeError(
-      `Problems.tourLength: need perm.length = n >= 1 and dist.length = n²; got n=${n}, perm.length=${perm.length}, dist.length=${dist.length}`,
+      `Problems.tourLength: need perm.length = n >= 1 and dist.length = n²; got perm.length=${n}, dist.length=${dist.length}`,
     );
   }
   let s = dist[perm[n - 1]! * n + perm[0]!]!;

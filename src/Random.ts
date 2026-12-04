@@ -32,11 +32,17 @@
  * ```
  */
 
-import { lastLo, type RngState, seeded, step } from "./internal/RngCore.ts";
+import { lastLo, seeded, step } from "./internal/RngCore.ts";
 import { log } from "./internal/DetMath.ts";
 
-/** A seeded random stream. Obtain one from `make`, `stream` or `split`; never construct by hand. */
-export type Rng = RngState;
+declare const kRng: unique symbol;
+/**
+ * A seeded random stream: an opaque handle with no readable state. Obtain
+ * one from `make`, `stream` or `split`; never construct by hand.
+ */
+export interface Rng {
+  readonly [kRng]: true;
+}
 
 const MASK64 = 0xffff_ffff_ffff_ffffn;
 const TWO32 = 4294967296;
@@ -63,10 +69,15 @@ function mix64(z: bigint): bigint {
   return z ^ (z >> 31n);
 }
 
+/** Odd constant added before the outer mix, so `stream(0n, 0, 0)` differs from `make(0n)` (the 64-bit golden ratio). */
+const STREAM_OFFSET = 0x9e37_79b9_7f4a_7c15n;
+
 /**
  * The independent stream for (seed, generation, lane):
  * `make(mix64((mix64(seed mod 2^64) + generation·0xD1B54A32D192ED03 +
- * lane·0x8CB92BA72F3D8DD7) mod 2^64))`. Throws `RangeError` for a negative
+ * lane·0x8CB92BA72F3D8DD7 + 0x9E3779B97F4A7C15) mod 2^64))`. The added odd
+ * constant keeps every stream apart from `make(s)` for small seeds (without
+ * it `stream(0n, 0, 0)` would equal `make(0n)`). Throws `RangeError` for a negative
  * seed, or a generation or lane that is not a non-negative safe integer.
  * O(1) bigint work per call; allocates one state.
  */
@@ -82,7 +93,10 @@ export function stream(seed: bigint, generation: number, lane: number): Rng {
   }
   const base = mix64(seed & MASK64);
   const mixed =
-    (base + BigInt(generation) * 0xd1b5_4a32_d192_ed03n + BigInt(lane) * 0x8cb9_2ba7_2f3d_8dd7n) &
+    (base +
+      BigInt(generation) * 0xd1b5_4a32_d192_ed03n +
+      BigInt(lane) * 0x8cb9_2ba7_2f3d_8dd7n +
+      STREAM_OFFSET) &
     MASK64;
   return fromBigInt(mix64(mixed));
 }

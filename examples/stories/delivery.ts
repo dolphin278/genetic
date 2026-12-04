@@ -147,7 +147,7 @@ const ga = GA.makeExn({
     crossover: { kind: "ox" },
     mutation: { kind: "inversion" }, // reverse one stretch of the route
   }),
-  fitness: (route) => Problems.tourLength(route, dist, N),
+  fitness: (route) => Problems.tourLength(route, dist),
   sense: "minimize",
   populationSize: 200,
   // Parents compete with their children for a place in the next round.

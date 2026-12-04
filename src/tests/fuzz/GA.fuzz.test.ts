@@ -69,7 +69,7 @@ function violationOf(c: Case): ((g: G) => number) | undefined {
   return c.landscape === 2 ? (g) => (g[0]! > 0.6 ? 0 : 0.6 - g[0]!) : undefined;
 }
 
-function configOf(c: Case, rep: GA.Config<G>["representation"]): GA.Config<G> {
+function configOf(c: Case, rep: GA.Config<G>["representation"]): GA.SyncConfig<G> {
   return {
     representation: rep,
     sense: c.maximize ? "maximize" : "minimize",
@@ -203,7 +203,8 @@ it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled re
       let r = it2.next();
       while (r.done !== true) r = it2.next();
       const viaSteps = fingerprint(r.value);
-      const manual = GA.makeExn(configOf(c, rep));
+      const { fitness: _f, ...manualConfig } = configOf(c, rep);
+      const manual = GA.makeManualExn(manualConfig);
       const fit = fitnessOf(c);
       const vf = violationOf(c);
       let gen = -1;
@@ -225,11 +226,13 @@ it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled re
       const delay = (): number => (jitter = (jitter * 31 + 7) % 7919) % 3;
       const viaAsync = fingerprint(
         await GA.runAsync(
-          GA.makeExn({ ...configOf(c, rep), fitness: undefined }),
-          Async.limit(
-            (g: G) => new Promise<number>((res) => setTimeout(() => res(fit(g)), delay())),
-            concurrency,
-          ),
+          GA.makeAsyncExn({
+            ...manualConfig,
+            evaluate: Async.limit(
+              (g: G) => new Promise<number>((res) => setTimeout(() => res(fit(g)), delay())),
+              concurrency,
+            ),
+          }),
           until,
         ),
       );

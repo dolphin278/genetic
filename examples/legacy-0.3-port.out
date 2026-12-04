@@ -1,4 +1,4 @@
 representation ok
-0.3 demo: best 2.9989518320410067 after 1000 generations
+0.3 demo: best 2.9992644723362867 after 1000 generations
 RealVector preset: best 3
-issue #10 input: generations 200 best -3.98851810782246
+issue #10 input: generations 200 best -3.9893573487302203

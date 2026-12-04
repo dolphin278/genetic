@@ -123,7 +123,7 @@ describe("Problems", () => {
     it("the published optimal tour has length 7542 = berlin52.optimum", () => {
       assert.equal(P.berlin52.n, 52);
       assert.equal(P.berlin52.optimum, 7542);
-      assert.equal(P.tourLength(optTour(), dist, 52), 7542);
+      assert.equal(P.tourLength(optTour(), dist), 7542);
     });
 
     it("positive control: the unrounded Euclidean length is not 7542", () => {
@@ -143,7 +143,6 @@ describe("Problems", () => {
         P.tourLength(
           Int32Array.from({ length: 52 }, (_, i) => i),
           dist,
-          52,
         ),
         22205,
       );
@@ -166,9 +165,9 @@ describe("Problems", () => {
       const t = optTour();
       const rotated = Int32Array.from(t, (_, i) => t[(i + 17) % 52]!);
       const reversed = t.toReversed();
-      assert.equal(P.tourLength(rotated, dist, 52), 7542);
-      assert.equal(P.tourLength(reversed, dist, 52), 7542);
-      assert.equal(P.tourLength(Int32Array.of(0), new Float64Array(1), 1), 0);
+      assert.equal(P.tourLength(rotated, dist), 7542);
+      assert.equal(P.tourLength(reversed, dist), 7542);
+      assert.equal(P.tourLength(Int32Array.of(0), new Float64Array(1)), 0);
     });
 
     it("distanceMatrix and tourLength throw RangeError on inconsistent sizes", () => {
@@ -181,9 +180,9 @@ describe("Problems", () => {
       for (const t of bad) assert.throws(() => P.distanceMatrix(t), RangeError);
       // n = 1 is the smallest instance (catches n <= 1 rejected)
       assert.deepEqual([...P.distanceMatrix({ n: 1, x: vec(0), y: vec(0), optimum: 0 })], [0]);
-      assert.throws(() => P.tourLength(new Int32Array(51), dist, 52), RangeError);
-      assert.throws(() => P.tourLength(optTour(), dist.subarray(1), 52), RangeError);
-      assert.throws(() => P.tourLength(new Int32Array(0), new Float64Array(0), 0), RangeError);
+      assert.throws(() => P.tourLength(new Int32Array(51), dist), RangeError);
+      assert.throws(() => P.tourLength(optTour(), dist.subarray(1)), RangeError);
+      assert.throws(() => P.tourLength(new Int32Array(0), new Float64Array(0)), RangeError);
     });
   });
 
@@ -224,21 +223,21 @@ describe("Problems", () => {
     const k: P.Knapsack = { values: vec(10, 20, 30), weights: vec(5, 4, 3), capacity: 8 };
 
     it("knapsackValue sums selected values; knapsackExcess is max(0, weight - capacity)", () => {
-      assert.equal(P.knapsackValue(k, bits("000")), 0);
-      assert.equal(P.knapsackValue(k, bits("101")), 40);
-      assert.equal(P.knapsackValue(k, bits("111")), 60);
-      assert.equal(P.knapsackExcess(k, bits("000")), 0);
-      assert.equal(P.knapsackExcess(k, bits("101")), 0); // weight 8 = capacity: feasible
-      assert.equal(P.knapsackExcess(k, bits("110")), 1);
-      assert.equal(P.knapsackExcess(k, bits("111")), 4);
+      assert.equal(P.knapsackValue(bits("000"), k), 0);
+      assert.equal(P.knapsackValue(bits("101"), k), 40);
+      assert.equal(P.knapsackValue(bits("111"), k), 60);
+      assert.equal(P.knapsackExcess(bits("000"), k), 0);
+      assert.equal(P.knapsackExcess(bits("101"), k), 0); // weight 8 = capacity: feasible
+      assert.equal(P.knapsackExcess(bits("110"), k), 1);
+      assert.equal(P.knapsackExcess(bits("111"), k), 4);
     });
 
     it("knapsackValue/Excess throw RangeError on a length mismatch", () => {
       assert.throws(
-        () => P.knapsackValue(k, bits("10")),
+        () => P.knapsackValue(bits("10"), k),
         /bits length 2 differs from item count 3/,
       );
-      assert.throws(() => P.knapsackExcess(k, bits("1010")), RangeError);
+      assert.throws(() => P.knapsackExcess(bits("1010"), k), RangeError);
     });
 
     it("Q3: knapsackOptimum equals brute force for n <= 16 (catches a DP off-by-one or unbounded reuse)", () => {

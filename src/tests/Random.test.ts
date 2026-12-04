@@ -78,11 +78,11 @@ describe("Random reference vectors", () => {
     const got = [Random.float(rng), Random.float(rng), Random.float(rng), Random.float(rng)];
     assert.deepEqual(
       got,
-      [0.6268576729722964, 0.9367043594504272, 0.6787142575661597, 0.08589004501828112],
+      [0.03145097685236775, 0.2900202359089631, 0.9543291006500325, 0.8397927448634569],
     );
-    assert.equal(Random.int(rng, 6), 2);
-    assert.equal(Random.int(rng, 4294967296), 4150402909);
-    assert.equal(Random.gaussian(rng), -0.661604638816939);
+    assert.equal(Random.int(rng, 6), 4);
+    assert.equal(Random.int(rng, 4294967296), 1682700677);
+    assert.equal(Random.gaussian(rng), 1.5469578221571405);
   });
 });
 
@@ -121,6 +121,12 @@ describe("Random.make / stream / entropySeed / split", () => {
         assert.notEqual(base[k], nextGen[k], `${replay} g+1 at draw ${k}`);
         assert.notEqual(base[k], nextLane[k], `${replay} lane+1 at draw ${k}`);
       }
+    }
+  });
+
+  it("stream(0n, 0, 0) is not make(0n), nor stream(s, 0, 0) make(s) for small s (catches the missing odd offset before the outer mix)", () => {
+    for (let s = 0n; s < 64n; s++) {
+      assert.notDeepEqual(outputs(Random.stream(s, 0, 0), 2), outputs(Random.make(s), 2), `${s}`);
     }
   });
 

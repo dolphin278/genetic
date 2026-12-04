@@ -1,14 +1,16 @@
 /**
  * GA — a seeded ask/tell genetic algorithm over any genome type, with run, steps and runAsync drivers.
  *
- * When to use: optimise anything you can wrap in a `Representation<G>`. Call
- * `run` for a sync fitness, iterate `steps` to watch progress, `ask`/`tell`
- * when you evaluate elsewhere, or `runAsync` for async fitness.
+ * When to use: optimise anything you can wrap in a `Representation<G>`.
+ * `make` (config with `fitness`) builds a sync engine for `run`/`steps`;
+ * `makeAsync` (config with `evaluate`, e.g. `Async.limit`) an async engine
+ * for `runAsync`; `makeManual` (neither) an engine you drive with
+ * `ask`/`tell` (which work on every kind).
  *
  * Internal design: one state record. Rows live in `pop`/`next` (`G[]`; plus
  * replacement keeps 2N rows in `pop`) with parallel `score` (canonical, lower
  * is better, invalid = +Infinity), `viol` and `raw` `Float64Array`s; `order`,
- * `parents` and a `Selection.Scratch` are allocated once. Generation g breeds
+ * `parents` and a selection `Scratch` are allocated once. Generation g breeds
  * from `Random.stream(seed, g, 1)` and generation 0 from `stream(seed, 0, 0)`,
  * so the state holds no RNG cursor. `next` starts as clones, so breeding
  * always passes a dead genome as `reuse`: zero genome allocations per
@@ -17,8 +19,10 @@
  * Design tradeoffs: `ask` batches and `Step.best` genomes are engine-owned and
  * recycled two generations later; `Step.bestEver`/`Outcome.best` are private
  * clones. Sync throws propagate unchanged and leave the engine resumable.
- * Plain string fields behind an opaque handle (scriptc keeps symbol-keyed
- * records in its dynamic tier).
+ * One constructor per kind, so a missing or misspelled `fitness` fails at
+ * the `make` line; the kind is a phantom type parameter of `Ga`, so the
+ * wrong driver is a compile error. Plain string fields behind an opaque
+ * handle (scriptc keeps symbol-keyed records in its dynamic tier).
  *
  * Prior art: Holland 1975; Goldberg 1989; Deb 2000; pycma/Nevergrad ask/tell.
  *
@@ -26,15 +30,9 @@
  * ```ts
  * import * as GA from "genetic/GA";
  * import * as Stop from "genetic/Stop";
- * import type { Representation } from "genetic/Representation";
- * import * as Random from "genetic/Random";
- * const rep: Representation<Float64Array> = {
- *   create: (r) => Float64Array.of(Random.float(r)),
- *   clone: (s, reuse) => { const o = reuse ?? new Float64Array(1); o[0] = s[0]!; return o; },
- *   crossover: (a, b, r, reuse) => { const o = reuse ?? new Float64Array(1); o[0] = Random.chance(r, 0.5) ? a[0]! : b[0]!; return o; },
- *   mutate: (c, r) => { c[0] = Random.float(r); return c; },
- * };
- * const ga = GA.makeExn({ representation: rep, fitness: (x) => x[0]!, sense: "maximize", populationSize: 20, seed: 1n });
+ * import * as BitString from "genetic/BitString";
+ * const rep = BitString.makeExn({ length: 32 });
+ * const ga = GA.makeExn({ representation: rep, fitness: BitString.count, sense: "maximize", populationSize: 20, seed: 1n });
  * console.log(GA.run(ga, [Stop.generations(10)]).stopReason);
  * ```
  */
@@ -42,17 +40,22 @@
 import { chance, entropySeed, stream } from "./Random.ts";
 import type { Representation } from "./Representation.ts";
 import { configError, type ConfigError, err, ok, orThrow, type Result } from "./Result.ts";
-import * as Sel from "./Selection.ts";
-import type { Scratch, Selection } from "./Selection.ts";
+import { tournament, type Selection } from "./Selection.ts";
+import * as Sel from "./internal/SelectionKernel.ts";
+import type { Scratch } from "./internal/SelectionKernel.ts";
 import type { Stop, StopReason } from "./Stop.ts";
 import { numberType, show } from "./internal/Check.ts";
-import { unreachable } from "./internal/Unreachable.ts";
+import { stopProblem } from "./internal/StopCheck.ts";
 
 /** Whether larger or smaller fitness is better. */
 export type Sense = "maximize" | "minimize";
 
-/** Engine configuration; `make` validates every field. */
-export interface Config<G> {
+/**
+ * Fields every engine shares; the constructors validate every field. Each
+ * constructor's config adds how fitness is evaluated: `fitness` (`make`),
+ * `evaluate` (`makeAsync`) or neither (`makeManual`).
+ */
+export interface BaseConfig<G> {
   /** The genome operators. */
   readonly representation: Representation<G>;
   /** Required: no default, so a minimiser never silently maximises. */
@@ -67,13 +70,11 @@ export interface Config<G> {
   readonly maximize?: undefined;
   /** Integer >= 2. */
   readonly populationSize: number;
-  /** Required by `run`/`steps`; ask/tell and `runAsync` users may omit it. */
-  readonly fitness?: ((genome: G) => number) | undefined;
   /** Constraint violation, finite and >= 0, 0 = feasible. Default: every genome feasible. */
   readonly violation?: ((genome: G) => number) | undefined;
   /** Default `Random.entropySeed()`; always reported in `Outcome.seed`. */
   readonly seed?: bigint | undefined;
-  /** Elites copied unchanged; generational only; integer 0..populationSize-1; default 1. */
+  /** Elites copied unchanged; integer 0..populationSize-1; default 1 (generational), 0 (plus: only 0 is accepted). */
   readonly elitism?: number | undefined;
   /** P(child = crossover(a, b)), else child = clone(a); [0, 1]; default 0.9. */
   readonly crossoverRate?: number | undefined;
@@ -85,16 +86,51 @@ export interface Config<G> {
   readonly replacement?: "generational" | "plus" | undefined;
   /** `error` (default): a NaN/±Infinity fitness is an error; `worst`: counted as invalid. */
   readonly nonFinite?: "error" | "worst" | undefined;
-  /** Genomes cloned into generation 0 (the rest are created); length <= populationSize. */
+  /**
+   * Genomes cloned into generation 0 (the rest are created); length <=
+   * populationSize. Each must pass `representation.validate` when the
+   * representation has one (error path `initial[i]`).
+   */
   readonly initial?: readonly G[] | undefined;
   /** Milliseconds; default `performance.now`. */
   readonly clock?: (() => number) | undefined;
 }
 
+/** `make`'s config, an engine for `run`/`steps`: the engine calls `fitness` once per genome. */
+export interface SyncConfig<G> extends BaseConfig<G> {
+  /** A finite number per genome (see `nonFinite`). Async fitness belongs in `evaluate`. */
+  readonly fitness: (genome: G) => number;
+  readonly evaluate?: undefined;
+}
+
+/** `makeAsync`'s config, an engine for `runAsync`: `evaluate` scores each batch, e.g. `Async.limit(fitness, 8)`. */
+export interface AsyncConfig<G> extends BaseConfig<G> {
+  readonly evaluate: BatchEvaluator<G>;
+  readonly fitness?: undefined;
+}
+
+/** `makeManual`'s config, an engine you drive yourself with `ask`/`tell`: neither `fitness` nor `evaluate`. */
+export interface ManualConfig<G> extends BaseConfig<G> {
+  readonly fitness?: undefined;
+  readonly evaluate?: undefined;
+}
+
+/** Any engine configuration, one variant per constructor. */
+export type Config<G> = SyncConfig<G> | AsyncConfig<G> | ManualConfig<G>;
+
+/** How an engine evaluates: `sync` (`run`, `steps`), `async` (`runAsync`) or `manual` (`ask`/`tell` only). */
+export type Kind = "sync" | "async" | "manual";
+
 declare const kGa: unique symbol;
-/** Opaque engine handle; G is phantom. */
-export interface Ga<G> {
+declare const kKind: unique symbol;
+/**
+ * Opaque engine handle; G and K are phantom. `run`/`steps` take only a
+ * `"sync"` engine and `runAsync` only an `"async"` one; `ask`, `tell`,
+ * `fitnessBuffer` and the inspectors take any.
+ */
+export interface Ga<G, K extends Kind = Kind> {
   readonly [kGa]: G;
+  readonly [kKind]: K;
 }
 
 /** A genome with its fitness (user sense) and violation. */
@@ -156,22 +192,26 @@ export interface RunStart {
 
 /**
  * Observers of one `run`/`runAsync` call. `onStart` runs once before the
- * first evaluation; `onStep` after every tell (returning `false` stops the
- * run with reason `"hook"`); then exactly one of `onEnd`, with the Outcome
- * the call returns, or `onError`, with the value the call is about to throw
- * (a fitness or evaluator error, a hook's own throw, an abort before the
- * first tell). A throw inside `onEnd` propagates without `onError`.
- * `genetic/Progress` implements all four.
+ * first evaluation; `onStep` after every tell (returning `"stop"` stops the
+ * run with reason `"hook"`; any other return value is ignored); then exactly
+ * one of `onEnd`, with the Outcome the call returns, or `onError`, with the
+ * value the call is about to throw (a fitness or evaluator error, a hook's
+ * own throw including `onStart`'s, an abort before the first tell). A throw
+ * inside `onEnd` propagates without `onError`. `genetic/Progress`
+ * implements all four; `hooks` combines several sets.
  */
 export interface RunHooks<G> {
   readonly onStart?: ((start: RunStart) => void) | undefined;
-  readonly onStep?: ((step: Step<G>) => boolean | void) | undefined;
+  readonly onStep?: ((step: Step<G>) => void | "stop") | undefined;
   readonly onEnd?: ((outcome: Outcome<G>) => void) | undefined;
   readonly onError?: ((error: unknown) => void) | undefined;
 }
 
-/** `runAsync` options: hooks plus an abort signal. */
-export interface AsyncOptions<G> extends RunHooks<G> {
+/**
+ * `run`/`runAsync` options: hooks plus an abort signal. `run` checks the
+ * signal between generations, `runAsync` also during evaluation.
+ */
+export interface RunOptions<G> extends RunHooks<G> {
   readonly signal?: AbortSignal | undefined;
 }
 
@@ -182,8 +222,21 @@ export type BatchEvaluator<G> = (
   signal: AbortSignal,
 ) => Promise<void>;
 
+/** Why `tell` rejected its input. */
+export type TellErrorCode =
+  | "no-pending-batch"
+  | "length-mismatch"
+  | "non-finite"
+  | "invalid-violation";
+
 /** Why `tell` rejected its input; the engine state is unchanged. */
-export type TellError = "no-pending-batch" | "length-mismatch" | "non-finite" | "invalid-violation";
+export interface TellError {
+  readonly code: TellErrorCode;
+  /** Batch index of the bad value; -1 for `no-pending-batch` and `length-mismatch`. */
+  readonly index: number;
+  /** The bad value; the received length for `length-mismatch`; 0 for `no-pending-batch`. */
+  readonly value: number;
+}
 
 // ---------------------------------------------------------------------------
 // State
@@ -197,9 +250,11 @@ const FRESH = 2;
 /** Internal layout behind `Ga<G>`. */
 interface State<G> {
   readonly rep: Representation<G>;
+  readonly kind: Kind;
   readonly maximize: boolean;
   readonly size: number;
   readonly fitness: ((genome: G) => number) | undefined;
+  readonly evaluate: BatchEvaluator<G> | undefined;
   readonly violation: ((genome: G) => number) | undefined;
   readonly seed: bigint;
   readonly elitism: number;
@@ -238,13 +293,13 @@ interface State<G> {
   evals: number;
   bestEver: Scored<G> | undefined;
   bestScore: number;
-  errCode: TellError;
+  errCode: TellErrorCode;
   errIndex: number;
   errValue: number;
 }
 
-function handle<G>(st: State<G>): Ga<G> {
-  return st as unknown as Ga<G>; // cast-ok: Ga<G> is the opaque view of State<G> (single construction site)
+function handle<G, K extends Kind>(st: State<G>): Ga<G, K> {
+  return st as unknown as Ga<G, K>; // cast-ok: Ga<G, K> is the opaque view of State<G> whose kind is K (single construction site)
 }
 
 function stateOf<G>(ga: Ga<G>): State<G> {
@@ -290,7 +345,10 @@ function checkFunction(f: unknown, path: string): ConfigError | undefined {
   return configError("invalid-type", path, `${path} must be a function, got ${show(f)}`);
 }
 
-/** `invalid-type` unless `rep` has the four operator functions (catches passing a `make` Result tuple). */
+/**
+ * `invalid-type` unless `rep` has the four operator functions and `validate`
+ * is absent or a function (catches passing a `make` Result tuple).
+ */
 function checkRepresentation<G>(rep: Representation<G>): ConfigError | undefined {
   const r: unknown = rep;
   if (typeof r !== "object" || r === null) return badRepresentation("create", r);
@@ -303,7 +361,7 @@ function checkRepresentation<G>(rep: Representation<G>): ConfigError | undefined
   if (typeof crossover !== "function") return badRepresentation("crossover", r);
   const mutate: unknown = rep.mutate;
   if (typeof mutate !== "function") return badRepresentation("mutate", r);
-  return undefined;
+  return checkFunction(rep.validate, "representation.validate");
 }
 
 function badRepresentation(op: string, rep: unknown): ConfigError {
@@ -320,13 +378,75 @@ function badRepresentation(op: string, rep: unknown): ConfigError {
 /** Largest population: 2N rows must index an Int32Array. */
 const MAX_SIZE = 536_870_912; // 2^29
 
+const MASK64 = 0xffff_ffff_ffff_ffffn;
+
 /**
+ * A sync engine for `run`/`steps`: `config.fitness` scores each genome.
  * Validates `config` field by field (the first error wins, in declaration
- * order), then creates and clones generation 0 from `Random.stream(seed, 0, 0)`.
- * The first `ask` returns that population. Allocates O(N) genomes and buffers.
- * Throws whatever `create`/`clone` throws.
+ * order; a missing `fitness` is code `missing`), then creates and clones
+ * generation 0 from `Random.stream(seed, 0, 0)`. The first `ask` returns
+ * that population. Allocates O(N) genomes and buffers. Throws whatever
+ * `create`/`clone`/`validate` throws.
  */
-export function make<G>(config: Config<G>): Result<Ga<G>, ConfigError> {
+export function make<G>(config: SyncConfig<G>): Result<Ga<G, "sync">, ConfigError> {
+  return build(config, "sync");
+}
+
+/** An async engine for `runAsync`: `config.evaluate` scores each batch. Otherwise as `make`. */
+export function makeAsync<G>(config: AsyncConfig<G>): Result<Ga<G, "async">, ConfigError> {
+  return build(config, "async");
+}
+
+/** A manual engine you drive with `ask`/`tell`: no `fitness`, no `evaluate`. Otherwise as `make`. */
+export function makeManual<G>(config: ManualConfig<G>): Result<Ga<G, "manual">, ConfigError> {
+  return build(config, "manual");
+}
+
+/** `make` + `Result.orThrow`: throws `RangeError(message, { cause: ConfigError })`. */
+export function makeExn<G>(config: SyncConfig<G>): Ga<G, "sync"> {
+  return orThrow(make(config));
+}
+
+/** `makeAsync` + `Result.orThrow`. */
+export function makeAsyncExn<G>(config: AsyncConfig<G>): Ga<G, "async"> {
+  return orThrow(makeAsync(config));
+}
+
+/** `makeManual` + `Result.orThrow`. */
+export function makeManualExn<G>(config: ManualConfig<G>): Ga<G, "manual"> {
+  return orThrow(makeManual(config));
+}
+
+/** `missing` unless `f` is set, `invalid-choice` unless it is absent, per the constructor's kind. */
+function checkEvaluation(fitness: unknown, evaluate: unknown, kind: Kind): ConfigError | undefined {
+  if (kind === "sync" && fitness === undefined)
+    return configError(
+      "missing",
+      "fitness",
+      "fitness is required by make (use makeAsync or makeManual without it)",
+    );
+  if (kind === "async" && evaluate === undefined)
+    return configError(
+      "missing",
+      "evaluate",
+      "evaluate is required by makeAsync (e.g. Async.limit(fitness, 8))",
+    );
+  if (kind !== "sync" && fitness !== undefined)
+    return configError(
+      "invalid-choice",
+      "fitness",
+      `fitness belongs to make, not make${kind === "async" ? "Async" : "Manual"}`,
+    );
+  if (kind !== "async" && evaluate !== undefined)
+    return configError(
+      "invalid-choice",
+      "evaluate",
+      `evaluate belongs to makeAsync, not make${kind === "sync" ? "" : "Manual"}`,
+    );
+  return undefined;
+}
+
+function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, ConfigError> {
   const rep = config.representation;
   if (rep === undefined)
     return err(configError("missing", "representation", "representation is required"));
@@ -350,7 +470,10 @@ export function make<G>(config: Config<G>): Result<Ga<G>, ConfigError> {
   const nErr = checkInt(n, 2, MAX_SIZE, "populationSize");
   if (nErr !== undefined) return err(nErr);
   const fnErr =
-    checkFunction(config.fitness, "fitness") ?? checkFunction(config.violation, "violation");
+    checkEvaluation(config.fitness, config.evaluate, kind) ??
+    checkFunction(config.fitness, "fitness") ??
+    checkFunction(config.evaluate, "evaluate") ??
+    checkFunction(config.violation, "violation");
   if (fnErr !== undefined) return err(fnErr);
   const seedIn = config.seed;
   const seedType: unknown = seedIn;
@@ -370,7 +493,7 @@ export function make<G>(config: Config<G>): Result<Ga<G>, ConfigError> {
   if (elitismIn !== undefined) {
     const e = checkInt(elitismIn, 0, n - 1, "elitism");
     if (e !== undefined) return err(e);
-    if (config.replacement === "plus") {
+    if (config.replacement === "plus" && elitismIn > 0) {
       return err(
         configError(
           "invalid-choice",
@@ -386,7 +509,7 @@ export function make<G>(config: Config<G>): Result<Ga<G>, ConfigError> {
   const mr = config.mutationRate ?? 1;
   const mrErr = checkRate(mr, "mutationRate");
   if (mrErr !== undefined) return err(mrErr);
-  const sel = Sel.validate(config.selection ?? Sel.tournament(2), n);
+  const sel = Sel.validate(config.selection ?? tournament(2), n);
   if (!sel[0]) return sel;
   const replacement = config.replacement ?? "generational";
   if (replacement !== "generational" && replacement !== "plus") {
@@ -418,10 +541,22 @@ export function make<G>(config: Config<G>): Result<Ga<G>, ConfigError> {
       ),
     );
   }
+  const validate = rep.validate;
+  if (validate !== undefined) {
+    for (let i = 0; i < initial.length; i++) {
+      const g = initial[i];
+      const problem = g === undefined ? undefined : validate(g);
+      if (problem !== undefined) {
+        const path = `initial[${i}]`;
+        return err(configError("invalid-genome", path, `${path}: ${problem}`));
+      }
+    }
+  }
   const clockErr = checkFunction(config.clock, "clock");
   if (clockErr !== undefined) return err(clockErr);
   const plus = replacement === "plus";
-  const seedValue = seedIn ?? entropySeed();
+  // Stored and reported mod 2^64, the part of the seed that drives the draws.
+  const seedValue = (seedIn ?? entropySeed()) & MASK64;
   const clock = config.clock ?? defaultClock;
   const rows = plus ? 2 * n : n;
   const elitism = plus ? 0 : (elitismIn ?? 1);
@@ -442,11 +577,15 @@ export function make<G>(config: Config<G>): Result<Ga<G>, ConfigError> {
   const next: G[] = plus ? pop.slice() : spare;
   const batchL: G[] = plus ? spare.slice() : spare.slice(0, lambda);
 
+  const fitness = config.fitness;
+  const evaluate = config.evaluate;
   const st: State<G> = {
     rep,
+    kind,
     maximize: sense === "maximize",
     size: n,
-    fitness: config.fitness,
+    fitness,
+    evaluate,
     violation: config.violation,
     seed: seedValue,
     elitism,
@@ -495,16 +634,11 @@ export function make<G>(config: Config<G>): Result<Ga<G>, ConfigError> {
   st.evals = 0;
   st.bestEver = undefined;
   st.bestScore = Infinity;
-  return ok(handle(st));
+  return ok(handle<G, K>(st));
 }
 
 function defaultClock(): number {
   return performance.now();
-}
-
-/** `make` + `Result.orThrow`: throws `RangeError(message, { cause: ConfigError })`. */
-export function makeExn<G>(config: Config<G>): Ga<G> {
-  return orThrow(make(config));
 }
 
 // ---------------------------------------------------------------------------
@@ -589,9 +723,11 @@ export function fitnessBuffer<G>(ga: Ga<G>): Float64Array {
 /**
  * Reports fitness (and optional violation) for the batch `ask` returned, in
  * batch order. Without `violation`, `config.violation` (if set) is applied
- * to the batch, else every member is feasible. Err leaves the state unchanged: `no-pending-batch` (no ask
- * since `make` or the last tell), `length-mismatch`, `non-finite` (NaN/±Infinity under
- * `nonFinite: "error"`), `invalid-violation` (not finite and >= 0).
+ * to the batch, else every member is feasible. Err leaves the state
+ * unchanged; its `code` is `no-pending-batch` (no ask since `make` or the
+ * last tell), `length-mismatch` (`value` = the length received),
+ * `non-finite` (NaN/±Infinity under `nonFinite: "error"`) or
+ * `invalid-violation` (not finite and >= 0), with the bad `index`/`value`.
  * O(N log N); allocates the Step and, when the best improves, one clone.
  */
 export function tell<G>(
@@ -605,7 +741,9 @@ export function tell<G>(
       ? violations(st, st.bred ? st.batchL : st.batch0)
       : violation;
   const step = tellState(st, fitness, v);
-  return step === undefined ? err(st.errCode) : ok(step);
+  return step === undefined
+    ? err({ code: st.errCode, index: st.errIndex, value: st.errValue })
+    : ok(step);
 }
 
 /** tell; on failure returns undefined with errCode/errIndex/errValue set. */
@@ -656,7 +794,7 @@ function tellState<G>(
   return summarize(st);
 }
 
-function fail<G>(st: State<G>, code: TellError, index: number, value: number): undefined {
+function fail<G>(st: State<G>, code: TellErrorCode, index: number, value: number): undefined {
   st.errCode = code;
   st.errIndex = index;
   st.errValue = value;
@@ -678,11 +816,15 @@ function swapGenerations<G>(st: State<G>): void {
   st.nraw = w;
 }
 
-/** (mu+mu): order all 2N rows, keep the best N in rows 0..N (best-first), losers in N..2N. */
+/**
+ * (mu+mu): order all 2N rows, keep the best N in rows 0..N (best-first),
+ * losers in N..2N. Ties go to the later row, so an offspring (rows N..2N)
+ * equal to a parent survives and a plateau keeps moving.
+ */
 function survive<G>(st: State<G>): void {
   const rows = 2 * st.size;
   const order = st.order;
-  Sel.order(st.score, st.viol, rows, order, st.scratch);
+  Sel.order(st.score, st.viol, rows, order, st.scratch, true);
   const pop = st.pop;
   const next = st.next;
   const score = st.score;
@@ -803,9 +945,14 @@ interface Tracker {
   primed: boolean;
 }
 
+/** Validates `until` (non-empty, every entry a valid Stop) and starts its bookkeeping. */
 function tracker(until: readonly Stop[], fn: string): Tracker {
   if (until.length === 0) {
     throw new RangeError(`GA.${fn}: until must list at least one Stop (an empty list never stops)`);
+  }
+  for (let i = 0; i < until.length; i++) {
+    const problem = stopProblem(until[i]!);
+    if (problem !== undefined) throw new RangeError(`GA.${fn}: until[${i}] ${problem}`);
   }
   const t: Tracker = {
     until,
@@ -818,6 +965,26 @@ function tracker(until: readonly Stop[], fn: string): Tracker {
   return t;
 }
 
+/** Whether a generations, evaluations or target Stop holds for the engine's current counters and best-ever. */
+function met<G>(st: State<G>, s: Stop, best: Scored<G>): boolean {
+  switch (s.kind) {
+    case "generations":
+      return st.gen >= s.n;
+    case "evaluations":
+      return st.evals >= s.n;
+    case "target":
+      // bestScore < Infinity: an invalid best-ever (all members so far
+      // non-finite under nonFinite "worst") never satisfies a target.
+      return (
+        best.violation === 0 &&
+        st.bestScore < Infinity &&
+        (st.maximize ? best.fitness >= s.fitness : best.fitness <= s.fitness)
+      );
+    default:
+      return false;
+  }
+}
+
 /** The first Stop in list order that fires after `step`, or undefined. */
 function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefined {
   const until = t.until;
@@ -827,46 +994,42 @@ function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefin
   t.primed = true;
   for (let i = 0; i < until.length; i++) {
     const s = until[i]!;
-    switch (s.kind) {
-      case "generations":
-        if (step.generation >= s.n) return s.kind;
-        break;
-      case "evaluations":
-        if (step.evaluations >= s.n) return s.kind;
-        break;
-      case "target":
-        // bs < Infinity: an invalid best-ever (all members so far non-finite
-        // under nonFinite "worst") never satisfies a target.
-        if (
-          best.violation === 0 &&
-          bs < Infinity &&
-          (st.maximize ? best.fitness >= s.fitness : best.fitness <= s.fitness)
-        ) {
-          return s.kind;
-        }
-        break;
-      case "stagnation": {
-        const rv = t.refViol[i]!;
-        if (
-          first ||
-          best.violation < rv ||
-          (best.violation === rv && bs < t.refScore[i]! - s.epsilon)
-        ) {
-          t.refViol[i] = best.violation;
-          t.refScore[i] = bs;
-          t.count[i] = 0;
-        } else {
-          t.count[i] = t.count[i]! + 1;
-          if (t.count[i]! >= s.generations) return s.kind;
-        }
-        break;
+    // Every entry passed `stopProblem` in `tracker`, so the kind is one of the five.
+    if (s.kind === "stagnation") {
+      const rv = t.refViol[i]!;
+      if (
+        first ||
+        best.violation < rv ||
+        (best.violation === rv && bs < t.refScore[i]! - s.epsilon)
+      ) {
+        t.refViol[i] = best.violation;
+        t.refScore[i] = bs;
+        t.count[i] = 0;
+      } else {
+        t.count[i] = t.count[i]! + 1;
+        if (t.count[i]! >= s.generations) return s.kind;
       }
-      case "time":
-        if (step.elapsedMs >= s.ms) return s.kind;
-        break;
-      default:
-        unreachable(s);
+    } else if (s.kind === "time") {
+      if (step.elapsedMs >= s.ms) return s.kind;
+    } else if (met(st, s, best)) {
+      return s.kind;
     }
+  }
+  return undefined;
+}
+
+/**
+ * A resumed engine whose generations, evaluations or target stop already
+ * holds ends at once, without breeding: the Outcome for the first such Stop
+ * in list order, or undefined (also for an engine never told).
+ */
+function resumed<G>(st: State<G>, t: Tracker): Outcome<G> | undefined {
+  const best = st.bestEver;
+  if (best === undefined) return undefined;
+  const until = t.until;
+  for (let i = 0; i < until.length; i++) {
+    const s = until[i]!;
+    if (met(st, s, best)) return outcome(st, best, s.kind);
   }
   return undefined;
 }
@@ -894,13 +1057,21 @@ function outcome<G>(st: State<G>, best: Scored<G>, reason: StopReason): Outcome<
   };
 }
 
-function needFitness<G>(st: State<G>, fn: string): (genome: G) => number {
+/**
+ * The engine's sync fitness. Typed callers cannot pass another kind; the
+ * TypeError is for untyped JavaScript callers.
+ */
+function syncFitness<G>(st: State<G>, fn: string): (genome: G) => number {
   const f = st.fitness;
-  if (f === undefined)
-    throw new TypeError(
-      `GA.${fn}: config.fitness is required (use ask/tell or runAsync without it)`,
-    );
+  if (f === undefined) throw wrongKind(st, fn, "sync");
   return f;
+}
+
+function wrongKind<G>(st: State<G>, fn: string, need: Kind): TypeError {
+  const use = st.kind === "async" ? "runAsync" : st.kind === "sync" ? "run or steps" : "ask/tell";
+  return new TypeError(
+    `GA.${fn}: needs a ${need} engine (config.${need === "sync" ? "fitness" : "evaluate"}), got a ${st.kind} engine: use ${use}`,
+  );
 }
 
 /** Fills the violation buffer for `batch` when the config has a violation function. */
@@ -937,66 +1108,126 @@ function round<G>(st: State<G>, fitness: (genome: G) => number): Step<G> {
 }
 
 /**
- * Runs ask → fitness → tell until a Stop in `until` fires (checked in list
- * order after each tell) or `onStep` returns false (reason `"hook"`).
- * Throws `RangeError` for an empty `until`, `TypeError` without
- * `config.fitness`, `RangeError` (cause `{ code, generation, index, value }`)
- * for a non-finite fitness or bad violation; user throws propagate
- * unchanged (after `hooks.onError`) and the engine can be resumed.
- * `hooks.onStart` and one of `onEnd`/`onError` run once each (see
- * `RunHooks`); no hooks costs nothing per generation.
+ * Runs ask → fitness → tell on a sync engine until a Stop in `until` fires
+ * (checked in list order after each tell), `onStep` returns `"stop"`
+ * (reason `"hook"`) or `options.signal` aborts (checked between generations;
+ * reason `"aborted"`, or a throw of `signal.reason` before the first tell).
+ * A resumed engine whose generations, evaluations or target stop already
+ * holds returns at once without breeding. Throws `RangeError` for an empty
+ * `until` or an invalid Stop in it, `RangeError` (cause `{ code,
+ * generation, index, value }`) for a non-finite fitness or bad violation;
+ * user throws propagate unchanged (after `onError`) and the engine can be
+ * resumed. `onStart` and one of `onEnd`/`onError` run once each (see
+ * `RunHooks`); no options cost nothing per generation.
  */
 export function run<G>(
-  ga: Ga<G>,
+  ga: Ga<G, "sync">,
   until: readonly Stop[],
-  hooks?: RunHooks<G> | undefined,
+  options?: RunOptions<G> | undefined,
 ): Outcome<G> {
-  const st = stateOf(ga);
+  const st = stateOf<G>(ga);
   const t = tracker(until, "run");
-  const fitness = needFitness(st, "run");
-  const onStart = hooks === undefined ? undefined : hooks.onStart;
-  const onStep = hooks === undefined ? undefined : hooks.onStep;
-  const onEnd = hooks === undefined ? undefined : hooks.onEnd;
-  const onError = hooks === undefined ? undefined : hooks.onError;
-  if (onStart !== undefined) onStart(runStart(st, until));
+  const fitness = syncFitness(st, "run");
+  const signal = options === undefined ? undefined : options.signal;
+  const onStart = options === undefined ? undefined : options.onStart;
+  const onStep = options === undefined ? undefined : options.onStep;
+  const onEnd = options === undefined ? undefined : options.onEnd;
+  const onError = options === undefined ? undefined : options.onError;
+  const seen: AbortSeen = { aborted: false, reason: undefined };
+  const unwatch = watch(signal, seen);
   // The loop stays inline: a helper's untyped parameters would put it in scriptc's dynamic
   // tier when a program compiles the installed .js (scripts/smoke/consumer.sh).
-  let out: Outcome<G>;
+  let out: Outcome<G> | undefined;
   try {
-    for (;;) {
-      const step = round(st, fitness);
-      if (onStep !== undefined && stops(onStep(step))) {
-        out = outcome(st, step.bestEver, "hook");
-        break;
+    try {
+      if (onStart !== undefined) onStart(runStart(st, until));
+      out = resumed(st, t);
+      while (out === undefined) {
+        if (seen.aborted) {
+          out = aborted(st, seen);
+          break;
+        }
+        const step = round(st, fitness);
+        if (onStep !== undefined && stops(onStep(step))) {
+          out = outcome(st, step.bestEver, "hook");
+          break;
+        }
+        const reason = fired(st, t, step);
+        if (reason !== undefined) out = outcome(st, step.bestEver, reason);
       }
-      const reason = fired(st, t, step);
-      if (reason !== undefined) {
-        out = outcome(st, step.bestEver, reason);
-        break;
-      }
+    } catch (e) {
+      if (onError !== undefined) onError(e);
+      throw e;
     }
-  } catch (e) {
-    if (onError !== undefined) onError(e);
-    throw e;
+  } finally {
+    unwatch();
   }
   if (onEnd !== undefined) onEnd(out);
   return out;
 }
 
 /**
- * An `onStep` result that stops the run: `false` exactly, not other falsy
- * values. `typeof` + `!`, not `=== false`: scriptc cannot compare an untyped
- * value, which is what this is in a program compiling the installed .js.
+ * An `onStep` result that stops the run: the string `"stop"` exactly.
+ * `typeof` first: scriptc cannot compare an untyped value, which is what
+ * this is in a program compiling the installed .js.
  */
-function stops(r: boolean | void): boolean {
-  return typeof r === "boolean" && !r;
+function stops(r: void | "stop"): boolean {
+  return typeof r === "string" && r === "stop";
 }
 
-/** `run` as a generator: yields each Step, returns the Outcome. Validates `until` and fitness at call time. */
-export function steps<G>(ga: Ga<G>, until: readonly Stop[]): Generator<Step<G>, Outcome<G>, void> {
-  const st = stateOf(ga);
+/**
+ * Combines hook sets into one: each combined hook calls the hooks of every
+ * set that has one, in argument order. The genome type comes from where the
+ * result goes (`NoInfer`), not from a `Progress.reporter()` argument, which
+ * fits every genome type and would otherwise pin it to unknown. The combined `onStep` returns
+ * `"stop"` when any of them did (all of them still see the step). A throw
+ * propagates at once, skipping the later sets. Signals are not combined:
+ * pass `signal` next to the result. Allocates one record of four closures.
+ */
+export function hooks<G>(...sets: readonly RunHooks<NoInfer<G>>[]): RunHooks<G> {
+  return {
+    onStart: (start: RunStart): void => {
+      for (let i = 0; i < sets.length; i++) {
+        const f = sets[i]!.onStart;
+        if (f !== undefined) f(start);
+      }
+    },
+    onStep: (step: Step<G>): void | "stop" => {
+      let stop = false;
+      for (let i = 0; i < sets.length; i++) {
+        const f = sets[i]!.onStep;
+        if (f !== undefined && stops(f(step))) stop = true;
+      }
+      return stop ? "stop" : undefined;
+    },
+    onEnd: (out: Outcome<G>): void => {
+      for (let i = 0; i < sets.length; i++) {
+        const f = sets[i]!.onEnd;
+        if (f !== undefined) f(out);
+      }
+    },
+    onError: (error: unknown): void => {
+      for (let i = 0; i < sets.length; i++) {
+        const f = sets[i]!.onError;
+        if (f !== undefined) f(error);
+      }
+    },
+  };
+}
+
+/**
+ * `run` as a generator on a sync engine: yields each Step, returns the
+ * Outcome. Validates `until` and the engine kind at call time. A resumed
+ * engine whose generations, evaluations or target stop already holds
+ * returns at once, yielding nothing.
+ */
+export function steps<G>(
+  ga: Ga<G, "sync">,
+  until: readonly Stop[],
+): Generator<Step<G>, Outcome<G>, void> {
+  const st = stateOf<G>(ga);
   const t = tracker(until, "steps");
-  const fitness = needFitness(st, "steps");
+  const fitness = syncFitness(st, "steps");
   return stepping(st, t, fitness);
 }
 
@@ -1005,6 +1236,8 @@ function* stepping<G>(
   t: Tracker,
   fitness: (genome: G) => number,
 ): Generator<Step<G>, Outcome<G>, void> {
+  const done = resumed(st, t);
+  if (done !== undefined) return done;
   for (;;) {
     const step = round(st, fitness);
     yield step;
@@ -1014,21 +1247,23 @@ function* stepping<G>(
 }
 
 /**
- * `run` with an async batch evaluator. Each generation gets a fresh
- * AbortController linked to `options.signal`; the evaluator's rejection
- * aborts it and rejects unchanged. On abort: before the first tell, rejects
- * with `signal.reason`; afterwards resolves `stopReason: "aborted"` without
- * telling the interrupted batch. Draws no randomness during evaluation, so
- * completion order cannot change the trajectory.
+ * `run` on an async engine: `config.evaluate` scores each batch. Each
+ * generation gets a fresh AbortController linked to `options.signal`; the
+ * evaluator's rejection aborts it and rejects unchanged. On abort: before
+ * the first tell, rejects with `signal.reason`; afterwards resolves
+ * `stopReason: "aborted"` without telling the interrupted batch. Draws no
+ * randomness during evaluation, so completion order cannot change the
+ * trajectory. Stops, resumption and hooks behave as in `run`.
  */
 export async function runAsync<G>(
-  ga: Ga<G>,
-  evaluate: BatchEvaluator<G>,
+  ga: Ga<G, "async">,
   until: readonly Stop[],
-  options?: AsyncOptions<G> | undefined,
+  options?: RunOptions<G> | undefined,
 ): Promise<Outcome<G>> {
-  const st = stateOf(ga);
+  const st = stateOf<G>(ga);
   const t = tracker(until, "runAsync");
+  const evaluate = st.evaluate;
+  if (evaluate === undefined) throw wrongKind(st, "runAsync", "async");
   const signal = options === undefined ? undefined : options.signal;
   const onStart = options === undefined ? undefined : options.onStart;
   const onStep = options === undefined ? undefined : options.onStep;
@@ -1037,12 +1272,13 @@ export async function runAsync<G>(
   // The loop reads a typed flag, not `signal.aborted` (see signalOf below).
   const seen: AbortSeen = { aborted: false, reason: undefined };
   const unwatch = watch(signal, seen);
-  let out: Outcome<G>;
+  let out: Outcome<G> | undefined;
   try {
-    if (onStart !== undefined) onStart(runStart(st, until));
     try {
+      if (onStart !== undefined) onStart(runStart(st, until));
+      out = resumed(st, t);
       // Inline for the same reason as in `run`.
-      for (;;) {
+      while (out === undefined) {
         if (seen.aborted) {
           out = aborted(st, seen);
           break;
@@ -1069,10 +1305,7 @@ export async function runAsync<G>(
           break;
         }
         const reason = fired(st, t, step);
-        if (reason !== undefined) {
-          out = outcome(st, step.bestEver, reason);
-          break;
-        }
+        if (reason !== undefined) out = outcome(st, step.bestEver, reason);
       }
     } catch (e) {
       if (onError !== undefined) onError(e);

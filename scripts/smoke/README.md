@@ -81,9 +81,9 @@ string keys. Keep string keys.
 
 ## Target × module status
 
-| module                                | node   | bun    | bun-compile | scriptc                                                                                                                     | bun-aot         |
-| ------------------------------------- | ------ | ------ | ----------- | --------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| all 12 public modules and internal/\* | golden | golden | golden      | golden; 9–29 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
+| module                                | node   | bun    | bun-compile | scriptc                                                                                                                      | bun-aot         |
+| ------------------------------------- | ------ | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| all 12 public modules and internal/\* | golden | golden | golden      | golden; 15–31 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
 
 ## Mutation record for the statistical tests (spec §10.1)
 

@@ -4,6 +4,7 @@
 import { bench, run } from "mitata";
 import * as Random from "../Random.ts";
 import * as Selection from "../Selection.ts";
+import * as Kernel from "../internal/SelectionKernel.ts";
 import { reportOptimizationStatus, smoke } from "./_v8.ts";
 
 const rng = Random.stream(1n, 0, 0);
@@ -20,20 +21,20 @@ for (const n of [100, 1000]) {
   for (let i = 0; i < n; i++) score[i] = Random.float(rng) * 200 - 100;
   const order = new Int32Array(n);
   const out = new Int32Array(2 * n);
-  const sc = Selection.scratch(n);
-  Selection.order(score, violation, n, order, sc);
-  bodies.push([`Selection.order n=${n}`, () => Selection.order(score, violation, n, order, sc)]);
+  const sc = Kernel.scratch(n);
+  Kernel.order(score, violation, n, order, sc);
+  bodies.push([`order n=${n}`, () => Kernel.order(score, violation, n, order, sc)]);
   for (const s of kinds) {
     bodies.push([
-      `Selection.select ${s.kind} n=${n} (2n picks)`,
-      () => Selection.select(s, score, violation, order, n, rng, out, 2 * n, sc),
+      `select ${s.kind} n=${n} (2n picks)`,
+      () => Kernel.select(s, score, violation, order, n, rng, out, 2 * n, sc),
     ]);
   }
 }
 // Warm-up so the tier report reflects steady state.
 for (let i = 0; i < 2000; i++) for (const [, fn] of bodies) fn();
-reportOptimizationStatus(Selection.order, "Selection.order");
-reportOptimizationStatus(Selection.select, "Selection.select");
+reportOptimizationStatus(Kernel.order, "Kernel.order");
+reportOptimizationStatus(Kernel.select, "Kernel.select");
 for (const [name, fn] of bodies) {
   if (smoke) fn();
   else bench(name, fn);

@@ -4,7 +4,7 @@
  * Runs `npm pack --dry-run --json` (which builds through `prepack`) and checks:
  *   - every public module ships src/<M>.js and src/<M>.d.ts;
  *   - every internal module ships src/internal/<M>.js and .d.ts (imported by
- *     the public modules) while package.json keeps "./internal/*" unexported;
+ *     the public modules), which package.json `exports` does not list;
  *   - nothing from src/tests, src/benchmarks, examples, scripts or bench ships;
  *   - no .ts sources ship (scriptc 0.5.0 cannot compile a package whose .ts
  *     modules import each other, probe P3), except .d.ts;

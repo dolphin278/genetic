@@ -39,16 +39,19 @@ function allPerms(n: number): Int32Array[] {
 }
 
 /**
- * Exact outcome law of a mutation applied to the identity: the n^2 ordered
- * (i, j) draws are equally likely; `outcomes(i, j)` lists the equally likely
- * results for that draw.
+ * Exact outcome law of a mutation applied to the identity: the n(n-1)
+ * ordered draws (i, j) with j != i are equally likely; `outcomes(i, j)` lists
+ * the equally likely results for that draw.
  */
 function exact(n: number, outcomes: (i: number, j: number) => Int32Array[]): Map<number, number> {
   const law = new Map<number, number>();
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
+      if (j === i) continue;
       const os = outcomes(i, j);
-      for (const o of os) law.set(code(o), (law.get(code(o)) ?? 0) + 1 / (n * n * os.length));
+      for (const o of os) {
+        law.set(code(o), (law.get(code(o)) ?? 0) + 1 / (n * (n - 1) * os.length));
+      }
     }
   }
   return law;
@@ -77,7 +80,7 @@ function checkLaw(
 }
 
 describe(`Permutation statistics (${replay})`, () => {
-  it("P3: inversion outcomes follow uniform ordered cut pairs (i, j), reversing [min..max] (catches a cut never at the ends)", () => {
+  it("P3: inversion outcomes follow uniform ordered cut pairs (i, j), j != i, reversing [min..max] (catches a cut never at the ends or i = j drawn)", () => {
     const n = 6;
     const law = exact(n, (i, j) => {
       const lo = Math.min(i, j);
@@ -89,7 +92,7 @@ describe(`Permutation statistics (${replay})`, () => {
     checkLaw("inversion", n, law, 30);
   });
 
-  it("P3: scramble outcomes are uniform over arrangements of [min..max] for uniform cut pairs (catches a cut never at the ends or a biased inner shuffle)", () => {
+  it("P3: scramble outcomes are uniform over arrangements of [min..max] for uniform cut pairs j != i (catches a cut never at the ends or a biased inner shuffle)", () => {
     const n = 4;
     const law = exact(n, (i, j) => {
       const lo = Math.min(i, j);

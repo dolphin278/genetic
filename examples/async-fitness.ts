@@ -18,8 +18,10 @@ function score(x: Float64Array, _signal: AbortSignal): Promise<number> {
   });
 }
 
-const ga = GA.makeExn({
+// makeAsync: the engine scores each batch with `evaluate`, here at most 8 calls at once.
+const ga = GA.makeAsyncExn({
   representation: RealVector.makeExn(RealVector.box(4, -1, 1)),
+  evaluate: Async.limit(score, 8),
   sense: "minimize",
   populationSize: 24,
   seed: 3n,
@@ -28,21 +30,22 @@ const ga = GA.makeExn({
 const controller = new AbortController();
 // Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
 const progress = Progress.reporter();
-const out = await GA.runAsync(ga, Async.limit(score, 8), [Stop.generations(1_000)], {
-  ...progress,
+// GA.hooks combines the reporter with our own onStep; the signal goes next to them.
+const out = await GA.runAsync(ga, [Stop.generations(1_000)], {
+  ...GA.hooks(progress, {
+    onStep: (step) => {
+      console.log(
+        "generation " +
+          String(step.generation) +
+          " evaluations " +
+          String(step.evaluations) +
+          " best " +
+          String(step.bestEver.fitness),
+      );
+      if (step.generation === 5) controller.abort();
+    },
+  }),
   signal: controller.signal,
-  onStep: (step) => {
-    progress.onStep(step);
-    console.log(
-      "generation " +
-        String(step.generation) +
-        " evaluations " +
-        String(step.evaluations) +
-        " best " +
-        String(step.bestEver.fitness),
-    );
-    if (step.generation === 5) controller.abort();
-  },
 });
 console.log(
   "stop " +

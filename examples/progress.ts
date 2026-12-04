@@ -27,9 +27,9 @@ function search(options: Progress.Options): GA.Outcome<Uint8Array> {
     representation: BitString.makeExn({ length: 100 }), // 1 = load the parcel
     fitness: (bits) => {
       simulatedMs += SCORE_MS;
-      return Problems.knapsackValue(parcels, bits);
+      return Problems.knapsackValue(bits, parcels);
     },
-    violation: (bits) => Problems.knapsackExcess(parcels, bits), // kg over the limit
+    violation: (bits) => Problems.knapsackExcess(bits, parcels), // kg over the limit
     sense: "maximize",
     populationSize: 100,
     clock: () => simulatedMs,

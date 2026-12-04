@@ -7,8 +7,8 @@
  *
  * Internal design: the population is an array of `Member` records in the
  * engine's row layout (generational: elites best-first, then children in
- * breeding order; plus: the best N of parents ++ offspring). Ordering uses
- * `Array#sort` with the documented total order; selection scans prefix sums
+ * breeding order; plus: the best N of parents ++ offspring, an offspring
+ * winning a tie). Ordering uses `Array#sort` with the documented total order; selection scans prefix sums
  * linearly; every clone and crossover allocates (never `reuse`).
  *
  * Design tradeoffs: shares `Random` and the representation with the engine
@@ -69,15 +69,15 @@ function evaluate<G>(c: RefConfig<G>, genome: G): Member<G> {
   return { genome, raw, score, viol };
 }
 
-/** Row indices best-first by (viol, score, index). */
-function sortRows<G>(rows: readonly Member<G>[]): number[] {
+/** Row indices best-first by (viol, score, index), or index descending with `late` (plus survival). */
+function sortRows<G>(rows: readonly Member<G>[], late = false): number[] {
   const idx = rows.map((_, i) => i);
   idx.sort((x, y) => {
     const a = rows[x]!;
     const b = rows[y]!;
     if (a.viol !== b.viol) return a.viol < b.viol ? -1 : 1;
     if (a.score !== b.score) return a.score < b.score ? -1 : 1;
-    return x - y;
+    return late ? y - x : x - y;
   });
   return idx;
 }
@@ -102,11 +102,22 @@ function sumPositive(weights: readonly number[]): number {
   return t;
 }
 
-function rankWeights(pressure: number, n: number): number[] {
+/** Linear rank weights per sorted position; a run of tied rows shares its average weight. */
+function rankWeights<G>(
+  pressure: number,
+  rows: readonly Member<G>[],
+  sorted: readonly number[],
+): number[] {
+  const n = sorted.length;
   if (n === 1) return [1];
   const out: number[] = [];
   const slope = (2 * pressure - 2) / (n - 1);
-  for (let r = 0; r < n; r++) out.push(pressure - slope * r);
+  for (let a = 0; a < n;) {
+    let b = a;
+    while (b + 1 < n && !better(rows[sorted[a]!]!, rows[sorted[b + 1]!]!)) b++;
+    for (let r = a; r <= b; r++) out.push(pressure - (slope * (a + b)) / 2);
+    a = b + 1;
+  }
   return out;
 }
 
@@ -120,12 +131,10 @@ function selectOne<G>(
   const s = c.selection;
   switch (s.kind) {
     case "tournament": {
-      const pos = new Map<number, number>();
-      sorted.forEach((row, p) => pos.set(row, p));
       let best = Random.int(rng, n);
       for (let t = 1; t < s.size; t++) {
         const cand = Random.int(rng, n);
-        if (pos.get(cand)! < pos.get(best)!) best = cand;
+        if (better(rows[cand]!, rows[best]!)) best = cand;
       }
       return best;
     }
@@ -134,13 +143,13 @@ function selectOne<G>(
       return sorted[Random.int(rng, m)]!;
     }
     case "rank": {
-      const w = rankWeights(s.pressure, n);
+      const w = rankWeights(s.pressure, rows, sorted);
       return sorted[scan(w, Random.float(rng) * sumPositive(w))]!;
     }
     case "roulette": {
       const valid = rows.map((m) => m.viol === 0 && m.score < Infinity);
       if (!valid.includes(true)) {
-        const w = rankWeights(2, n);
+        const w = rankWeights(2, rows, sorted);
         return sorted[scan(w, Random.float(rng) * sumPositive(w))]!;
       }
       const vs = rows.filter((_, i) => valid[i]).map((m) => m.score);
@@ -192,7 +201,7 @@ export function run<G>(c: RefConfig<G>, generations: number): RefStep<G>[] {
       evaluations += lambda;
       if (c.plus) {
         const all = rows.concat(children);
-        rows = sortRows(all)
+        rows = sortRows(all, true)
           .slice(0, n)
           .map((i) => all[i]!);
       } else {

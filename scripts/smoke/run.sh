@@ -14,8 +14,8 @@
 #             (review the diff by reading before committing it)
 # stderr goes to scripts/smoke/out/<target>/<name>.stderr, not the log. Programs
 # report progress there as JSON Lines (Progress.reporter() off a terminal);
-# every stderr line must be a Progress record and every "start" record needs
-# an "end" (a crash leaves a start without one).
+# every stderr line must be a Progress record (schema "v":1) and every "start"
+# record needs an "end" or "error" (a crash leaves a start without either).
 # Exit status: 0 when every file built, ran with status 0, matched and kept
 # that stderr contract; 1 otherwise.
 # `all` runs node, bun, bun-compile and scriptc; bun-aot is never part of
@@ -111,12 +111,12 @@ for f in "${files[@]}"; do
       ;;
   esac
   if [ "$status" = ok ] && [ -s "$errlog" ]; then
-    starts="$(grep -c '^{"type":"start"' "$errlog")"
-    ends="$(grep -c '^{"type":"end"' "$errlog")"
-    if grep -qvE '^[{]"type":"(start|step|end)",.*[}]$' "$errlog"; then
+    starts="$(grep -c '^{"v":1,"type":"start"' "$errlog")"
+    ends="$(grep -cE '^[{]"v":1,"type":"(end|error)"' "$errlog")"
+    if grep -qvE '^[{]"v":1,"type":"(start|step|end|error)",.*[}]$' "$errlog"; then
       status="stderr has a line that is not a Progress JSON record (see $errlog)"
     elif [ "$ends" -lt "$starts" ]; then
-      status="stderr: $starts start records but $ends end records (see $errlog)"
+      status="stderr: $starts start records but $ends end/error records (see $errlog)"
     fi
   fi
   if [ "$status" = "run failed" ] && [ -s "$errlog" ]; then tail -n 5 "$errlog"; fi

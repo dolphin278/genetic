@@ -3,6 +3,7 @@ import * as Arb from "@dolphin278/vjuga/Arbitrary";
 import * as Prop from "@dolphin278/vjuga/Property";
 import * as Random from "../../Random.ts";
 import * as Selection from "../../Selection.ts";
+import * as Kernel from "../../internal/SelectionKernel.ts";
 import { fuzzRuns } from "../fixtures/Ulp.ts";
 
 // Canonical scores are never NaN and never -Infinity (invalid = +Infinity).
@@ -33,13 +34,7 @@ it("S1: order equals a naive comparator sort on (violation, score, index) (catch
     ([scores, viols]) => {
       const n = scores.length;
       const out = new Int32Array(n);
-      Selection.order(
-        Float64Array.from(scores),
-        Float64Array.from(viols),
-        n,
-        out,
-        Selection.scratch(n),
-      );
+      Kernel.order(Float64Array.from(scores), Float64Array.from(viols), n, out, Kernel.scratch(n));
       const naive = scores
         .map((_, i) => i)
         .toSorted(
@@ -60,14 +55,14 @@ it("S2: select returns indices in [0, n) for every kind and any scores, incl. ne
     ([[scores, viols], mk, seed, count]) => {
       const n = scores.length;
       const s = mk(n);
-      if (!Selection.validate(s, n)[0]) return false;
+      if (!Kernel.validate(s, n)[0]) return false;
       const sc = Float64Array.from(scores);
       const v = Float64Array.from(viols);
-      const scr = Selection.scratch(n);
+      const scr = Kernel.scratch(n);
       const ord = new Int32Array(n);
-      Selection.order(sc, v, n, ord, scr);
+      Kernel.order(sc, v, n, ord, scr);
       const out = new Int32Array(count).fill(-1);
-      Selection.select(s, sc, v, ord, n, Random.stream(seed, 0, 0), out, count, scr);
+      Kernel.select(s, sc, v, ord, n, Random.stream(seed, 0, 0), out, count, scr);
       for (const row of out) if (!(row >= 0 && row < n)) return false;
       // roulette never picks a zero-weight (invalid or infeasible) row while a valid one exists
       if (s.kind === "roulette") {

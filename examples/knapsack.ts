@@ -11,8 +11,8 @@ const optimum = Problems.knapsackOptimum(k);
 
 const ga = GA.makeExn({
   representation: BitString.makeExn({ length: 100 }),
-  fitness: (bits) => Problems.knapsackValue(k, bits),
-  violation: (bits) => Problems.knapsackExcess(k, bits),
+  fitness: (bits) => Problems.knapsackValue(bits, k),
+  violation: (bits) => Problems.knapsackExcess(bits, k),
   sense: "maximize",
   populationSize: 100,
   seed: 11n,

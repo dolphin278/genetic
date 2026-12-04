@@ -9,14 +9,18 @@ import * as Stop from "genetic/Stop";
 const L = 64;
 const until = [Stop.target(L), Stop.generations(500)];
 
-function engine(): GA.Ga<Uint8Array> {
-  return GA.makeExn({
+// One representation per engine (presets keep scratch buffers), so build the settings per call.
+function settings() {
+  return {
     representation: BitString.makeExn({ length: L }),
-    fitness: Problems.leadingOnes,
     sense: "maximize",
     populationSize: 60,
     seed: 2026n,
-  });
+  } as const;
+}
+
+function engine(): GA.Ga<Uint8Array, "sync"> {
+  return GA.makeExn({ ...settings(), fitness: Problems.leadingOnes });
 }
 
 function line(style: string, o: GA.Outcome<Uint8Array>): string {
@@ -51,8 +55,8 @@ while (r.done !== true) {
 const b = r.value;
 pb.onEnd(b);
 
-// 3. ask/tell: you evaluate the batch and hand the numbers back.
-const manual = engine();
+// 3. ask/tell: you evaluate the batch and hand the numbers back (a manual engine has no fitness).
+const manual = GA.makeManualExn(settings());
 const pc = Progress.reporter({ until });
 let c: GA.Outcome<Uint8Array> | undefined;
 while (c === undefined) {
@@ -60,7 +64,7 @@ while (c === undefined) {
   const fit = GA.fitnessBuffer(manual);
   for (let i = 0; i < batch.length; i++) fit[i] = Problems.leadingOnes(batch[i]!);
   const told = GA.tell(manual, fit);
-  if (!told[0]) throw new Error("tell failed: " + told[1]);
+  if (!told[0]) throw new Error("tell failed: " + told[1].code);
   const step = told[1];
   pc.onStep(step);
   if (step.bestEver.fitness >= L) c = summary("target", step);

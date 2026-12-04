@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Random from "../../Random.ts";
 import * as Selection from "../../Selection.ts";
+import * as Kernel from "../../internal/SelectionKernel.ts";
 
 const seed =
   process.env["GENETIC_SEED"] === undefined
@@ -42,31 +43,58 @@ function positionCounts(
   lane: number,
 ): Float64Array {
   const n = score.length;
-  const sc = Selection.scratch(n);
+  const sc = Kernel.scratch(n);
   const ord = new Int32Array(n);
-  Selection.order(score, violation, n, ord, sc);
+  Kernel.order(score, violation, n, ord, sc);
   const pos = new Int32Array(n);
   for (let r = 0; r < n; r++) pos[ord[r]!] = r;
   const out = new Int32Array(1000);
   const counts = new Float64Array(n);
   const rng = Random.stream(seed, 0, lane);
   for (let done = 0; done < picks; done += out.length) {
-    Selection.select(s, score, violation, ord, n, rng, out, out.length, sc);
+    Kernel.select(s, score, violation, ord, n, rng, out, out.length, sc);
     for (const row of out) counts[pos[row]!]! += 1;
   }
   return counts;
 }
 
+/**
+ * For each order position, the [first, last] positions of its run of rows
+ * tied in (violation, score): selection treats a tie as one group.
+ */
+function tieRuns(score: Float64Array, violation: Float64Array): [number, number][] {
+  const n = score.length;
+  const ord = new Int32Array(n);
+  Kernel.order(score, violation, n, ord, Kernel.scratch(n));
+  const same = (x: number, y: number): boolean =>
+    violation[ord[x]!] === violation[ord[y]!] && score[ord[x]!] === score[ord[y]!];
+  const runs: [number, number][] = [];
+  let a = 0;
+  while (a < n) {
+    let b = a;
+    while (b + 1 < n && same(a, b + 1)) b++;
+    for (let r = a; r <= b; r++) runs.push([a, b]);
+    a = b + 1;
+  }
+  return runs;
+}
+
 describe(`Selection statistics (${replay})`, () => {
-  it("S3: tournament(k) position frequencies match ((n-r)^k - (n-r-1)^k)/n^k (catches last index excluded / biased ties)", () => {
+  it("S3: tournament(k) picks a tied group with ((n-a)^k - (n-b-1)^k)/n^k, split evenly (catches last index excluded / ties favouring an index)", () => {
     const n = 10;
     const picks = 1_000_000;
-    // ties everywhere: the order (index tie-break) must still decide
+    // ties everywhere: a group of tied rows [a..b] wins when every draw is at
+    // position >= a and one is in the group; its first draw is uniform in it
     const score = Float64Array.from({ length: n }, (_, i) => (i % 3 === 0 ? 1 : 2));
+    const violation = new Float64Array(n);
+    const runs = tieRuns(score, violation);
     for (const k of [1, 2, 3]) {
-      const counts = positionCounts(Selection.tournament(k), score, new Float64Array(n), picks, k);
+      const counts = positionCounts(Selection.tournament(k), score, violation, picks, k);
       const p: number[] = [];
-      for (let r = 0; r < n; r++) p.push(((n - r) ** k - (n - r - 1) ** k) / n ** k);
+      for (let r = 0; r < n; r++) {
+        const [a, b] = runs[r]!;
+        p.push(((n - a) ** k - (n - b - 1) ** k) / n ** k / (b - a + 1));
+      }
       const x = chiSquare(counts, p, picks);
       assert.ok(
         x < chiSquareCritical(n - 1),
@@ -83,9 +111,9 @@ describe(`Selection statistics (${replay})`, () => {
     const counts = positionCounts(Selection.roulette(), score, violation, picks, 10);
     // valid rows 0..4: best -3, worst 10, delta 13/7; weight = (10 - s) + 13/7
     const n = score.length;
-    const sc = Selection.scratch(n);
+    const sc = Kernel.scratch(n);
     const ord = new Int32Array(n);
-    Selection.order(score, violation, n, ord, sc);
+    Kernel.order(score, violation, n, ord, sc);
     const w: number[] = [];
     for (let r = 0; r < n; r++) {
       const row = ord[r]!;
@@ -100,14 +128,19 @@ describe(`Selection statistics (${replay})`, () => {
     assert.ok(x < chiSquareCritical(4), `chi2 ${x} >= ${chiSquareCritical(4)}; ${replay}`);
   });
 
-  it("S4: rank(s) frequencies follow the linear weights s - (2s-2)·r/(n-1) (catches reversed or row-indexed weights)", () => {
+  it("S4: rank(s) frequencies follow the linear weights s - (2s-2)·r/(n-1), averaged over ties (catches reversed or row-indexed weights, ties favouring an index)", () => {
     const n = 8;
     const picks = 800_000;
     const score = Float64Array.of(5, -1, 3, 3, 9, 0, -7, 2);
+    const violation = new Float64Array(n);
+    const runs = tieRuns(score, violation);
     for (const s of [1.2, 2]) {
-      const counts = positionCounts(Selection.rank(s), score, new Float64Array(n), picks, 20);
+      const counts = positionCounts(Selection.rank(s), score, violation, picks, 20);
       const w: number[] = [];
-      for (let r = 0; r < n; r++) w.push(Math.max(0, s - ((2 * s - 2) * r) / (n - 1)));
+      for (let r = 0; r < n; r++) {
+        const [a, b] = runs[r]!;
+        w.push(Math.max(0, s - ((2 * s - 2) * (a + b)) / 2 / (n - 1)));
+      }
       const total = w.reduce((a, b) => a + b, 0);
       const x = chiSquare(
         counts,

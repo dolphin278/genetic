@@ -12,14 +12,14 @@ lower is better, and dividing by 60 gives the average miss per reading.
  84 kg |o                                                           
        |*                                                           
  80 kg |oo                                                          
-       | *         o***                                             
- 76 kg |  o        *  o*          o*o                               
-       |  *       *     *       ***o***        ******          ***  
- 72 kg |---------*o-----o*-----*o------***--***------**********---**
-       |   *             o** **o          **                        
- 68 kg |    o   *           *                                       
-       |    *oo*                                                    
- 64 kg |     **                                                     
+       | *         oo*o                                             
+ 76 kg |  *        ** *o          ooo                               
+       |  o       *    *o       ******        ****                  
+ 72 kg |---*-----oo-----*o-----*o-----**----**----*****-************
+       |   o     *       **o **o        ****           *            
+ 68 kg |    *   *          **                                       
+       |    o***                                                    
+ 64 kg |     oo                                                     
        |                                                            
  60 kg |                                                            
        |        oo          o                                       
@@ -31,16 +31,16 @@ lower is better, and dividing by 60 gives the average miss per reading.
 Your weight:
   average of all readings      71 kg
   last reading                 73.3 kg
-  where the best curve settles 72.6 kg
+  where the best curve settles 72.1 kg
   (the made-up truth           72.4 kg)
 
 The five numbers genetic found, next to the truth the readings were made from:
-  weight   72.6   (truth 72.4)
-  swing   11.16   (truth 11)
-  calm     0.54   (truth 0.55)
-  speed    4.37   (truth 4.4)
-  start    0.43   (truth 0.4)
-Average miss per reading, junk included: 1.89 kg, after 29,800 curves were scored.
+  weight  72.08   (truth 72.4)
+  swing    9.41   (truth 11)
+  calm     0.45   (truth 0.55)
+  speed    4.64   (truth 4.4)
+  start    6.28   (truth 0.4)
+Average miss per reading, junk included: 2.29 kg, after 29,800 curves were scored.
 
 You could use the same recipe whenever you can score a guess but not solve for it:
 - predict when a cooling drink, a charging battery or a rising dough levels off

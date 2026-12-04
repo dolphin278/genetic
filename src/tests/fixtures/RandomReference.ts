@@ -63,7 +63,8 @@ export function streamSeed(seed: bigint, generation: number, lane: number): bigi
   return mix64(
     (mix64(seed & M) +
       BigInt(generation) * 0xd1b5_4a32_d192_ed03n +
-      BigInt(lane) * 0x8cb9_2ba7_2f3d_8dd7n) &
+      BigInt(lane) * 0x8cb9_2ba7_2f3d_8dd7n +
+      0x9e37_79b9_7f4a_7c15n) &
       M,
   );
 }

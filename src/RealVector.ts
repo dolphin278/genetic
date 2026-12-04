@@ -320,7 +320,7 @@ export function make(c: RealVectorConfig): Result<Representation<Float64Array>, 
   const br = bounds(c);
   if (!br[0]) return br;
   const b = br[1];
-  const { d, lo, span } = b;
+  const { d, lo, hi, span } = b;
 
   const repair = c.repair ?? "reflect";
   let fix: Fix;
@@ -402,6 +402,16 @@ export function make(c: RealVectorConfig): Result<Representation<Float64Array>, 
     },
     crossover,
     mutate,
+    validate: (g) => {
+      if (g.length !== d) return `must have length ${d}, got ${g.length}`;
+      for (let i = 0; i < d; i++) {
+        const gene = g[i]!;
+        if (!(gene >= lo[i]! && gene <= hi[i]!)) {
+          return `gene ${i} must be in [${lo[i]!}, ${hi[i]!}], got ${gene}`;
+        }
+      }
+      return undefined;
+    },
   };
   return ok(rep);
 }

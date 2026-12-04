@@ -50,7 +50,9 @@ export type ConfigErrorCode =
   | "invalid-choice"
   | "missing"
   /** The field has the wrong JavaScript type (e.g. `"10"` for a number, `42` for `42n`). */
-  | "invalid-type";
+  | "invalid-type"
+  /** A genome in `initial` failed `Representation.validate` (the message says why). */
+  | "invalid-genome";
 
 /** A rejected configuration field: machine code, field path, human message naming the bad value. */
 export interface ConfigError {

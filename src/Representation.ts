@@ -7,7 +7,7 @@
  * your tests before handing a custom representation to `GA.make`.
  *
  * Internal design: a record of four function fields (create, clone,
- * crossover, mutate). The engine treats G as opaque and never reads it, so
+ * crossover, mutate) plus an optional `validate` for user-supplied genomes. The engine treats G as opaque and never reads it, so
  * one generic engine serves every genome type and compiles under scriptc.
  * `clone` and `crossover` receive `reuse`, a dead genome the engine owns,
  * which lets a representation recycle memory (zero steady-state allocation).
@@ -53,6 +53,14 @@ export interface Representation<G> {
   readonly crossover: (a: G, b: G, rng: Rng, reuse: G | undefined) => G;
   /** Mutates the engine-owned `child`. May work in place and return it, or return a new genome. */
   readonly mutate: (child: G, rng: Rng) => G;
+  /**
+   * Optional: why `g` is not a genome of this representation (wrong length,
+   * out of bounds, not a permutation), or undefined when it is. `GA.make`
+   * runs it on every `Config.initial` genome and reports the first failure
+   * as a ConfigError at `initial[i]`, so the operators only ever see valid
+   * genomes. The presets implement it.
+   */
+  readonly validate?: ((g: G) => string | undefined) | undefined;
 }
 
 /** The first contract breach `check` found. */

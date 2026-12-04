@@ -40,16 +40,19 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
   it("swap exchanges positions i and j (catches swapping values instead of positions)", () => {
     const rep = Permutation.makeExn({ size: 5, mutation: { kind: "swap" } });
     assert.deepEqual(
-      list(rep.mutate(perm(4, 3, 2, 1, 0), S.make([S.int(0), S.int(3)]))),
+      // j = int(n - 1) = 2, shifted past i = 0 -> 3
+      list(rep.mutate(perm(4, 3, 2, 1, 0), S.make([S.int(0), S.int(2)]))),
       [1, 3, 2, 4, 0],
     );
   });
 
   it("insert moves the gene at i to position j, shifting the rest, in both directions (catches a one-way shift)", () => {
     const rep = Permutation.makeExn({ size: 5, mutation: { kind: "insert" } });
-    assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(1), S.int(3)]))), [0, 2, 3, 1, 4]);
+    // The second draw is int(n - 1), shifted past i: (1, 2) -> j = 3; (3, 0) -> j = 0.
+    assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(1), S.int(2)]))), [0, 2, 3, 1, 4]);
     assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(3), S.int(0)]))), [3, 0, 1, 2, 4]);
-    assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(2), S.int(2)]))), [0, 1, 2, 3, 4]);
+    // A second draw equal to i moves to i + 1: never a no-op move.
+    assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(2), S.int(2)]))), [0, 1, 3, 2, 4]);
   });
 
   it("scramble runs Fisher-Yates on [i..j] with int(k+1), k = j-i down to 1 (P3: a cut never at the ends)", () => {
@@ -59,8 +62,22 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
     assert.deepEqual(list(rep.mutate(ident(5), rng)), [0, 3, 2, 1, 4]);
     assert.equal(S.used(rng), 4);
     // Whole range: i = 0, j = 4.
-    const full = S.make([S.int(0), S.int(4), S.int(0), S.int(0), S.int(0), S.int(0)]);
+    const full = S.make([S.int(0), S.int(3), S.int(0), S.int(0), S.int(0), S.int(0)]);
     assert.deepEqual(list(rep.mutate(ident(5), full)), [1, 2, 3, 4, 0]);
+  });
+
+  it("every mutation picks j != i from int(n - 1), so no move is a no-op, even at n = 2 (catches i = j wasting a mutation)", () => {
+    for (const kind of ["inversion", "swap", "insert", "scramble"] as const) {
+      const rep = Permutation.makeExn({ size: 2, mutation: { kind } });
+      for (const i of [0, 1]) {
+        const words = [S.int(i), S.int(0), S.int(0)];
+        const rng = S.make(words);
+        const p = rep.mutate(ident(2), rng);
+        // scramble's own Fisher-Yates draw int(2) = 0 swaps the 2-gene segment
+        assert.deepEqual(list(p), [1, 0], `${kind} i=${i}`);
+        assert.equal(S.used(rng), kind === "scramble" ? 3 : 2, `${kind}: draw count`);
+      }
+    }
   });
 
   it("ox keeps a[i..j] and fills from j+1 in b's order from j+1, wrapping (P1: OX wrap error)", () => {

@@ -37,8 +37,10 @@
  * ```
  */
 
-/** Mutable generator state; obtain one from `seeded` or `scripted`, never construct by hand. */
-export interface RngState {
+import type { Rng } from "../Random.ts";
+
+/** Mutable generator state behind the opaque `Random.Rng`; never leaves this module. */
+interface RngState {
   s0h: number;
   s0l: number;
   s1h: number;
@@ -66,6 +68,11 @@ export function lastLo(): number {
   return outLo;
 }
 
+/** The internal view of an `Rng` (every Rng comes from `create`). */
+function view(r: Rng): RngState {
+  return r as unknown as RngState; // cast-ok: Rng is the opaque view of RngState (single construction site: create)
+}
+
 /** The single construction site: one hidden class for every state. */
 function create(
   s0h: number,
@@ -77,7 +84,7 @@ function create(
   s3h: number,
   s3l: number,
   script: number,
-): RngState {
+): Rng {
   const s: RngState = {
     s0h,
     s0l,
@@ -101,7 +108,7 @@ function create(
   s.s3h = s3h;
   s.s3l = s3l;
   s.script = script;
-  return s;
+  return s as unknown as Rng; // cast-ok: the single construction site of the opaque Rng
 }
 
 // ---------------------------------------------------------------------------
@@ -161,7 +168,7 @@ function splitmixNext(): void {
  * Vigna recommends. SplitMix64 is a bijection of a counter, so at most one of
  * the four words is zero and the all-zero state is unreachable.
  */
-export function seeded(hi: number, lo: number): RngState {
+export function seeded(hi: number, lo: number): Rng {
   smHi = hi >>> 0;
   smLo = lo >>> 0;
   splitmixNext();
@@ -187,7 +194,7 @@ export function fromWords(
   s2l: number,
   s3h: number,
   s3l: number,
-): RngState {
+): Rng {
   return create(s0h | 0, s0l | 0, s1h | 0, s1l | 0, s2h | 0, s2l | 0, s3h | 0, s3l | 0, -1);
 }
 
@@ -195,7 +202,7 @@ export function fromWords(
  * A state that replays `words` (uint32 pairs [hi0, lo0, hi1, lo1, ...]) as
  * its 64-bit outputs, then throws `RangeError` on the next draw. Copies `words`.
  */
-export function scripted(words: Uint32Array): RngState {
+export function scripted(words: Uint32Array): Rng {
   if (words.length % 2 !== 0)
     throw new RangeError(`scripted: words must hold hi/lo pairs, got length ${words.length}`);
   scripts.push(words.slice());
@@ -203,7 +210,8 @@ export function scripted(words: Uint32Array): RngState {
 }
 
 /** Number of scripted outputs consumed so far (0 for a real generator). */
-export function scriptedUsed(s: RngState): number {
+export function scriptedUsed(r: Rng): number {
+  const s = view(r);
   return s.script < 0 ? 0 : s.s0l / 2;
 }
 
@@ -211,7 +219,8 @@ export function scriptedUsed(s: RngState): number {
  * Advances the state by one xoshiro256** step. Returns the high 32 bits of
  * the 64-bit output (int32); the low 32 bits are left for `lastLo()`.
  */
-export function step(s: RngState): number {
+export function step(r: Rng): number {
+  const s = view(r);
   const script = s.script;
   if (script >= 0) return replay(s, scripts[script]!);
   const s1h = s.s1h;

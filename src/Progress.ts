@@ -113,8 +113,9 @@ interface State {
 }
 
 /**
- * Returns `{ onStart, onStep, onEnd }` that report a run: pass it as
- * `GA.run(ga, until, Progress.reporter())`. One reporter serves one call at
+ * Returns the four hooks `{ onStart, onStep, onEnd, onError }` that report a
+ * run: pass it as `GA.run(ga, until, Progress.reporter())`, or combine it
+ * with your own hooks through `GA.hooks`. One reporter serves one call at
  * a time; `onStart` resets it, so it can follow a resumed engine. Throws
  * `RangeError` for a bad `format` or `every`, `TypeError` for a non-function
  * `write`. Cost per step without output: a few comparisons, no allocation;
@@ -467,7 +468,10 @@ function reasonText(r: StopReason): string {
 }
 
 // ---------------------------------------------------------------------------
-// JSON Lines (hand-built: NaN/Infinity become null, key order fixed)
+// JSON Lines, schema version 1 (hand-built: NaN/Infinity become null, key
+// order fixed). Every record starts with "v":1 and a "type": "start",
+// "step", then one terminal record: "end" (stopReason is a Stop.StopReason)
+// or "error" (the call threw).
 // ---------------------------------------------------------------------------
 
 function startJson(st: State, start: RunStart): string {
@@ -475,7 +479,7 @@ function startJson(st: State, start: RunStart): string {
   for (let i = 0; i < start.until.length; i++) {
     until += (i === 0 ? "" : ",") + stopJson(start.until[i]!);
   }
-  let line = `{"type":"start","seed":"${String(start.seed)}","sense":"${start.sense}","populationSize":${num(start.populationSize)},"generation":${num(start.generation)},"evaluations":${num(start.evaluations)},"until":[${until}]`;
+  let line = `{"v":1,"type":"start","seed":"${String(start.seed)}","sense":"${start.sense}","populationSize":${num(start.populationSize)},"generation":${num(start.generation)},"evaluations":${num(start.evaluations)},"until":[${until}]`;
   if (st.timing) line += `,"elapsedMs":${num(start.elapsedMs)}`;
   return `${line}}\n`;
 }
@@ -505,7 +509,7 @@ function bestJson(st: State, fitness: number, violation: number, gen: number): s
 function stepJson(st: State, step: Step<unknown>): string {
   const gen = step.generation;
   const frac = budgetFraction(st, gen, step.evaluations, step.elapsedMs);
-  let line = `{"type":"step","generation":${num(gen)},"evaluations":${num(step.evaluations)},${bestJson(st, step.bestEver.fitness, step.bestEver.violation, gen)},"recentGain":${num(recentGain(st))},"progress":${num(frac)}`;
+  let line = `{"v":1,"type":"step","generation":${num(gen)},"evaluations":${num(step.evaluations)},${bestJson(st, step.bestEver.fitness, step.bestEver.violation, gen)},"recentGain":${num(recentGain(st))},"progress":${num(frac)}`;
   if (st.timing) {
     const ms = step.elapsedMs;
     line += `,"elapsedMs":${num(ms)},"evalsPerSec":${num(speed(st, step.evaluations, ms))},"etaMs":${num(Math.round(eta(st, frac, ms)))}`;
@@ -516,7 +520,7 @@ function stepJson(st: State, step: Step<unknown>): string {
 function errorJson(st: State, message: string): string {
   const seen = st.lastEvals >= 0;
   const slot = (st.steps - 1) % (WINDOW + 1);
-  let line = `{"type":"end","stopReason":"error","error":${JSON.stringify(message)}`;
+  let line = `{"v":1,"type":"error","error":${JSON.stringify(message)}`;
   line += seen
     ? `,"generation":${num(st.lastGen)},"evaluations":${num(st.lastEvals)},${bestJson(st, st.ringFit[slot]!, st.ringViol[slot]!, st.lastGen)}`
     : `,"generation":null,"evaluations":null,"best":null,"violation":null,"improvedAt":null,"sinceImprovement":null`;
@@ -526,7 +530,7 @@ function errorJson(st: State, message: string): string {
 }
 
 function endJson(st: State, out: Outcome<unknown>): string {
-  let line = `{"type":"end","stopReason":"${out.stopReason}","generation":${num(out.generation)},"evaluations":${num(out.evaluations)},${bestJson(st, out.best.fitness, out.best.violation, out.generation)},"seed":"${String(out.seed)}"`;
+  let line = `{"v":1,"type":"end","stopReason":"${out.stopReason}","generation":${num(out.generation)},"evaluations":${num(out.evaluations)},${bestJson(st, out.best.fitness, out.best.violation, out.generation)},"seed":"${String(out.seed)}"`;
   if (st.timing) {
     line += `,"elapsedMs":${num(out.elapsedMs)},"evalsPerSec":${num(speed(st, out.evaluations, out.elapsedMs))}`;
   }

@@ -36,19 +36,55 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": null,
-    "./internal/*": null,
-    "./tests/*": null,
-    "./benchmarks/*": null,
-    "./package.json": "./package.json",
-    "./*.js": {
-      "types": "./src/*.d.ts",
-      "default": "./src/*.js"
+    "./Async": {
+      "types": "./src/Async.d.ts",
+      "default": "./src/Async.js"
     },
-    "./*": {
-      "types": "./src/*.d.ts",
-      "default": "./src/*.js"
-    }
+    "./BitString": {
+      "types": "./src/BitString.d.ts",
+      "default": "./src/BitString.js"
+    },
+    "./GA": {
+      "types": "./src/GA.d.ts",
+      "default": "./src/GA.js"
+    },
+    "./Permutation": {
+      "types": "./src/Permutation.d.ts",
+      "default": "./src/Permutation.js"
+    },
+    "./Problems": {
+      "types": "./src/Problems.d.ts",
+      "default": "./src/Problems.js"
+    },
+    "./Progress": {
+      "types": "./src/Progress.d.ts",
+      "default": "./src/Progress.js"
+    },
+    "./Random": {
+      "types": "./src/Random.d.ts",
+      "default": "./src/Random.js"
+    },
+    "./RealVector": {
+      "types": "./src/RealVector.d.ts",
+      "default": "./src/RealVector.js"
+    },
+    "./Representation": {
+      "types": "./src/Representation.d.ts",
+      "default": "./src/Representation.js"
+    },
+    "./Result": {
+      "types": "./src/Result.d.ts",
+      "default": "./src/Result.js"
+    },
+    "./Selection": {
+      "types": "./src/Selection.d.ts",
+      "default": "./src/Selection.js"
+    },
+    "./Stop": {
+      "types": "./src/Stop.d.ts",
+      "default": "./src/Stop.js"
+    },
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"

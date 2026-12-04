@@ -10,11 +10,13 @@
  * the constructors validate their argument and allocate one record. The
  * engine owns the checking logic (exhaustive `switch` on `kind`), so a Stop
  * holds no closures and stays printable, comparable and scriptc-friendly.
+ * The drivers validate every entry of `until` again when a run starts, so a
+ * hand-built record obeys the same rules as a constructed one.
  *
- * Design tradeoffs: constructors throw `RangeError` instead of returning a
- * Result because their arguments are literals in user code (a programmer
- * error), and a silent bad stop is an infinite run. No custom predicates in
- * v1: `onStep` returning `false` covers them.
+ * Design tradeoffs: constructors (and drivers) throw `RangeError` instead of
+ * returning a Result because their arguments are literals in user code (a
+ * programmer error), and a silent bad stop is an infinite run. No custom
+ * predicates in v1: `onStep` returning `"stop"` covers them.
  *
  * Prior art: DEAP `ngen`, pymoo termination criteria, jenetics `limit`.
  *
@@ -25,6 +27,8 @@
  * console.log(until.map((s) => s.kind).join(","));
  * ```
  */
+
+import { stopProblem } from "./internal/StopCheck.ts";
 
 /** One stop condition. A list of them means "stop when any fires". */
 export type Stop =
@@ -39,31 +43,29 @@ export type Stop =
   /** Fires when clock() - start >= ms, by the engine's injected clock. */
   | { readonly kind: "time"; readonly ms: number };
 
-/** Why a run ended: a Stop kind, an `onStep` hook returning false, or an abort signal. */
+/** Why a run ended: a Stop kind, an `onStep` hook returning `"stop"`, or an abort signal. */
 export type StopReason = Stop["kind"] | "hook" | "aborted";
+
+/** The record `s`, or `RangeError("Stop.<kind>: <problem>")`. */
+function checked(s: Stop): Stop {
+  const problem = stopProblem(s);
+  if (problem !== undefined) throw new RangeError(`Stop.${s.kind}: ${problem}`);
+  return s;
+}
 
 /** Stop when generation >= n. Throws `RangeError` unless n is an integer >= 0. */
 export function generations(n: number): Stop {
-  if (!Number.isSafeInteger(n) || n < 0) {
-    throw new RangeError(`Stop.generations: n must be an integer >= 0, got ${n}`);
-  }
-  return { kind: "generations", n };
+  return checked({ kind: "generations", n });
 }
 
 /** Stop when evaluations >= n. Throws `RangeError` unless n is an integer >= 1. */
 export function evaluations(n: number): Stop {
-  if (!Number.isSafeInteger(n) || n < 1) {
-    throw new RangeError(`Stop.evaluations: n must be an integer >= 1, got ${n}`);
-  }
-  return { kind: "evaluations", n };
+  return checked({ kind: "evaluations", n });
 }
 
 /** Stop when the feasible best-ever fitness reaches `fitness`. Throws `RangeError` unless finite. */
 export function target(fitness: number): Stop {
-  if (!Number.isFinite(fitness)) {
-    throw new RangeError(`Stop.target: fitness must be finite, got ${fitness}`);
-  }
-  return { kind: "target", fitness };
+  return checked({ kind: "target", fitness });
 }
 
 /**
@@ -72,22 +74,10 @@ export function target(fitness: number): Stop {
  * is an integer >= 1 and epsilon is finite and >= 0.
  */
 export function stagnation(generations: number, epsilon?: number | undefined): Stop {
-  if (!Number.isSafeInteger(generations) || generations < 1) {
-    throw new RangeError(
-      `Stop.stagnation: generations must be an integer >= 1, got ${generations}`,
-    );
-  }
-  const eps = epsilon ?? 0;
-  if (!Number.isFinite(eps) || eps < 0) {
-    throw new RangeError(`Stop.stagnation: epsilon must be finite and >= 0, got ${eps}`);
-  }
-  return { kind: "stagnation", generations, epsilon: eps };
+  return checked({ kind: "stagnation", generations, epsilon: epsilon ?? 0 });
 }
 
 /** Stop when the engine clock has advanced by >= ms since `make`. Throws `RangeError` unless finite and > 0. */
 export function time(ms: number): Stop {
-  if (!Number.isFinite(ms) || ms <= 0) {
-    throw new RangeError(`Stop.time: ms must be finite and > 0, got ${ms}`);
-  }
-  return { kind: "time", ms };
+  return checked({ kind: "time", ms });
 }

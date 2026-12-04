@@ -62,8 +62,8 @@ describe("C1 convergence (15 fixed seeds)", { skip }, () => {
       const opt = Problems.knapsackOptimum(k);
       const ga = GA.makeExn({
         representation: BitString.makeExn({ length: 100 }),
-        fitness: (b) => Problems.knapsackValue(k, b),
-        violation: (b) => Problems.knapsackExcess(k, b),
+        fitness: (b) => Problems.knapsackValue(b, k),
+        violation: (b) => Problems.knapsackExcess(b, k),
         sense: "maximize",
         populationSize: 100,
         seed: BigInt(s),
@@ -83,7 +83,7 @@ describe("C1 convergence (15 fixed seeds)", { skip }, () => {
     for (let s = 1; s <= SEEDS; s++) {
       const ga = GA.makeExn({
         representation: Permutation.makeExn({ size: tsp.n }),
-        fitness: (t) => Problems.tourLength(t, dist, tsp.n),
+        fitness: (t) => Problems.tourLength(t, dist),
         sense: "minimize",
         populationSize: 100,
         replacement: "plus",

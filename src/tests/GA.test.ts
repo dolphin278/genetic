@@ -5,11 +5,15 @@ import * as Stop from "../Stop.ts";
 import * as Selection from "../Selection.ts";
 import * as Async from "../Async.ts";
 import * as TinyRep from "./fixtures/TinyRep.ts";
-import type { ConfigError } from "../Result.ts";
+import * as BitString from "../BitString.ts";
+import * as Permutation from "../Permutation.ts";
+import * as RealVector from "../RealVector.ts";
+import type { ConfigError, Result } from "../Result.ts";
+import type { Representation } from "../Representation.ts";
 
 type G = Float64Array;
 
-function config(over: Partial<GA.Config<G>> = {}): GA.Config<G> {
+function config(over: Partial<GA.SyncConfig<G>> = {}): GA.SyncConfig<G> {
   const { rep } = TinyRep.make(3);
   return {
     representation: rep,
@@ -22,9 +26,39 @@ function config(over: Partial<GA.Config<G>> = {}): GA.Config<G> {
   };
 }
 
+/** `config(over)` without `fitness`: the base a manual or async engine starts from. */
+function baseConfig(over: Partial<GA.SyncConfig<G>> = {}): GA.ManualConfig<G> {
+  const { fitness: _fitness, ...base } = config(over);
+  return base;
+}
+
+/** A manual (ask/tell) engine over `config(over)`. */
+function manualGa(over: Partial<GA.SyncConfig<G>> = {}): GA.Ga<G, "manual"> {
+  return GA.makeManualExn(baseConfig(over));
+}
+
+/** An async engine over `config(over)` scoring with TinyRep.sum through `Async.limit`. */
+function asyncGa(
+  over: Partial<GA.SyncConfig<G>> = {},
+  evaluate: GA.BatchEvaluator<G> = Async.limit(async (g: G) => TinyRep.sum(g), 3),
+): GA.Ga<G, "async"> {
+  return GA.makeAsyncExn({ ...baseConfig(over), evaluate });
+}
+
+// Untyped JavaScript callers, simulated: the runtime checks behind the types.
+function syncKind(g: GA.Ga<G>): GA.Ga<G, "sync"> {
+  return g as GA.Ga<G, "sync">; // cast-ok: simulates an untyped caller
+}
+function asyncKind(g: GA.Ga<G>): GA.Ga<G, "async"> {
+  return g as GA.Ga<G, "async">; // cast-ok: simulates an untyped caller
+}
+function untyped(c: Record<string, unknown>): GA.SyncConfig<G> {
+  return c as unknown as GA.SyncConfig<G>; // cast-ok: simulates an untyped caller
+}
+
 function configError(over: Record<string, unknown>): ConfigError {
   // Untyped input on purpose: exercises the validation JS callers rely on.
-  const r = GA.make({ ...config(), ...over } as GA.Config<G>); // cast-ok: deliberately invalid config
+  const r = GA.make({ ...config(), ...over } as GA.SyncConfig<G>); // cast-ok: deliberately invalid config
   assert.equal(
     r[0],
     false,
@@ -59,7 +93,7 @@ describe("GA.make validation (G1)", () => {
       [{ elitism: 10 }, "out-of-range", "elitism"],
       [{ elitism: -1 }, "out-of-range", "elitism"],
       [{ elitism: 0.5 }, "not-integer", "elitism"],
-      [{ elitism: 0, replacement: "plus" }, "invalid-choice", "elitism"],
+      [{ elitism: 1, replacement: "plus" }, "invalid-choice", "elitism"],
       [{ crossoverRate: 1.1 }, "out-of-range", "crossoverRate"],
       [{ crossoverRate: NaN }, "not-finite", "crossoverRate"],
       [{ mutationRate: -0.1 }, "out-of-range", "mutationRate"],
@@ -126,17 +160,20 @@ describe("GA ask/tell phase machine (G2)", () => {
     const b2 = GA.ask(ga);
     assert.equal(b1, b2);
     assert.equal(GA.fitnessBuffer(ga).length, 10);
-    assert.deepEqual(GA.tell(ga, new Float64Array(9)), [false, "length-mismatch"]);
+    assert.deepEqual(GA.tell(ga, new Float64Array(9)), [
+      false,
+      { code: "length-mismatch", index: -1, value: 9 },
+    ]);
     assert.deepEqual(GA.tell(ga, new Float64Array(10), new Float64Array(3)), [
       false,
-      "length-mismatch",
+      { code: "length-mismatch", index: -1, value: 3 },
     ]);
     assert.deepEqual(GA.population(ga), []);
     const buf = GA.fitnessBuffer(ga);
     for (let i = 0; i < b1.length; i++) buf[i] = TinyRep.sum(b1[i]!);
     const r = GA.tell(ga, buf);
     assert.equal(r[0], true);
-    assert.deepEqual(GA.tell(ga, buf), [false, "no-pending-batch"]);
+    assert.deepEqual(GA.tell(ga, buf), [false, { code: "no-pending-batch", index: -1, value: 0 }]);
     assert.equal(GA.generation(ga), 0);
     // elitism 1: later batches hold N - 1 children
     assert.equal(GA.fitnessBuffer(ga).length, 9);
@@ -178,7 +215,10 @@ describe("GA ask/tell phase machine (G2)", () => {
     GA.ask(ga);
     const f = Float64Array.of(1, 2, 3, 4);
     for (const bad of [-1, NaN, Infinity]) {
-      assert.deepEqual(GA.tell(ga, f, Float64Array.of(0, bad, 0, 0)), [false, "invalid-violation"]);
+      assert.deepEqual(GA.tell(ga, f, Float64Array.of(0, bad, 0, 0)), [
+        false,
+        { code: "invalid-violation", index: 1, value: bad },
+      ]);
     }
     const r = GA.tell(ga, f, Float64Array.of(0, 0, 2, 1));
     assert.ok(r[0]);
@@ -203,8 +243,14 @@ describe("GA non-finite fitness (G3)", () => {
   it('"error": tell Err non-finite, run throws RangeError with cause {code, generation, index, value} (catches NaN poisoning)', () => {
     const ga = GA.makeExn(config({ populationSize: 3 }));
     GA.ask(ga);
-    assert.deepEqual(GA.tell(ga, Float64Array.of(1, NaN, 2)), [false, "non-finite"]);
-    assert.deepEqual(GA.tell(ga, Float64Array.of(1, -Infinity, 2)), [false, "non-finite"]);
+    assert.deepEqual(GA.tell(ga, Float64Array.of(1, NaN, 2)), [
+      false,
+      { code: "non-finite", index: 1, value: NaN },
+    ]);
+    assert.deepEqual(GA.tell(ga, Float64Array.of(1, -Infinity, 2)), [
+      false,
+      { code: "non-finite", index: 1, value: -Infinity },
+    ]);
     let calls = 0;
     const bad = GA.makeExn(config({ fitness: () => (++calls === 15 ? NaN : 1) }));
     try {
@@ -324,7 +370,7 @@ describe("GA sign safety and monotonicity (G4, G6, G7)", () => {
   });
 });
 
-function reason(until: readonly Stop.Stop[], over: Partial<GA.Config<G>> = {}): GA.Outcome<G> {
+function reason(until: readonly Stop.Stop[], over: Partial<GA.SyncConfig<G>> = {}): GA.Outcome<G> {
   return GA.run(GA.makeExn(config(over)), until);
 }
 
@@ -388,21 +434,51 @@ describe("GA stops and hooks (G10)", () => {
     assert.equal(o.generation, 5);
   });
 
-  it("the first firing stop in list order names the reason; hook false -> 'hook'; empty until -> RangeError; no fitness -> TypeError", () => {
+  it("the first firing stop in list order names the reason; hook 'stop' -> 'hook'; empty until -> RangeError; wrong engine kind -> TypeError", async () => {
     assert.equal(reason([Stop.generations(0), Stop.evaluations(1)]).stopReason, "generations");
     assert.equal(reason([Stop.evaluations(1), Stop.generations(0)]).stopReason, "evaluations");
     const ga = GA.makeExn(config());
-    const o = GA.run(ga, [Stop.generations(50)], { onStep: (s) => s.generation < 2 });
+    const o = GA.run(ga, [Stop.generations(50)], {
+      onStep: (s) => (s.generation < 2 ? undefined : "stop"),
+    });
     assert.equal(o.stopReason, "hook");
     assert.equal(o.generation, 2);
     assert.equal(GA.run(ga, [Stop.generations(3)], {}).generation, 3);
     assert.throws(() => GA.run(ga, []), RangeError);
     assert.throws(() => GA.steps(ga, []), RangeError);
     // @ts-expect-error deliberately outside the Stop union
-    assert.throws(() => GA.run(ga, [{ kind: "forever" }]), TypeError);
-    const noFit = GA.makeExn({ ...config(), fitness: undefined });
-    assert.throws(() => GA.run(noFit, [Stop.generations(1)]), TypeError);
-    assert.throws(() => GA.steps(noFit, [Stop.generations(1)]), TypeError);
+    assert.throws(() => GA.run(ga, [{ kind: "forever" }]), /until\[0\] kind must be/);
+    // Untyped JavaScript callers: the drivers check the engine kind at run time.
+    const man = manualGa();
+    assert.throws(
+      () => GA.run(syncKind(man), [Stop.generations(1)]),
+      /got a manual engine: use ask\/tell/,
+    );
+    assert.throws(() => GA.steps(syncKind(man), [Stop.generations(1)]), TypeError);
+    assert.throws(() => GA.run(syncKind(asyncGa()), [Stop.generations(1)]), /use runAsync/);
+    await assert.rejects(GA.runAsync(asyncKind(ga), [Stop.generations(1)]), /use run or steps/);
+  });
+
+  it("every Stop is validated when a run starts, hand-built ones included (catches NaN/negative stops running forever)", async () => {
+    const ga = GA.makeExn(config());
+    const bad: readonly Stop.Stop[] = [
+      { kind: "time", ms: NaN },
+      { kind: "time", ms: -1 },
+      { kind: "generations", n: NaN },
+      { kind: "generations", n: -1 },
+      { kind: "evaluations", n: 0 },
+      { kind: "target", fitness: NaN },
+      { kind: "stagnation", generations: 0, epsilon: 0 },
+      { kind: "stagnation", generations: 2, epsilon: -1 },
+    ];
+    for (const s of bad) {
+      assert.throws(() => GA.run(ga, [Stop.generations(1), s]), /GA\.run: until\[1\]/, s.kind);
+      assert.throws(() => GA.steps(ga, [s]), RangeError, s.kind);
+      await assert.rejects(GA.runAsync(asyncGa(), [s]), RangeError, s.kind);
+    }
+    // @ts-expect-error deliberately not a Stop record
+    assert.throws(() => GA.run(ga, [null]), /must be a Stop record/);
+    assert.equal(GA.generation(ga), 0);
   });
 });
 
@@ -411,7 +487,7 @@ describe("GA error recovery (G11)", () => {
     for (const replacement of ["generational", "plus"] as const) {
       const clean = TinyRep.make(3);
       const faulty = TinyRep.make(3);
-      const mk = (rep: GA.Config<G>["representation"]): GA.Ga<G> =>
+      const mk = (rep: GA.Config<G>["representation"]): GA.Ga<G, "sync"> =>
         GA.makeExn({ ...config({ replacement }), representation: rep });
       const a = mk(clean.rep);
       const b = mk(faulty.rep);
@@ -458,7 +534,7 @@ describe("GA driving styles and allocation", () => {
     let r = iter.next();
     while (r.done !== true) r = iter.next();
     const viaSteps = r.value;
-    const manual = GA.makeExn(config());
+    const manual = manualGa();
     let gen = -1;
     while (gen < 15) {
       const batch = GA.ask(manual);
@@ -468,11 +544,7 @@ describe("GA driving styles and allocation", () => {
       assert.ok(s[0]);
       if (s[0]) gen = s[1].generation;
     }
-    const viaAsync = await GA.runAsync(
-      GA.makeExn(config()),
-      Async.limit(async (g: G) => TinyRep.sum(g), 3),
-      until,
-    );
+    const viaAsync = await GA.runAsync(asyncGa(), until);
     assert.equal(fingerprint(viaSteps), fingerprint(viaRun));
     assert.equal(fingerprint(viaAsync), fingerprint(viaRun));
     assert.deepEqual(GA.population(manual)[0]!.fitness, viaRun.best.fitness);
@@ -542,23 +614,38 @@ describe("GA review regressions", () => {
   });
 
   it("tell before the first ask is Err no-pending-batch (catches recording fitness for an unseen batch)", () => {
-    const ga = GA.makeExn(config({ fitness: undefined }));
+    const ga = manualGa();
     assert.equal(GA.fitnessBuffer(ga).length, 10);
-    assert.deepEqual(GA.tell(ga, new Float64Array(10)), [false, "no-pending-batch"]);
+    assert.deepEqual(GA.tell(ga, new Float64Array(10)), [
+      false,
+      { code: "no-pending-batch", index: -1, value: 0 },
+    ]);
+    GA.ask(ga);
+    assert.deepEqual(GA.tell(ga, new Float64Array(9)), [
+      false,
+      { code: "length-mismatch", index: -1, value: 9 },
+    ]);
     GA.ask(ga);
     assert.equal(GA.tell(ga, new Float64Array(10))[0], true);
   });
 
   it("tell scans index 0 and the last index for non-finite fitness and bad violation (catches a scan starting at 1 or stopping early)", () => {
     for (const at of [0, 2]) {
-      const ga = GA.makeExn(config({ populationSize: 3, fitness: undefined }));
+      const ga = manualGa({ populationSize: 3 });
       GA.ask(ga);
       const f = Float64Array.of(1, 2, 3);
       f[at] = NaN;
-      assert.deepEqual(GA.tell(ga, f), [false, "non-finite"], `fitness at ${at}`);
+      assert.deepEqual(
+        GA.tell(ga, f),
+        [false, { code: "non-finite", index: at, value: NaN }],
+        `fitness at ${at}`,
+      );
       const v = new Float64Array(3);
       v[at] = -1;
-      assert.deepEqual(GA.tell(ga, Float64Array.of(1, 2, 3), v), [false, "invalid-violation"]);
+      assert.deepEqual(GA.tell(ga, Float64Array.of(1, 2, 3), v), [
+        false,
+        { code: "invalid-violation", index: at, value: -1 },
+      ]);
     }
   });
 
@@ -584,12 +671,11 @@ describe("GA review regressions", () => {
     assert.equal(o.elapsedMs, 4);
   });
 
-  it("runAsync stops with 'hook' when onStep returns false (catches the async hook ignored)", async () => {
+  it("runAsync stops with 'hook' when onStep returns 'stop' (catches the async hook ignored)", async () => {
     const o = await GA.runAsync(
-      GA.makeExn(config({ fitness: undefined })),
-      async (_b, out) => void out.fill(1),
+      asyncGa({}, async (_b, out) => void out.fill(1)),
       [Stop.generations(5)],
-      { onStep: () => false },
+      { onStep: () => "stop" },
     );
     assert.equal(o.stopReason, "hook");
     assert.equal(o.generation, 0);
@@ -641,5 +727,232 @@ describe("GA review regressions", () => {
       assert.equal(e.path, path);
       assert.match(e.message, msg);
     }
+  });
+});
+
+describe("GA 1.0 API and engine review", () => {
+  it("each constructor rejects the other styles' evaluation fields for untyped callers (catches a silent manual engine)", () => {
+    const base = baseConfig();
+    const ev = Async.limit(async (g: G) => TinyRep.sum(g), 2);
+    const cases: readonly [Result<unknown, ConfigError>, string, string][] = [
+      [GA.make(untyped({ ...base })), "missing", "fitness"],
+      [GA.make(untyped({ ...base, fitnes: TinyRep.sum })), "missing", "fitness"],
+      [GA.make(untyped({ ...config(), evaluate: ev })), "invalid-choice", "evaluate"],
+      [GA.makeAsync(untyped({ ...base }) as never), "missing", "evaluate"],
+      [GA.makeAsync(untyped({ ...config(), evaluate: ev }) as never), "invalid-choice", "fitness"],
+      [GA.makeAsync(untyped({ ...base, evaluate: 3 }) as never), "invalid-type", "evaluate"],
+      [GA.makeManual(untyped({ ...config() }) as never), "invalid-choice", "fitness"],
+      [GA.makeManual(untyped({ ...base, evaluate: ev }) as never), "invalid-choice", "evaluate"],
+      [
+        GA.make({ ...config(), representation: { ...TinyRep.make(3).rep, validate: 1 as never } }),
+        "invalid-type",
+        "representation.validate",
+      ],
+    ];
+    for (const [r, code, path] of cases) {
+      assert.equal(r[0], false, path);
+      if (!r[0]) {
+        const e = r[1];
+        assert.equal(e.code, code, path);
+        assert.equal(e.path, path);
+      }
+    }
+    assert.throws(() => GA.makeAsyncExn(untyped({ ...base }) as never), RangeError);
+    assert.throws(() => GA.makeManualExn(untyped({ ...config() }) as never), RangeError);
+  });
+
+  it("plus accepts elitism 0 and rejects only elitism > 0 (catches a rejected no-op)", () => {
+    assert.equal(GA.make(config({ replacement: "plus", elitism: 0 }))[0], true);
+    assert.equal(configError({ replacement: "plus", elitism: 2 }).path, "elitism");
+  });
+
+  it("the seed is stored and reported mod 2^64, and replays like the reduced seed (catches an unreduced replay handle)", () => {
+    const big = GA.makeExn(config({ seed: (1n << 64n) + 5n }));
+    assert.equal(GA.seed(big), 5n);
+    const o = GA.run(big, [Stop.generations(3)]);
+    assert.equal(o.seed, 5n);
+    assert.equal(
+      fingerprint(o),
+      fingerprint(GA.run(GA.makeExn(config({ seed: 5n })), [Stop.generations(3)])),
+    );
+  });
+
+  it("plus replacement with constant fitness still changes the population: offspring win ties (catches a frozen plateau)", () => {
+    const ga = GA.makeExn(config({ replacement: "plus", fitness: () => 1 }));
+    const g0 = GA.steps(ga, [Stop.generations(0)]).next();
+    assert.ok(g0.done === false);
+    const before = GA.population(ga).map((m) => [...m.genome].join(","));
+    const offspring = new Set<G>();
+    GA.run(ga, [Stop.generations(1)], {
+      onStart: () => {
+        for (const g of GA.ask(ga)) offspring.add(g);
+      },
+    });
+    const after = GA.population(ga);
+    assert.ok(
+      after.every((m) => offspring.has(m.genome)),
+      "every survivor is an offspring",
+    );
+    assert.notDeepEqual(
+      after.map((m) => [...m.genome].join(",")),
+      before,
+    );
+  });
+
+  it("a resumed run whose generations/evaluations/target stop already holds returns without breeding (catches one extra generation)", async () => {
+    const ga = GA.makeExn(config());
+    const first = GA.run(ga, [Stop.generations(4)]);
+    const events: string[] = [];
+    const again = GA.run(ga, [Stop.generations(4)], {
+      onStart: () => void events.push("start"),
+      onStep: () => void events.push("step"),
+      onEnd: (o) => void events.push(`end ${o.stopReason}`),
+    });
+    assert.deepEqual(events, ["start", "end generations"]);
+    assert.equal(again.generation, 4);
+    assert.equal(again.evaluations, first.evaluations);
+    assert.equal(GA.run(ga, [Stop.evaluations(first.evaluations)]).evaluations, first.evaluations);
+    assert.equal(GA.run(ga, [Stop.target(first.best.fitness)]).generation, 4);
+    // not yet met: stagnation and time never short-circuit, generations then continues
+    assert.equal(GA.run(ga, [Stop.stagnation(1), Stop.generations(5)]).generation, 5);
+    const it2 = GA.steps(ga, [Stop.generations(5)]);
+    const r = it2.next();
+    assert.equal(r.done, true);
+    assert.equal(r.value.generation, 5);
+    const aga = asyncGa();
+    await GA.runAsync(aga, [Stop.generations(3)]);
+    const ar = await GA.runAsync(aga, [Stop.generations(2)]);
+    assert.equal(ar.stopReason, "generations");
+    assert.equal(ar.generation, 3);
+  });
+
+  it("an onStart throw goes to onError, then propagates, in run and runAsync (catches the documented hook contract)", async () => {
+    const boom = new Error("start failed");
+    const seen: unknown[] = [];
+    const hooks: GA.RunHooks<G> = {
+      onStart: () => {
+        throw boom;
+      },
+      onError: (e) => void seen.push(e),
+    };
+    assert.throws(
+      () => GA.run(GA.makeExn(config()), [Stop.generations(1)], hooks),
+      (e) => e === boom,
+    );
+    await assert.rejects(GA.runAsync(asyncGa(), [Stop.generations(1)], hooks), (e) => e === boom);
+    assert.deepEqual(seen, [boom, boom]);
+  });
+
+  it("run honours an abort signal between generations; before the first tell it throws the reason (catches a sync run ignoring signal)", () => {
+    const ctrl = new AbortController();
+    const o = GA.run(GA.makeExn(config()), [Stop.generations(50)], {
+      signal: ctrl.signal,
+      onStep: (s) => {
+        if (s.generation === 2) ctrl.abort();
+      },
+    });
+    assert.equal(o.stopReason, "aborted");
+    assert.equal(o.generation, 2);
+    const early = new AbortController();
+    const reasonErr = new Error("cancelled");
+    early.abort(reasonErr);
+    const seen: unknown[] = [];
+    assert.throws(
+      () =>
+        GA.run(GA.makeExn(config()), [Stop.generations(5)], {
+          signal: early.signal,
+          onError: (e) => void seen.push(e),
+        }),
+      (e) => e === reasonErr,
+    );
+    assert.deepEqual(seen, [reasonErr]);
+  });
+
+  it("GA.hooks calls every set in order and stops when any onStep returns 'stop' (catches a dropped hook set)", () => {
+    const log: string[] = [];
+    const a: GA.RunHooks<G> = {
+      onStart: () => void log.push("a start"),
+      onStep: (s) => void log.push(`a ${s.generation}`),
+      onEnd: () => void log.push("a end"),
+      onError: () => void log.push("a error"),
+    };
+    const b: GA.RunHooks<G> = {
+      onStep: (s) => {
+        log.push(`b ${s.generation}`);
+        return s.generation === 1 ? "stop" : undefined;
+      },
+      onEnd: (o) => void log.push(`b end ${o.stopReason}`),
+    };
+    const o = GA.run(GA.makeExn(config()), [Stop.generations(9)], GA.hooks(a, b, {}));
+    assert.equal(o.stopReason, "hook");
+    assert.deepEqual(log, ["a start", "a 0", "b 0", "a 1", "b 1", "a end", "b end hook"]);
+    log.length = 0;
+    const boom = new Error("x");
+    assert.throws(() =>
+      GA.run(
+        GA.makeExn(
+          config({
+            fitness: () => {
+              throw boom;
+            },
+          }),
+        ),
+        [Stop.generations(1)],
+        GA.hooks(b, a),
+      ),
+    );
+    assert.deepEqual(log, ["a start", "a error"]);
+    const none = GA.hooks<G>();
+    assert.equal(GA.run(GA.makeExn(config()), [Stop.generations(1)], none).generation, 1);
+  });
+
+  it("make validates initial genomes with Representation.validate, reporting initial[i] (catches the OX/PMX/CX endless loop on a non-permutation)", () => {
+    const run1 = <X>(rep: Representation<X>, initial: readonly X[]): ConfigError | undefined => {
+      const r = GA.make({
+        representation: rep,
+        sense: "minimize",
+        populationSize: 4,
+        fitness: () => 0,
+        seed: 1n,
+        initial,
+      });
+      return r[0] ? undefined : r[1];
+    };
+    for (const kind of ["ox", "pmx", "cx"] as const) {
+      const perm = Permutation.makeExn({ size: 4, crossover: { kind } });
+      const dup = run1(perm, [Int32Array.of(0, 1, 2, 3), Int32Array.of(0, 0, 2, 3)]);
+      assert.equal(dup?.code, "invalid-genome");
+      assert.equal(dup?.path, "initial[1]");
+      assert.match(dup?.message ?? "", /^initial\[1\]: must hold each of 0\.\.3 exactly once/);
+      assert.match(run1(perm, [Int32Array.of(0, 1, 2)])?.message ?? "", /length 4, got 3/);
+      // a valid seed population runs: the crossovers terminate
+      const ok = GA.makeExn({
+        representation: perm,
+        sense: "minimize",
+        populationSize: 4,
+        fitness: (p) => p[0]!,
+        seed: 1n,
+        initial: [Int32Array.of(3, 2, 1, 0)],
+      });
+      assert.equal(GA.run(ok, [Stop.generations(3)]).generation, 3);
+    }
+    const bits = BitString.makeExn({ length: 3 });
+    assert.equal(run1(bits, [Uint8Array.of(1, 0)])?.path, "initial[0]");
+    assert.match(run1(bits, [Uint8Array.of(1, 2, 0)])?.message ?? "", /gene 1 must be 0 or 1/);
+    assert.equal(run1(bits, [Uint8Array.of(1, 0, 1)]), undefined);
+    const reals = RealVector.makeExn(RealVector.box(2, -1, 1));
+    assert.match(run1(reals, [Float64Array.of(0)])?.message ?? "", /length 2, got 1/);
+    assert.match(
+      run1(reals, [Float64Array.of(0, 1.5)])?.message ?? "",
+      /gene 1 must be in \[-1, 1\]/,
+    );
+    assert.match(run1(reals, [Float64Array.of(NaN, 0)])?.message ?? "", /gene 0/);
+    assert.equal(run1(reals, [Float64Array.of(-1, 1)]), undefined);
+  });
+
+  it("Permutation clone throws on a short source instead of zero-padding it (catches a silent non-permutation)", () => {
+    const perm = Permutation.makeExn({ size: 4 });
+    assert.throws(() => perm.clone(Int32Array.of(1, 0), undefined), /length 4, got 2/);
+    assert.throws(() => perm.clone(Int32Array.of(1, 0), new Int32Array(4)), RangeError);
   });
 });
