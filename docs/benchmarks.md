@@ -143,7 +143,7 @@ Time, and time against `genetic-v1` paired by round (negative = less time than g
 What differs between the libraries, by their APIs (not settable to match):
 
 - `genetic-v1`: seeded, tournament-2, elitism 0 so every generation breeds and evaluates 100 children; `Uint8Array` genomes reused in place.
-- `genetic@0.3.1`: roulette selection only; calls crossover for every child (without a crossover draw the second parent is the first), JSON-clones each child, one `setImmediate` per generation, unseeded. Compare its best with `random-search`.
+- `genetic@0.3.1`: roulette selection only; calls crossover for every child (without a crossover draw the second parent is the first), JSON-clones each child, one `setImmediate` per generation, unseeded. Its roulette uses raw scores, so on OneMax (all scores near 500) selection pressure is near zero; compare its best with `random-search`.
 - `genetic-js`: tournament-2 with the fittest always surviving; each crossover call returns two children; JSON-clones every parent and re-creates user functions with `eval` each run; its per-generation notification is limited to the first and last generation (it JSON-serialises the population); unseeded.
 - `geneticalgorithm` and `ga-island`: pairwise contests instead of tournaments (the loser is replaced by a mutant or crossover child of the winner); both contestants are evaluated in every contest, so they breed far fewer children per evaluation. geneticalgorithm's crossover function returns two children and it keeps one; it is given a full random population (given one genome it fills the rest with mutants of it); unseeded.
 
