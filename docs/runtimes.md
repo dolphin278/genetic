@@ -65,17 +65,19 @@ example with scriptc and compares its output with the golden file.
 
 **Speed depends on where genetic's code comes from.** The installed package
 ships JavaScript, and scriptc 0.5.0 compiles most of it in its dynamic tier
-(370 dynamic-tier statements for `examples/quickstart.ts`, against 6 when built
-from the TypeScript sources). OneMax, 1000 bits, population 100, 500
-generations, measured 2026-12-04 on an Apple M1 Pro (CPU cycles from
-`/usr/bin/time -l`, 3 runs each, spread under 1%):
+(532 dynamic-tier statements for `examples/quickstart.ts` built from the
+installed package; a source build keeps nearly everything in the static tier).
+OneMax, population 100, per population member per generation, from the
+benchmark run in [benchmarks.md](./benchmarks.md) (CSV
+`bench/results/2026-12-04-784bf1c-apple-m1-pro.csv`, Apple M1 Pro, medians
+of 10 paired rounds):
 
-| how it runs                                      | µs per individual per generation | cycles |
-| ------------------------------------------------ | -------------------------------- | ------ |
-| Node 26, installed package                       | 10                               | 2.06e9 |
-| Bun 1.4.4, installed package                     | 6                                | 1.10e9 |
-| scriptc native, built from genetic's sources     | 12                               | 1.84e9 |
-| scriptc native, built from the installed package | 156                              | 23.7e9 |
+| how it runs                                      | µs per individual per generation |
+| ------------------------------------------------ | -------------------------------- |
+| Node 26, installed package                       | 10.3                             |
+| Bun 1.4.4, installed package                     | 5.6                              |
+| scriptc native, built from genetic's sources     | 14.6                             |
+| scriptc native, built from the installed package | 153.7 (15x Node)                 |
 
 Reproduce: `KEEP=1 scripts/smoke/consumer.sh` keeps the consumer project and
 prints its dynamic-tier count; the timed program is OneMax as above with

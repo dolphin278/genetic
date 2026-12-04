@@ -312,7 +312,7 @@ How to build for each target: [docs/runtimes.md](./docs/runtimes.md). The
 scriptc row and the scriptc speed figures below are for programs compiled
 from genetic's TypeScript sources (this repository). A program that imports
 the installed npm package compiles genetic's JavaScript instead: its output is
-the same, but it runs several times slower than on Node
+the same, but it runs about 15x slower than on Node
 ([docs/runtimes.md](./docs/runtimes.md#scriptc) has the numbers).
 
 ## Examples
