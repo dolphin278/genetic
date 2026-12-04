@@ -205,7 +205,7 @@ const out = GA.run(ga, [Stop.generations(100)], {
   ...report,
   onStep: (step) => {
     report.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     perRound.push(step.bestEver.fitness);
     // bestEver.genome is a private clone the engine never writes again.
     if (step.generation === 0) firstBest = step.bestEver.genome;

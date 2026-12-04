@@ -260,7 +260,7 @@ const out = GA.run(ga, [Stop.stagnation(300), Stop.generations(2_000)], {
   onStart: progress.onStart,
   onStep: (step) => {
     progress.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     const b = step.bestEver.violation;
     brokenByRound.push({ x: step.generation, y: b });
     if (b === 0) wishesByRound.push({ x: step.generation, y: step.bestEver.fitness });

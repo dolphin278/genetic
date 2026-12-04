@@ -71,4 +71,4 @@ You could use the same recipe to tune anything you can simulate and score:
 - a drone, robot arm or self-parking car in a simulator
 - the timing of traffic lights in a traffic simulation
 - the strategy of a game bot, scored by games won
-fingerprint a8262210 over 101 rounds
+fingerprint 76869da44a8d6937 over 101 rounds

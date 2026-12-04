@@ -19,7 +19,7 @@ const fp = F.make();
 const out = GA.run(
   ga,
   [Stop.target(100), Stop.generations(1_000)],
-  GA.hooks(Progress.reporter(), F.hooks(fp)),
+  GA.hooks(Progress.reporter(), F.hooks(fp, ga)),
 );
 console.log(out.stopReason, out.generation, out.best.fitness);
 F.addBits(fp, GA.population(ga));

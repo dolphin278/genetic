@@ -177,7 +177,7 @@ const out = GA.run(ga, [Stop.stagnation(300), Stop.generations(3_000)], {
   onStart: progress.onStart,
   onStep: (step) => {
     progress.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     shrink.push({ x: step.generation, y: Math.round(step.bestEver.fitness / 100) / 10 });
     if (SNAP_ROUNDS.includes(step.generation))
       snapshots.push({

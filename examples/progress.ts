@@ -40,7 +40,7 @@ function search(options: Progress.Options): GA.Outcome<Uint8Array> {
   });
   // Stop at whichever comes first: 1 minute, 300 rounds, or 60 rounds without a better load.
   const until = [Stop.time(60_000), Stop.generations(300), Stop.stagnation(60)];
-  const out = GA.run(ga, until, GA.hooks(Progress.reporter(options), F.hooks(fp)));
+  const out = GA.run(ga, until, GA.hooks(Progress.reporter(options), F.hooks(fp, ga)));
   F.addBits(fp, GA.population(ga));
   return out;
 }

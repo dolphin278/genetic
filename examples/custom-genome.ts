@@ -74,7 +74,7 @@ const out = GA.run(ga, [Stop.target(LENGTH), Stop.generations(2_000)], {
   ...progress,
   onStep: (step) => {
     progress.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     if (step.improved) console.log(String(step.generation) + " " + step.bestEver.genome.join(""));
   },
 });

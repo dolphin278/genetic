@@ -68,7 +68,7 @@ const fp = F.make();
 const out = GA.run(
   ga,
   [Stop.target(0), Stop.generations(1_000)],
-  GA.hooks(Progress.reporter(), F.hooks(fp)),
+  GA.hooks(Progress.reporter(), F.hooks(fp, ga)),
 );
 
 console.log(

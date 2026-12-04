@@ -241,7 +241,7 @@ const out = GA.run(ga, [Stop.generations(ROUNDS)], {
   ...report,
   onStep: (step) => {
     report.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     history.push(likeness(step.bestEver.fitness));
     if (SNAPSHOTS.includes(step.generation)) {
       // bestEver.genome is a private clone the engine never writes again.

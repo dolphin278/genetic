@@ -79,7 +79,7 @@ function wave(x: number): number {
 
 // ------------------------------------------------------------- the readings
 
-/** The five unknowns, in genome order. */
+/** The five unknowns, in the order each candidate curve stores its five numbers. */
 const NAMES: readonly string[] = ["weight", "swing", "calm", "speed", "start"];
 const LOWER: readonly number[] = [30, 0, 0, 0.5, 0];
 const UPPER: readonly number[] = [150, 30, 3, 15, TWO_PI];
@@ -180,7 +180,7 @@ const out = GA.run(ga, [Stop.generations(300)], {
   ...report,
   onStep: (step) => {
     report.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     history.push(step.bestEver.fitness / readings.length);
   },
 });

@@ -36,7 +36,7 @@ const fp = F.make();
 const out = await GA.runAsync(ga, [Stop.generations(1_000)], {
   ...GA.hooks(progress, {
     onStep: (step) => {
-      F.addStep(fp, step);
+      F.addStep(fp, ga, step);
       console.log(
         "generation " +
           String(step.generation) +

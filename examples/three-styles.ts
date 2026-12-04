@@ -45,7 +45,7 @@ function line(style: string, o: GA.Outcome<Uint8Array>): string {
 // F (fingerprint) hashes each run to the last bit for this repository's golden tests.
 const fp = F.make();
 const ea = engine();
-const a = GA.run(ea, until, GA.hooks(Progress.reporter(), F.hooks(fp)));
+const a = GA.run(ea, until, GA.hooks(Progress.reporter(), F.hooks(fp, ea)));
 F.addBits(fp, GA.population(ea));
 
 // 2. steps: your loop sees every generation.
@@ -56,7 +56,7 @@ const it = GA.steps(eb, until);
 let r = it.next();
 while (r.done !== true) {
   pb.onStep(r.value);
-  F.addStep(fp, r.value);
+  F.addStep(fp, eb, r.value);
   r = it.next();
 }
 const b = r.value;
@@ -75,7 +75,7 @@ while (c === undefined) {
   if (!told[0]) throw new Error("tell failed: " + told[1].code);
   const step = told[1];
   pc.onStep(step);
-  F.addStep(fp, step);
+  F.addStep(fp, manual, step);
   if (step.bestEver.fitness >= L) c = summary("target", step);
   else if (step.generation >= 500) c = summary("generations", step);
 }

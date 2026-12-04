@@ -27,7 +27,7 @@ const out = GA.run(ga, [Stop.target(optimum), Stop.evaluations(50_000)], {
   ...progress,
   onStep: (step) => {
     progress.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     if (firstFeasible < 0 && step.feasible > 0) firstFeasible = step.generation;
   },
 });

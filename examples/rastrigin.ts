@@ -26,7 +26,7 @@ const out = GA.run(ga, [Stop.generations(500)], {
   ...progress,
   onStep: (step) => {
     progress.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     if (step.generation % 50 === 0) {
       console.log(
         "generation " + String(step.generation) + " best " + String(step.bestEver.fitness),

@@ -167,7 +167,7 @@ const out = GA.run(ga, [Stop.stagnation(150), Stop.generations(1_000)], {
   onStart: progress.onStart,
   onStep: (step) => {
     progress.onStep(step);
-    F.addStep(fp, step);
+    F.addStep(fp, ga, step);
     if (step.bestEver.violation === 0) {
       if (firstFit < 0) firstFit = step.generation;
       climb.push({ x: step.generation, y: step.bestEver.fitness });

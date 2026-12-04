@@ -31,7 +31,7 @@ const fp = F.make();
 const out = GA.run(
   ga,
   [Stop.target(tsp.optimum), Stop.evaluations(200_000)],
-  GA.hooks(Progress.reporter(), F.hooks(fp)),
+  GA.hooks(Progress.reporter(), F.hooks(fp, ga)),
 );
 const gap = Math.round(((out.best.fitness - tsp.optimum) / tsp.optimum) * 10_000) / 100;
 console.log("stop " + out.stopReason + " at generation " + String(out.generation));

@@ -62,7 +62,11 @@ const portGa = GA.makeExn({
   seed: 1n,
 });
 // 0.3's start/end events are onStart/onEnd; Progress.reporter() reports them on stderr.
-const port = GA.run(portGa, [Stop.generations(1_000)], GA.hooks(Progress.reporter(), F.hooks(fp)));
+const port = GA.run(
+  portGa,
+  [Stop.generations(1_000)],
+  GA.hooks(Progress.reporter(), F.hooks(fp, portGa)),
+);
 addAbc(GA.population(portGa));
 console.log(
   "0.3 demo: best " +
@@ -80,7 +84,11 @@ const realGa = GA.makeExn({
   populationSize: 500,
   seed: 1n,
 });
-const real = GA.run(realGa, [Stop.generations(1_000)], GA.hooks(Progress.reporter(), F.hooks(fp)));
+const real = GA.run(
+  realGa,
+  [Stop.generations(1_000)],
+  GA.hooks(Progress.reporter(), F.hooks(fp, realGa)),
+);
 F.addReals(fp, GA.population(realGa));
 console.log("RealVector preset: best " + String(real.best.fitness));
 
@@ -96,7 +104,7 @@ const issue10Ga = GA.makeExn({
 const issue10 = GA.run(
   issue10Ga,
   [Stop.generations(200)],
-  GA.hooks(Progress.reporter(), F.hooks(fp)),
+  GA.hooks(Progress.reporter(), F.hooks(fp, issue10Ga)),
 );
 addAbc(GA.population(issue10Ga));
 console.log(
