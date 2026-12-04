@@ -85,6 +85,16 @@ function failure(code: CheckFailure["code"], operator: Operator, trial: number):
   return { code, operator, trial };
 }
 
+/**
+ * Whether `x` is the very object `y`: only reference values (objects and
+ * functions) can alias. A value genome (a string, number, bigint) equal to
+ * its source is a correct copy, not a returned input.
+ */
+function aliases<G>(x: G, y: G): boolean {
+  const v: unknown = x;
+  return x === y && ((typeof v === "object" && v !== null) || typeof v === "function");
+}
+
 /** One trial; returns the failure or undefined. `at.op` tracks the operator for `threw`. */
 function trialOnce<G>(
   rep: Representation<G>,
@@ -99,23 +109,23 @@ function trialOnce<G>(
   at.op = "clone";
   const ac = rep.clone(a, undefined);
   const bc = rep.clone(b, undefined);
-  if (ac === a || bc === b) return failure("returned-input", "clone", t);
+  if (aliases(ac, a) || aliases(bc, b)) return failure("returned-input", "clone", t);
   if (!equals(ac, a) || !equals(bc, b)) return failure("clone-unequal", "clone", t);
   at.op = "crossover";
   const c = rep.crossover(a, b, rng, undefined);
   if (!equals(a, ac) || !equals(b, bc)) return failure("parent-modified", "crossover", t);
-  if (c === a || c === b) return failure("returned-input", "crossover", t);
+  if (aliases(c, a) || aliases(c, b)) return failure("returned-input", "crossover", t);
   at.op = "clone";
   const d = rep.clone(c, undefined);
-  if (d === c) return failure("returned-input", "clone", t);
+  if (aliases(d, c)) return failure("returned-input", "clone", t);
   if (!equals(d, c)) return failure("clone-unequal", "clone", t);
   const e = rep.clone(a, d);
-  if (e === a) return failure("returned-input", "clone", t);
+  if (aliases(e, a)) return failure("returned-input", "clone", t);
   if (!equals(e, a)) return failure("clone-unequal", "clone", t);
   at.op = "crossover";
   const f = rep.crossover(a, b, rng, e);
   if (!equals(a, ac) || !equals(b, bc)) return failure("parent-modified", "crossover", t);
-  if (f === a || f === b) return failure("returned-input", "crossover", t);
+  if (aliases(f, a) || aliases(f, b)) return failure("returned-input", "crossover", t);
   at.op = "mutate";
   rep.mutate(f, rng);
   return undefined;

@@ -40,22 +40,25 @@ export type Selection =
   /** Windowed fitness-proportional over valid members (feasible, finite). */
   | { readonly kind: "roulette" };
 
+/** The `Selection` variant whose `kind` is `K`: what each constructor returns. */
+export type SelectionOf<K extends Selection["kind"]> = Extract<Selection, { readonly kind: K }>;
+
 /** Tournament of `size` (default 2). Not validated here: `GA.make` checks it. */
-export function tournament(size?: number | undefined): Selection {
+export function tournament(size?: number | undefined): SelectionOf<"tournament"> {
   return { kind: "tournament", size: size ?? 2 };
 }
 
 /** Truncation selection over the best `fraction` of the population. Not validated here. */
-export function truncation(fraction: number): Selection {
+export function truncation(fraction: number): SelectionOf<"truncation"> {
   return { kind: "truncation", fraction };
 }
 
 /** Linear ranking with selection pressure `pressure` (default 1.5). Not validated here. */
-export function rank(pressure?: number | undefined): Selection {
+export function rank(pressure?: number | undefined): SelectionOf<"rank"> {
   return { kind: "rank", pressure: pressure ?? 1.5 };
 }
 
 /** Windowed roulette wheel. */
-export function roulette(): Selection {
+export function roulette(): SelectionOf<"roulette"> {
   return { kind: "roulette" };
 }

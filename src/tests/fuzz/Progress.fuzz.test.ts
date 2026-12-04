@@ -20,7 +20,7 @@ interface Case {
   readonly constrained: boolean;
 }
 
-const stopArb = Arb.oneOf(
+const stopArb = Arb.oneOf<Stop.Stop>(
   Arb.map(Arb.integer(0, 15), (n) => Stop.generations(n)),
   Arb.map(Arb.integer(1, 150), (n) => Stop.evaluations(n)),
   Arb.map(Arb.float(-3, 3), (f) => Stop.target(f)),

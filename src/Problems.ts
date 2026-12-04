@@ -173,6 +173,11 @@ export function knapsackInstance(seed: bigint, n: number): Knapsack {
 }
 
 function checkBits(fn: string, bits: Uint8Array, k: Knapsack): void {
+  if (k.weights.length !== k.values.length) {
+    throw new RangeError(
+      `Problems.${fn}: ${k.values.length} values but ${k.weights.length} weights`,
+    );
+  }
   if (bits.length !== k.values.length) {
     throw new RangeError(
       `Problems.${fn}: bits length ${bits.length} differs from item count ${k.values.length}`,
@@ -183,7 +188,8 @@ function checkBits(fn: string, bits: Uint8Array, k: Knapsack): void {
 /**
  * Total value of the selected items, ignoring capacity (pair it with
  * `knapsackExcess` as the violation). Maximise. Throws `RangeError` when
- * `bits.length` differs from the item count. O(n), no allocation.
+ * `bits.length` differs from the item count or `weights` and `values`
+ * differ in length. O(n), no allocation.
  */
 export function knapsackValue(bits: Uint8Array, k: Knapsack): number {
   checkBits("knapsackValue", bits, k);
@@ -196,7 +202,7 @@ export function knapsackValue(bits: Uint8Array, k: Knapsack): number {
 /**
  * `max(0, Σ selected weights − capacity)`: 0 exactly when feasible, so it can
  * be passed as `violation`. Throws `RangeError` when `bits.length` differs from
- * the item count. O(n), no allocation.
+ * the item count or `weights` and `values` differ in length. O(n), no allocation.
  */
 export function knapsackExcess(bits: Uint8Array, k: Knapsack): number {
   checkBits("knapsackExcess", bits, k);

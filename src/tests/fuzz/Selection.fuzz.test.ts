@@ -18,7 +18,7 @@ const rowsArb = Arb.chain(Arb.integer(1, 70), (n) =>
     Arb.array(violationArb, { minLength: n, maxLength: n }),
   ),
 );
-const selectionArb: Arb.Arbitrary<(n: number) => Selection.Selection> = Arb.oneOf(
+const selectionArb = Arb.oneOf<(n: number) => Selection.Selection>(
   Arb.map(
     Arb.float(0, 1),
     (u) => (n: number) => Selection.tournament(1 + Math.floor(u * n) - (u === 1 ? 1 : 0)),

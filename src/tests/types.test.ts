@@ -190,8 +190,9 @@ export function compileOnly(): void {
   const bitBase = { representation: bits, sense: "maximize", populationSize: 10 } as const;
   // @ts-expect-error replacement is a closed union
   GA.makeExn({ ...bitBase, fitness: BitString.count, replacement: "comma" });
-  const sel: Selection.Selection = Selection.tournament(3);
-  expectType<Equal<typeof sel.kind, "tournament" | "truncation" | "rank" | "roulette">>(true);
+  expectType<Equal<Selection.Selection["kind"], "tournament" | "truncation" | "rank" | "roulette">>(
+    true,
+  );
   // A custom representation over a non-typed-array genome type-checks.
   const strings: Representation<string> = {
     create: () => "a",

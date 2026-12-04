@@ -46,25 +46,28 @@ export type Stop =
 /** Why a run ended: a Stop kind, an `onStep` hook returning `"stop"`, or an abort signal. */
 export type StopReason = Stop["kind"] | "hook" | "aborted";
 
+/** The `Stop` variant whose `kind` is `K`: what each constructor returns. */
+export type StopOf<K extends Stop["kind"]> = Extract<Stop, { readonly kind: K }>;
+
 /** The record `s`, or `RangeError("Stop.<kind>: <problem>")`. */
-function checked(s: Stop): Stop {
+function checked<S extends Stop>(s: S): S {
   const problem = stopProblem(s);
   if (problem !== undefined) throw new RangeError(`Stop.${s.kind}: ${problem}`);
   return s;
 }
 
 /** Stop when generation >= n. Throws `RangeError` unless n is an integer >= 0. */
-export function generations(n: number): Stop {
+export function generations(n: number): StopOf<"generations"> {
   return checked({ kind: "generations", n });
 }
 
 /** Stop when evaluations >= n. Throws `RangeError` unless n is an integer >= 1. */
-export function evaluations(n: number): Stop {
+export function evaluations(n: number): StopOf<"evaluations"> {
   return checked({ kind: "evaluations", n });
 }
 
 /** Stop when the feasible best-ever fitness reaches `fitness`. Throws `RangeError` unless finite. */
-export function target(fitness: number): Stop {
+export function target(fitness: number): StopOf<"target"> {
   return checked({ kind: "target", fitness });
 }
 
@@ -73,11 +76,14 @@ export function target(fitness: number): Stop {
  * by more than `epsilon` (default 0). Throws `RangeError` unless generations
  * is an integer >= 1 and epsilon is finite and >= 0.
  */
-export function stagnation(generations: number, epsilon?: number | undefined): Stop {
+export function stagnation(
+  generations: number,
+  epsilon?: number | undefined,
+): StopOf<"stagnation"> {
   return checked({ kind: "stagnation", generations, epsilon: epsilon ?? 0 });
 }
 
 /** Stop when the engine clock has advanced by >= ms since `make`. Throws `RangeError` unless finite and > 0. */
-export function time(ms: number): Stop {
+export function time(ms: number): StopOf<"time"> {
   return checked({ kind: "time", ms });
 }
