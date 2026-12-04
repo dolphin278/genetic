@@ -12,9 +12,10 @@
  *     MIGRATION.md ship whenever they exist in the repository;
  *   - every docs/*.md ships (AGENTS.md sends agents to node_modules/genetic/docs/);
  *   - the install advice matches the version: while package.json holds a
- *     prerelease (`1.0.0-alpha.0`), README.md and docs/examples.md say "not on
- *     npm yet" (plain `npm install genetic` gives 0.3.1, which has no
- *     `genetic/GA`); for a release they must not.
+ *     prerelease (`1.0.0-alpha.0`), the pages with install steps (README.md,
+ *     docs/getting-started.md, docs/examples.md) say "not on npm yet" (plain
+ *     `npm install genetic` gives 0.3.1, which has no `genetic/GA`); for a
+ *     release, neither README.md nor any docs/*.md may say it.
  *
  * Usage: node scripts/pack-check.ts   (exit 0 = file list as expected)
  */
@@ -80,14 +81,20 @@ const pkg: unknown = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8
 const version =
   typeof pkg === "object" && pkg !== null && "version" in pkg ? String(pkg.version) : "";
 const prerelease = version.includes("-");
-for (const doc of ["README.md", "docs/examples.md"]) {
-  const says = (await readFile(join(ROOT, doc), "utf8")).includes("not on npm yet");
-  if (prerelease && !says)
-    problems.push(
-      `${doc}: version ${version} is a prerelease; say "not on npm yet" and how to install`,
-    );
-  if (!prerelease && says)
-    problems.push(`${doc}: version ${version} is a release; drop the "not on npm yet" notice`);
+const NOTICE = "not on npm yet";
+const says = async (doc: string): Promise<boolean> =>
+  (await readFile(join(ROOT, doc), "utf8")).includes(NOTICE);
+if (prerelease) {
+  for (const doc of ["README.md", "docs/getting-started.md", "docs/examples.md"])
+    if (!(await says(doc)))
+      problems.push(
+        `${doc}: version ${version} is a prerelease; say "${NOTICE}" and how to install`,
+      );
+} else {
+  const docs = (await readdir(join(ROOT, "docs"))).filter((f) => f.endsWith(".md"));
+  for (const doc of ["README.md", ...docs.map((f) => `docs/${f}`)])
+    if (await says(doc))
+      problems.push(`${doc}: version ${version} is a release; drop the "${NOTICE}" notice`);
 }
 
 if (problems.length > 0) {

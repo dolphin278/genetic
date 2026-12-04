@@ -21,7 +21,9 @@ Releases are cut from `master`. The 1.0 line lives on `v1-rewrite` until PR
   source repository with `422 Unsupported ... visibility: "private"`.
 - The Trusted Publisher is configured on npmjs.com (see
   [One-time setup](#one-time-setup)).
-- `npm ci` succeeds; Node 22.12 or later; Bun as in `.bun-version`.
+- `npm ci` succeeds; Node 26 (as in `publish.yml`; the pinned scriptc in
+  the release gate needs Node 24 or later, and the library itself supports
+  22.12); Bun as in `.bun-version`.
 
 ## Step 1 — Gather changes since the last release
 
@@ -100,19 +102,30 @@ git show "v${VERSION}" --stat | head -40   # read the notes before pushing
 
 ```sh
 git push origin "v${VERSION}"
-gh run watch "$(gh run list --workflow publish.yml --event push --branch "v${VERSION}" --limit 1 --json databaseId -q '.[0].databaseId')"
+# The run appears a few seconds after the push.
+until RUN_ID=$(gh run list --workflow publish.yml --event push --branch "v${VERSION}" --limit 1 --json databaseId -q '.[0].databaseId') && [ -n "$RUN_ID" ]; do sleep 5; done
+gh run watch "$RUN_ID" --exit-status && echo "publish run $RUN_ID succeeded"
 ```
+
+Go on to Step 6 only if `gh run watch` exited 0 and printed `succeeded`.
+A non-zero exit means the run failed or was cancelled: create no GitHub
+release, read `gh run view "$RUN_ID" --log-failed`, and check
+`npm view genetic@"${VERSION}" version` (it prints nothing unless the
+version reached npm). If it did, see [A bad release](#a-bad-release).
 
 `publish.yml` has two jobs. `build` (no OIDC token) checks the tag is
 `v` + the package.json version and is on `master`, then runs `npm ci`,
-`npm run verify`, the golden smoke on node, bun and scriptc,
-`scripts/smoke/consumer.sh` and `npm pack`, and uploads the tarball.
+`npm run verify` and the golden smoke on node, bun and scriptc,
+then packs once and runs `scripts/smoke/consumer.sh` on that tarball
+(`TARBALL=<path>`) and uploads that same file.
 `publish` waits for the maintainer's approval in the `npm-publish`
 environment, then publishes that tarball with `npm publish --provenance
 --access public --ignore-scripts --tag <latest|next>`: `next` when the
 version contains `-`, else `latest`.
 
 ## Step 6 — GitHub release
+
+Only after Step 5's watch exited 0:
 
 ```sh
 gh release create "v${VERSION}" --notes-from-tag --title "v${VERSION}"
@@ -138,13 +151,28 @@ passes, and the import prints `function`.
   `npm publish` line in `.github/workflows/publish.yml` must pass
   `--tag next` for a version containing `-`; check it before tagging any
   `-alpha`/`-rc` version.
-- Before tagging 1.0.0, remove the "not on npm yet" notices from README.md
-  and docs/examples.md and point "Try it" back at `npm install genetic`
-  (`npm run pack-check` fails until both match the version). PR #12 must
-  be merged first, so `master` (the default branch the gallery's
+- Before tagging 1.0.0, remove the "not on npm yet" notices from README.md,
+  docs/getting-started.md and docs/examples.md and point their install
+  steps back at `npm install genetic` (`npm run pack-check` fails a release
+  version while README.md or any docs/*.md still carries the notice). PR #12
+  must be merged first, so `master` (the default branch the gallery's
   `git clone` gets) holds 1.0.
   After publishing, run the README quickstart in an empty folder against
-  `npm install genetic` (not a tarball): it must print `target 36 100`.
+  `npm install genetic` (not a tarball). It must print the output the README
+  shows under it, which `npm run doc-snippets` checked before the release
+  (the first line of `examples/quickstart.out`):
+
+  ````sh
+  TMP=$(mktemp -d) && cd "$TMP" && npm init -y >/dev/null && npm pkg set type=module
+  npm install "genetic@${VERSION}"
+  # The README's first @run program, and the ```text block after it.
+  README=node_modules/genetic/README.md
+  awk '/^<!-- @run/{r=1} r&&/^```ts$/{c=1;next} c&&/^```$/{exit} c' "$README" >quickstart.ts
+  EXPECTED=$(awk '/^<!-- @run/{r=1} r&&/^```text$/{c=1;next} c&&/^```$/{exit} c' "$README")
+  ACTUAL=$(node quickstart.ts 2>/dev/null)
+  [ -n "$EXPECTED" ] && [ "$ACTUAL" = "$EXPECTED" ] && echo "quickstart ok: $ACTUAL" || echo "MISMATCH: got '$ACTUAL', README says '$EXPECTED'"
+  ````
+
 - After 1.0.0: close issues #8 and #10 and PR #7 with a link to the release
   and MIGRATION.md.
 - Deprecating 0.x on npm needs the maintainer's explicit decision; see
