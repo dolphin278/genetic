@@ -1,28 +1,38 @@
-// Benchmark driver (spec §9, B2–B5). Builds the native targets once, then runs
+// Benchmark driver (spec §9, B2–B5). Builds the library and the native targets
+// once (always: the emitted src/*.js is what node measures), then runs
 // every program in fresh processes, interleaving targets within each round
 // (the start target rotates per round) so drift hits all targets alike. Node
 // runs twice per round ("node" and "node-aa"): the A/A pair bounds the noise,
 // and no difference inside it is claimed.
 //
-// Usage: node bench/driver.ts [--smoke] [--rounds N] [--compare-rounds N] [--skip-compare] [--skip-quality]
+// Usage: node bench/driver.ts [--smoke] [--rounds N] [--compare-rounds N] [--settle-seconds S]
+//                              [--skip-compare] [--skip-quality]
 // Env:   BUN (default bun), BUN_AOT (a bun with --aot; target skipped if unset),
 //        SCRIPTC (default node_modules/.bin/scriptc)
+// Targets: node and node-aa run the emitted src/*.js through the package
+// exports; bun, bun-compile, bun-aot and scriptc resolve genetic/* to src/*.ts
+// through tsconfig `paths`; scriptc-pkg is scriptc building against the packed
+// and installed package (its .js and .d.ts), as a consumer gets it (overhead
+// and startup only).
 // Output: bench/results/<date>-<commit>-<host>.csv with the columns
 //   date,commit,host,os,arch,runtime,runtime_version,bench,config,seed,metric,value,unit
 // then `node bench/report.ts` turns the newest CSV into docs/benchmarks.md.
 // System conditions: every timed process gets `system,<program>,<seed>,load1_before|load1_after,<v>,load`
 // rows (1-minute load average) and, on macOS, a `cycles` row from /usr/bin/time -l
 // (cycles survive load better than wall time). Before each process the driver
-// waits up to 2 minutes for the load to drop to <= 1 per core; report.ts refuses
+// waits up to --settle-seconds (default 120) for the load to drop to <= 1 per core; report.ts refuses
 // to publish a CSV with any load1 row above that unless given --allow-loaded.
 // The commit column is the HEAD sha, plus `+src.<hash>` (a sha256 prefix over
 // src/**/*.ts and bench/**/*.ts) when the tree differs from HEAD, so a
-// measurement of uncommitted code is identifiable.
+// measurement of uncommitted code is identifiable. The .js is rebuilt from
+// those sources on every run, so the hash covers what is measured.
+// B4 runs genetic-v1 twice per round (`genetic-v1` and `genetic-v1-aa`, the
+// same program) as its A/A pair.
 // --smoke runs each program once on the current runtime with tiny inputs and
 // checks its output parses; it writes no CSV (CI bench-smoke job).
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { cpus, loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +46,8 @@ const flag = (name: string, fallback: number): number => {
 };
 const ROUNDS = flag("--rounds", 10);
 const COMPARE_ROUNDS = flag("--compare-rounds", 10);
+/** Longest wait for the load to settle before each process, in seconds. */
+const SETTLE_S = flag("--settle-seconds", 120);
 const BUN = process.env["BUN"] ?? "bun";
 const BUN_AOT = process.env["BUN_AOT"];
 const SCRIPTC = process.env["SCRIPTC"] ?? join(ROOT, "node_modules/.bin/scriptc");
@@ -100,9 +112,9 @@ function cyclesOf(stderr: string): number | undefined {
 
 const CORES = cpus().length;
 
-/** Waits (polling every 5 s, at most 2 min) until the 1-minute load is <= 1 per core; returns the load then. */
+/** Waits (polling every 5 s, at most --settle-seconds) until the 1-minute load is <= 1 per core; returns the load then. */
 async function settle(): Promise<number> {
-  for (let waited = 0; loadavg()[0]! > CORES && waited < 120_000; waited += 5_000) {
+  for (let waited = 0; loadavg()[0]! > CORES && waited < SETTLE_S * 1000; waited += 5_000) {
     await new Promise((r) => setTimeout(r, 5_000));
   }
   return loadavg()[0]!;
@@ -153,27 +165,48 @@ function systemRows(config: string, seed: string, before: number, stderr: string
 interface Target {
   readonly name: string;
   readonly version: string;
+  /** The programs this target runs. */
+  readonly programs: readonly string[];
   /** Command line that runs `program` (a bench/e2e/*.ts path) on this target. */
   readonly argv: (program: string) => readonly string[];
 }
 
 const PROGRAMS = ["bench/e2e/overhead.ts", "bench/e2e/quality.ts", "bench/e2e/startup.ts"];
+/** scriptc-pkg runs these only: quality.ts would take minutes per run at its speed. */
+const PKG_PROGRAMS = ["bench/e2e/overhead.ts", "bench/e2e/startup.ts"];
 
-async function ensureBuilt(): Promise<void> {
-  // Programs import "genetic/<Module>", which node and bun resolve through the
-  // package exports to the emitted src/*.js (same rule as scripts/smoke/run.sh).
-  const js = await stat(join(ROOT, "src/Random.js")).catch(() => undefined);
-  const ts = await stat(join(ROOT, "src/GA.ts"));
-  if (js === undefined || js.mtimeMs < ts.mtimeMs) await must("npm", ["run", "--silent", "build"]);
+async function build(): Promise<void> {
+  // Programs import "genetic/<Module>", which node resolves through the package
+  // exports to the emitted src/*.js (same rule as scripts/smoke/run.sh). Always
+  // rebuild: a stale .js would be measured under the current sources' hash.
+  await must("npm", ["run", "--silent", "build"]);
+}
+
+/** Packs the library, installs the tarball into a fresh project under `bin`, returns its path. */
+async function consumer(bin: string): Promise<string> {
+  const dir = join(bin, "consumer");
+  await mkdir(dir);
+  // npm pack runs prepack (build) and postpack (clean): rebuild afterwards.
+  const tarball = (await must("npm", ["pack", "--silent", "--pack-destination", dir]))
+    .split("\n")
+    .at(-1)!;
+  await writeFile(
+    join(dir, "package.json"),
+    '{ "name": "genetic-consumer", "private": true, "type": "module" }\n',
+  );
+  await must("npm", ["install", "--silent", "--no-audit", "--no-fund", "./" + tarball], dir);
+  for (const p of PKG_PROGRAMS) await copyFile(join(ROOT, p), join(dir, p.replace(/^.*\//, "")));
+  return dir;
 }
 
 async function targets(bin: string): Promise<Target[]> {
   const out: Target[] = [];
   const node = process.execPath;
-  out.push({ name: "node", version: process.version, argv: (p) => [node, p] });
-  out.push({ name: "node-aa", version: process.version, argv: (p) => [node, p] });
+  const all = PROGRAMS;
+  out.push({ name: "node", version: process.version, programs: all, argv: (p) => [node, p] });
+  out.push({ name: "node-aa", version: process.version, programs: all, argv: (p) => [node, p] });
   const bunVersion = await must(BUN, ["--version"]);
-  out.push({ name: "bun", version: bunVersion, argv: (p) => [BUN, p] });
+  out.push({ name: "bun", version: bunVersion, programs: all, argv: (p) => [BUN, p] });
   const exe = (t: string, p: string): string =>
     join(bin, t + "-" + p.replace(/^.*\//, "").replace(/\.ts$/, ""));
   for (const p of PROGRAMS) {
@@ -182,12 +215,33 @@ async function targets(bin: string): Promise<Target[]> {
     if (BUN_AOT !== undefined)
       await must(BUN_AOT, ["build", "--compile", "--aot", p, "--outfile", exe("bun-aot", p)]);
   }
-  out.push({ name: "bun-compile", version: bunVersion, argv: (p) => [exe("bun-compile", p)] });
+  const pkg = await consumer(bin);
+  for (const p of PKG_PROGRAMS) {
+    const local = p.replace(/^.*\//, "");
+    await must(SCRIPTC, ["build", local, "-o", exe("scriptc-pkg", p)], pkg);
+  }
+  out.push({
+    name: "bun-compile",
+    version: bunVersion,
+    programs: all,
+    argv: (p) => [exe("bun-compile", p)],
+  });
   const scriptcVersion = (await must(SCRIPTC, ["--version"])).replace(/^scriptc\s*/, "");
-  out.push({ name: "scriptc", version: scriptcVersion, argv: (p) => [exe("scriptc", p)] });
+  out.push({
+    name: "scriptc",
+    version: scriptcVersion,
+    programs: all,
+    argv: (p) => [exe("scriptc", p)],
+  });
+  out.push({
+    name: "scriptc-pkg",
+    version: scriptcVersion,
+    programs: PKG_PROGRAMS,
+    argv: (p) => [exe("scriptc-pkg", p)],
+  });
   if (BUN_AOT !== undefined) {
-    const v = await must(BUN_AOT, ["--version"]);
-    out.push({ name: "bun-aot", version: v, argv: (p) => [exe("bun-aot", p)] });
+    const v = await must(BUN_AOT, ["--revision"]);
+    out.push({ name: "bun-aot", version: v, programs: all, argv: (p) => [exe("bun-aot", p)] });
   }
   return out;
 }
@@ -197,8 +251,8 @@ async function sizeOf(path: string): Promise<number> {
 }
 
 async function main(): Promise<void> {
-  await ensureBuilt();
   if (smoke) {
+    await build();
     // The runtime that runs the driver (node or bun) runs every program once.
     const programs = [
       ...PROGRAMS.map((p) => [p, "--smoke"]),
@@ -213,7 +267,8 @@ async function main(): Promise<void> {
   }
 
   const bin = await mkdtemp(join(tmpdir(), "genetic-bench-"));
-  const ts = await targets(bin);
+  const ts = await targets(bin); // packs (and cleans) the library first
+  await build();
   const date = new Date().toISOString().slice(0, 10); // UTC
   const sha = await must("git", ["rev-parse", "--short", "HEAD"]);
   const dirty =
@@ -245,23 +300,23 @@ async function main(): Promise<void> {
       ].join(","),
     );
   };
-  const timed = async (
-    t: Target,
-    program: string,
-    extra: readonly string[] = [],
-  ): Promise<Row[]> => {
-    const a = [...t.argv(program), ...extra];
+  // `block` labels the round: overhead, startup, process and system rows carry
+  // it in the seed column so report.ts can pair runtimes within a round.
+  const timed = async (t: Target, program: string, block: string): Promise<Row[]> => {
+    const a = t.argv(program);
     const before = await settle();
     const r = await run("/usr/bin/time", [TIME_FLAG, ...a]);
     if (r.code !== 0) throw new Error(`${t.name} ${program} exited ${r.code}\n${r.stderr}`);
     const rows =
       program === "bench/e2e/startup.ts" ? [] : parseRows(r.stdout, `${t.name} ${program}`);
     const name = program.replace(/^.*\//, "").replace(/\.ts$/, "");
-    rows.push(...systemRows(name, "1", before, r.stderr));
+    for (let i = 0; i < rows.length; i++)
+      if (rows[i]!.bench !== "e2e-quality") rows[i] = { ...rows[i]!, seed: block };
+    rows.push(...systemRows(name, block, before, r.stderr));
     rows.push({
       bench: "e2e-process",
       config: name,
-      seed: "1",
+      seed: block,
       metric: "wall",
       value: r.ms,
       unit: "ms",
@@ -271,7 +326,7 @@ async function main(): Promise<void> {
       rows.push({
         bench: "e2e-process",
         config: name,
-        seed: "1",
+        seed: block,
         metric: "peak_rss",
         value: rss,
         unit: "MiB",
@@ -280,8 +335,8 @@ async function main(): Promise<void> {
   };
 
   for (const t of ts) {
-    if (t.name === "bun-compile" || t.name === "scriptc" || t.name === "bun-aot") {
-      for (const p of PROGRAMS) {
+    if (t.name !== "node" && t.name !== "node-aa" && t.name !== "bun") {
+      for (const p of t.programs) {
         const size = await sizeOf(t.argv(p)[0]!);
         emit(t, {
           bench: "e2e-binary",
@@ -298,9 +353,9 @@ async function main(): Promise<void> {
   // Quality is seeded: one run per target; report.ts checks the values agree.
   if (!argv.includes("--skip-quality")) {
     for (const t of ts) {
-      if (t.name === "node-aa") continue;
+      if (t.name === "node-aa" || !t.programs.includes("bench/e2e/quality.ts")) continue;
       console.error(`quality ${t.name}`);
-      for (const r of await timed(t, "bench/e2e/quality.ts")) emit(t, r);
+      for (const r of await timed(t, "bench/e2e/quality.ts", "1")) emit(t, r);
     }
   }
 
@@ -308,13 +363,24 @@ async function main(): Promise<void> {
     console.error(`round ${round + 1}/${ROUNDS}`);
     for (let k = 0; k < ts.length; k++) {
       const t = ts[(k + round) % ts.length]!;
-      for (const r of await timed(t, "bench/e2e/overhead.ts")) emit(t, r);
-      for (const r of await timed(t, "bench/e2e/startup.ts")) emit(t, r);
+      const block = String(round + 1);
+      for (const r of await timed(t, "bench/e2e/overhead.ts", block)) emit(t, r);
+      for (const r of await timed(t, "bench/e2e/startup.ts", block)) emit(t, r);
     }
   }
 
   if (!argv.includes("--skip-compare")) {
-    const libs = ["genetic-v1", "genetic-0.3.1", "genetic-js", "geneticalgorithm", "ga-island"];
+    // genetic-v1-aa is the same program as genetic-v1: the A/A pair.
+    const libs = [
+      "genetic-v1",
+      "genetic-v1-aa",
+      "genetic-v1-bare",
+      "genetic-0.3.1",
+      "genetic-js",
+      "geneticalgorithm",
+      "ga-island",
+      "random-search",
+    ];
     const versions = JSON.parse(
       await readFile(join(ROOT, "bench/compare/package-lock.json"), "utf8"),
     ) as {
@@ -330,14 +396,14 @@ async function main(): Promise<void> {
           TIME_FLAG,
           process.execPath,
           "bench/compare/onemax.ts",
-          lib,
+          lib === "genetic-v1-aa" ? "genetic-v1" : lib,
           String(round + 1),
         ]);
         if (r.code !== 0) throw new Error(`compare ${lib} exited ${r.code}\n${r.stderr}`);
         for (const row of systemRows("compare-" + lib, String(round + 1), before, r.stderr))
           emit({ name: node.name, version: node.version }, row);
         const version =
-          lib === "genetic-v1"
+          lib.startsWith("genetic-v1") || lib === "random-search"
             ? "local"
             : (versions.packages["node_modules/" + (lib === "genetic-0.3.1" ? "genetic" : lib)]
                 ?.version ?? "?");

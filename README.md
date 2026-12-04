@@ -362,21 +362,8 @@ Guides: [getting started](./docs/getting-started.md),
 
 ## Benchmarks
 
-From one run of `bench/driver.ts` on an Apple M1 Pro, 2026-12-04, medians of
-10 rounds ([docs/benchmarks.md](./docs/benchmarks.md) has the quartiles, the
-setup and the command to rerun it):
-
-- **Engine cost** (selection, bookkeeping, operator calls, no real fitness):
-  0.20–0.29 µs per individual per generation on every runtime.
-- **OneMax, 1000 bits, default operators:** 9–10 µs per individual per
-  generation on Node 26; 5.5 µs on Bun; 12 µs as a scriptc native binary.
-- **Startup** (load, one generation, print): Node 135 ms, Bun 14 ms, scriptc
-  5.3 ms.
-- **Against other npm GA libraries** at 50,000 evaluations of OneMax (1000
-  bits), genetic reaches the optimum, 1000, on every round. `ga-island` is
-  2.5x faster per evaluation and ends at a median of 953; `geneticalgorithm`
-  runs at the same speed and ends at 763. `genetic@0.3.1` (2.8x slower, ends
-  at 552) and `genetic-js` (3.4x slower) trail.
+<!-- bench:begin -->
+<!-- bench:end -->
 
 ## For coding agents
 

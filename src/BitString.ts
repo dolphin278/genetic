@@ -108,8 +108,8 @@ function uniform(L: number, bias: number): Cross {
   return (a, b, rng, reuse) => {
     const out = target(L, reuse, a, b);
     // Branch-free `chance(rng, bias) ? a[i] : b[i]`: floor(u - bias) is -1
-    // exactly when u < bias, else 0; same draw, ~2.6x faster than the
-    // unpredictable branch (docs/benchmarks.md).
+    // exactly when u < bias, else 0; same draw, without the unpredictable
+    // branch. (No committed benchmark measures the gain.)
     for (let i = 0; i < L; i++) {
       const ai = a[i]!;
       const bi = b[i]!;
