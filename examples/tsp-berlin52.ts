@@ -4,6 +4,7 @@
 import * as GA from "genetic/GA";
 import * as Permutation from "genetic/Permutation";
 import * as Problems from "genetic/Problems";
+import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
 
 const tsp = Problems.berlin52;
@@ -24,7 +25,8 @@ const ga = GA.makeExn({
   seed: 52n,
 });
 
-const out = GA.run(ga, [Stop.target(tsp.optimum), Stop.evaluations(200_000)]);
+// Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
+const out = GA.run(ga, [Stop.target(tsp.optimum), Stop.evaluations(200_000)], Progress.reporter());
 const gap = Math.round(((out.best.fitness - tsp.optimum) / tsp.optimum) * 10_000) / 100;
 console.log("stop " + out.stopReason + " at generation " + String(out.generation));
 console.log(

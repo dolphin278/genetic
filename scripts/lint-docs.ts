@@ -5,19 +5,23 @@
  *   - every module in src/*.ts and src/internal/*.ts starts with a docstring of
  *     at most 40 lines whose first line is `<Module> — <sentence>`;
  *   - every public module (src/*.ts) has src/tests/<Module>.test.ts;
- *   - every examples/*.ts has a committed examples/*.out;
+ *   - every examples/*.ts and examples/stories/*.ts has a committed .out;
  *   - package.json exports: "." and "./internal/*" are null and no export
  *     target points into src/internal or src/tests or src/benchmarks.
  * Enforced once AGENTS.md exists (the docs task has landed):
  *   - README.md and AGENTS.md contain the required links and consumer pointer;
  *   - every `name(` cited in llms.txt for a module is a real export of it;
- *   - every examples/*.ts has a row in README.md (its file name appears there);
- *   - every `<Module>.<name>` and `genetic/<Module>` in the docs is a real export.
+ *   - every examples/*.ts and examples/stories/*.ts has a row in README.md (its
+ *     file name appears there), and every story a section in docs/examples.md;
+ *   - every `<Module>.<name>` and `genetic/<Module>` in the docs is a real export;
+ *   - docs/glossary.md covers the docs' GA terms and the API's option names
+ *     (scripts/lint-glossary.ts).
  *
  * Usage: node scripts/lint-docs.ts   (exit 0 = clean, 1 = violations listed)
  */
 import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { checkGlossary } from "./lint-glossary.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const MAX_DOCSTRING_LINES = 40;
@@ -125,6 +129,19 @@ async function checkExamples(docsLanded: boolean): Promise<void> {
     if (docsLanded && !readme.includes(`${e}.ts`))
       problems.push(`README.md: no gallery row for examples/${e}.ts`);
   }
+  if (!(await exists("examples/stories"))) return;
+  const gallery =
+    docsLanded && (await exists("docs/examples.md"))
+      ? await readFile(join(ROOT, "docs/examples.md"), "utf8")
+      : "";
+  for (const e of await tsModules("examples/stories")) {
+    if (!(await exists(`examples/stories/${e}.out`)))
+      problems.push(`examples/stories/${e}.ts: missing committed examples/stories/${e}.out`);
+    if (docsLanded && !readme.includes(`stories/${e}.ts`))
+      problems.push(`README.md: no gallery entry for examples/stories/${e}.ts`);
+    if (docsLanded && !gallery.includes(`examples/stories/${e}.ts`))
+      problems.push(`docs/examples.md: no section runs examples/stories/${e}.ts`);
+  }
 }
 
 async function checkDocLinks(): Promise<void> {
@@ -214,6 +231,7 @@ if (docsLanded) {
   await checkDocLinks();
   await checkLlms(publicModules);
   await checkApiRefs(publicModules);
+  problems.push(...(await checkGlossary(ROOT, publicModules)));
 } else {
   console.log(
     "lint-docs: AGENTS.md not present yet; README/AGENTS/llms.txt rules start when it lands",

@@ -1,0 +1,87 @@
+PLANNING A DELIVERY ROUND IN FERNHILL
+One van, one depot, 39 addresses in a town 10 km wide and 6 km tall.
+Goal: visit every address once and return, with the shortest possible drive.
+
+The first stop can be any of 39 places, the next any of 38 left, and so on;
+halve that, since a route driven backwards has the same length.
+Possible routes: 10,198,941,040,598,721,679,320,140,869,951,448,678,400,000,000 (a 47-digit number).
+A computer checking a billion a second would need 23,419,198,500,333,050,251 times the age of the universe to try them all.
+
+The search keeps 200 candidate routes. Each round it measures them, keeps the
+shorter ones, mixes two good routes into a new one and makes small random
+tweaks, like driving one stretch of a route in reverse.
+In the progress lines below, "best" is the shortest route so far, in metres.
+
+start | seed 40 | 200 per round | minimize | stops at: 300 rounds without gain, or round 3,000
+round 0/3,000 | 0% of budget | 200 scored | best 119612 (found this round)
+round 100/3,000 | 3% of budget | 20,200 scored | best 61106 (found this round) | improved by 200 in last 10 rounds
+round 200/3,000 | 6% of budget | 40,200 scored | best 54041 (found in round 191, 9 rounds ago) | improved by 613 in last 10 rounds
+round 300/3,000 | 10% of budget | 60,200 scored | best 48771 (found in round 287, 13 rounds ago) | no gain in last 10 rounds
+round 400/3,000 | 13% of budget | 80,200 scored | best 45479 (found in round 391, 9 rounds ago) | improved by 171 in last 10 rounds
+round 500/3,000 | 16% of budget | 100,200 scored | best 44618 (found this round) | improved by 136 in last 10 rounds
+round 600/3,000 | 20% of budget | 120,200 scored | best 43850 (found in round 593, 7 rounds ago) | improved by 27 in last 10 rounds
+round 700/3,000 | 23% of budget | 140,200 scored | best 43054 (found in round 659, 41 rounds ago) | no gain in last 10 rounds
+round 800/3,000 | 26% of budget | 160,200 scored | best 43054 (found in round 659, 141 rounds ago) | no gain in last 10 rounds
+round 900/3,000 | 30% of budget | 180,200 scored | best 43054 (found in round 659, 241 rounds ago) | no gain in last 10 rounds
+stopped: best stopped improving | round 959 | 192,000 scored | best 43054 (found in round 659, 300 rounds ago) | seed 40
+
+Shortest route found: 43.1 km (the best of the first round was 119.6 km), after measuring 192,000 routes.
+It looked at 192,000 of them: about one in every 53,119,484,586,451,675,413,125,733,697,663,795,200,000.
+
+Best route of round 0 (119.6 km), stops lettered in order:
++---------------------------------------------------+
+|                                                   |
+|  A.                                      .C       |
+|   ...                  y.              E.         |
+|     ....         o     . .x  M       ...          |
+|       .h....c..................................g  |
+|     .............      .    .  ....    .     ..   |
+| b...      ........      s   .. H..     .K  ..     |
+|  ..   D..m.........d.......N .. . .    ....       |
+|    ..  ... .....  ... . . ...  ......  ...        |
+|      ....   u.....   .. ....   .w. . ... ..       |
+|      ...... .........  .z   ...  .  ...   .       |
+|     n    ...  .   ...B.  ....     ........J.      |
+|           ..a. . k........   .    I..... .  .     |
+|           . .   .......i...l... ..    . . . .     |
+|          ...    .v..   .      .t      .  .....    |
+|         ..     .    .. .     ..       F....G .    |
+|        .e........     ..   ..                 L   |
+|        .     r   ......j..f                       |
+|       p...   .                                    |
+|           ...q                                    |
+|                                                   |
++---------------------------------------------------+
+
+Final route (43.1 km):
++---------------------------------------------------+
+|                                                   |
+|  M                                       .s       |
+|  ...                 ..A.          ....t.  ..     |
+|  .  ..           B...    .z  u.....          ..   |
+| .     .L....K     .      .    .               .r  |
+| .          .      .      .    .           ....    |
+| N..       .        .    y.     v        q.        |
+|    ...D  J         C      .x.  .        .         |
+|       .   ..        ..       .. .        .        |
+|      .      I         ..       .w        .        |
+|      .      .          .E                 .       |
+|     a       .       .F.                   p       |
+|      .      H....G..              l        .      |
+|       .                i...j.   .. .        .     |
+|       .          f      .    ..k    ..      .     |
+|        .        . ..     .            m....n..    |
+|         b     ..    ..   .                   .o   |
+|        .     e        .g..h                       |
+|       c...   .                                    |
+|           ...d                                    |
+|                                                   |
++---------------------------------------------------+
+Stops in order: D Depot, a Florist, b Music school, c Gym, d Train station, e Church hall, f Nursery, g Bakery, h Primary school, i Fire station, j Bike shop, k Swimming pool, l Library, m Bookshop, n Health centre, o Pharmacy, p Art studio, q Laundrette, r Sailing club, s Town hall, t Vet, u Bank, v Barber, w Post office, x Farm shop, y Hotel, z Harbour office, A Garage, B Garden centre, C Cafe, E Market hall, F Cinema, G Pizzeria, H Museum, I Butcher, J Sports club, K Dentist, L Toy shop, M Pet shop, N Hardware store, back to D.
+
+You could use this for any 'best order to visit things' problem:
+- a technician's or nurse's daily round of home visits
+- the order a warehouse picker walks the shelves
+- the path of a drill or laser cutter over a sheet
+- a school-bus or rubbish-truck route
+- a sightseeing day that fits the most into the fewest kilometres

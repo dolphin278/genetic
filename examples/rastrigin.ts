@@ -2,6 +2,7 @@
 // SBX crossover and polynomial mutation, logged every 50 generations.
 import * as GA from "genetic/GA";
 import * as Problems from "genetic/Problems";
+import * as Progress from "genetic/Progress";
 import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
 
@@ -17,8 +18,12 @@ const ga = GA.makeExn({
   seed: 7n,
 });
 
+// Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
+const progress = Progress.reporter();
 const out = GA.run(ga, [Stop.generations(500)], {
+  ...progress,
   onStep: (step) => {
+    progress.onStep(step);
     if (step.generation % 50 === 0) {
       console.log(
         "generation " + String(step.generation) + " best " + String(step.bestEver.fitness),

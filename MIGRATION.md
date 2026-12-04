@@ -154,25 +154,27 @@ solution could be lost.
 ## 8. Events
 
 `Task` was an `EventEmitter`, and every `Task` shared one listener table (two
-tasks fired each other's handlers). 1.0 has no events.
+tasks fired each other's handlers). 1.0 has no events. `GA.run` and `GA.runAsync` take hooks instead (`onStart`,
+`onStep`, `onEnd`, `onError`); `Progress.reporter()` is a ready-made set that
+prints a live report.
 
-| 0.3 event (payload)                                         | 1.0                                                                                                                                                       |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `run start`                                                 | your code, before `GA.run`                                                                                                                                |
-| `init start`, `init end` (population)                       | `GA.make` creates the population; the first `Step` (generation 0) reports it evaluated                                                                    |
-| `loop start`                                                | the first `Step`                                                                                                                                          |
-| `iteration start` (generation), `iteration end`             | each `Step`: `onStep` in `run`, or each value from `GA.steps`; `step.generation`                                                                          |
-| `calcFitness start`, `calcFitness end` (population)         | ask/tell: you evaluate between `GA.ask` and `GA.tell`                                                                                                     |
-| `parent selection start`, `parent selection end` (parents)  | internal, not exposed                                                                                                                                     |
-| `reproduction start`, `reproduction end` (children)         | `GA.ask` returns the new children                                                                                                                         |
-| `find sum`, `find sum end` (sum)                            | dropped; roulette no longer sums raw fitness                                                                                                              |
-| `statistics` (stats)                                        | `onStep(step)` or `GA.steps`                                                                                                                              |
-| `child forming start`, `child forming end` (children)       | dropped; `GA.ask` returns the children                                                                                                                    |
-| `crossover`, `mutate`                                       | dropped; wrap your operator to count calls                                                                                                                |
-| `child selection start`, `child selection end` (population) | `GA.population(ga)` after each step                                                                                                                       |
-| `loop end`, `run finished` (stats)                          | `GA.run` returns the `Outcome`                                                                                                                            |
-| `error` (err)                                               | exceptions: an exception thrown by your function propagates unchanged out of `run`; a bad config is a `RangeError` from `makeExn` or an `Err` from `make` |
-| `normalize start`, `normalize end`                          | never emitted by 0.3; nothing to port                                                                                                                     |
+| 0.3 event (payload)                                         | 1.0                                                                                                                                                                                        |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `run start`                                                 | your code, before `GA.run`, or the `onStart(start)` hook of `GA.run`/`GA.runAsync`                                                                                                         |
+| `init start`, `init end` (population)                       | `GA.make` creates the population; the first `Step` (generation 0) reports it evaluated                                                                                                     |
+| `loop start`                                                | the first `Step`                                                                                                                                                                           |
+| `iteration start` (generation), `iteration end`             | each `Step`: `onStep` in `run`, or each value from `GA.steps`; `step.generation`                                                                                                           |
+| `calcFitness start`, `calcFitness end` (population)         | ask/tell: you evaluate between `GA.ask` and `GA.tell`                                                                                                                                      |
+| `parent selection start`, `parent selection end` (parents)  | internal, not exposed                                                                                                                                                                      |
+| `reproduction start`, `reproduction end` (children)         | `GA.ask` returns the new children                                                                                                                                                          |
+| `find sum`, `find sum end` (sum)                            | dropped; roulette no longer sums raw fitness                                                                                                                                               |
+| `statistics` (stats)                                        | `onStep(step)` or `GA.steps`                                                                                                                                                               |
+| `child forming start`, `child forming end` (children)       | dropped; `GA.ask` returns the children                                                                                                                                                     |
+| `crossover`, `mutate`                                       | dropped; wrap your operator to count calls                                                                                                                                                 |
+| `child selection start`, `child selection end` (population) | `GA.population(ga)` after each step                                                                                                                                                        |
+| `loop end`, `run finished` (stats)                          | `GA.run` returns the `Outcome`; the `onEnd(outcome)` hook sees it first                                                                                                                    |
+| `error` (err)                                               | exceptions: an exception thrown by your function propagates unchanged out of `run`, after the `onError(error)` hook; a bad config is a `RangeError` from `makeExn` or an `Err` from `make` |
+| `normalize start`, `normalize end`                          | never emitted by 0.3; nothing to port                                                                                                                                                      |
 
 Reading `t.population`, `t.parents` or `t.children`: use `GA.population(ga)`
 and the batch from `GA.ask(ga)`. `parents` is not exposed.

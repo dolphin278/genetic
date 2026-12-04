@@ -125,6 +125,12 @@ passes, and the import prints `function`.
   `.github/workflows/publish.yml` adds `--tag next` for a version containing
   `-`. If it does not, stop and add it first: without it the pre-release
   becomes `latest` and `npm install genetic` serves it.
+- Before tagging 1.0.0, remove the "not on npm yet" notices from README.md
+  and docs/examples.md and point "Try it" back at `npm install genetic`
+  (`npm run pack-check` fails until both match the version), and make the
+  v1 branch the repository's default so the gallery's `git clone` gets it.
+  After publishing, run the README quickstart in an empty folder against
+  `npm install genetic` (not a tarball): it must print `target 36 100`.
 - After 1.0.0: close issues #8 and #10 and PR #7 with a link to the release
   and MIGRATION.md.
 - Deprecating 0.3.x on npm needs the maintainer's explicit decision.

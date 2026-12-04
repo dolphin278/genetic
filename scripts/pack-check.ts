@@ -10,12 +10,16 @@
  *     modules import each other, probe P3), except .d.ts;
  *   - LICENSE, README.md and package.json ship, and AGENTS.md, llms.txt and
  *     MIGRATION.md ship whenever they exist in the repository;
- *   - every docs/*.md ships (AGENTS.md sends agents to node_modules/genetic/docs/).
+ *   - every docs/*.md ships (AGENTS.md sends agents to node_modules/genetic/docs/);
+ *   - the install advice matches the version: while package.json holds a
+ *     prerelease (`1.0.0-alpha.0`), README.md and docs/examples.md say "not on
+ *     npm yet" (plain `npm install genetic` gives 0.3.1, which has no
+ *     `genetic/GA`); for a release they must not.
  *
  * Usage: node scripts/pack-check.ts   (exit 0 = file list as expected)
  */
 import { execFile } from "node:child_process";
-import { access, readdir } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
@@ -67,6 +71,20 @@ for (const p of files) {
     problems.push(`must not ship: ${p}`);
   if (p.endsWith(".ts") && !p.endsWith(".d.ts"))
     problems.push(`must not ship TypeScript source (probe P3): ${p}`);
+}
+
+const pkg: unknown = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+const version =
+  typeof pkg === "object" && pkg !== null && "version" in pkg ? String(pkg.version) : "";
+const prerelease = version.includes("-");
+for (const doc of ["README.md", "docs/examples.md"]) {
+  const says = (await readFile(join(ROOT, doc), "utf8")).includes("not on npm yet");
+  if (prerelease && !says)
+    problems.push(
+      `${doc}: version ${version} is a prerelease; say "not on npm yet" and how to install`,
+    );
+  if (!prerelease && says)
+    problems.push(`${doc}: version ${version} is a release; drop the "not on npm yet" notice`);
 }
 
 if (problems.length > 0) {

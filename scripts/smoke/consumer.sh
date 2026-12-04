@@ -41,12 +41,17 @@ npx tsc -p tsconfig.json
 echo "ok   consumer typecheck examples/*.ts"
 rc=0
 for f in examples/*.ts; do
-  if node "$f" | diff -u "${f%.ts}.out" -; then echo "ok   consumer node $f"; else echo "FAIL consumer node $f"; rc=1; fi
+  # Progress reports go to stderr; keep them out of the log unless the run fails.
+  if node "$f" 2>"${f%.ts}.stderr" | diff -u "${f%.ts}.out" -; then
+    echo "ok   consumer node $f"
+  else
+    echo "FAIL consumer node $f"; tail -n 5 "${f%.ts}.stderr"; rc=1
+  fi
 done
-if npx scriptc build examples/quickstart.ts -o quickstart >scriptc.log 2>&1 && ./quickstart | diff -u examples/quickstart.out -; then
+if npx scriptc build examples/quickstart.ts -o quickstart >scriptc.log 2>&1 && ./quickstart 2>quickstart.stderr | diff -u examples/quickstart.out -; then
   echo "ok   consumer scriptc examples/quickstart.ts"
 else
-  echo "FAIL consumer scriptc examples/quickstart.ts"; tail -n 20 scriptc.log; rc=1
+  echo "FAIL consumer scriptc examples/quickstart.ts"; tail -n 20 scriptc.log; tail -n 5 quickstart.stderr 2>/dev/null; rc=1
 fi
 # Report, not a gate: the installed .js compiles largely in scriptc's dynamic
 # tier (docs/runtimes.md#scriptc); a change in this count is worth a look.

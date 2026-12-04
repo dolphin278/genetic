@@ -3,6 +3,7 @@
 import * as BitString from "genetic/BitString";
 import * as GA from "genetic/GA";
 import * as Problems from "genetic/Problems";
+import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
 
 const k = Problems.knapsackInstance(1n, 100);
@@ -18,8 +19,12 @@ const ga = GA.makeExn({
 });
 
 let firstFeasible = -1;
+// Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
+const progress = Progress.reporter();
 const out = GA.run(ga, [Stop.target(optimum), Stop.evaluations(50_000)], {
+  ...progress,
   onStep: (step) => {
+    progress.onStep(step);
     if (firstFeasible < 0 && step.feasible > 0) firstFeasible = step.generation;
   },
 });

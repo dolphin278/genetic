@@ -1,19 +1,50 @@
 # Getting started
 
-Your first hour with genetic: one problem solved three ways, and how to read
-what the engine reports. Concepts behind the words used here are in
-[concepts.md](./concepts.md).
+Your first hour with genetic: solve a small problem, watch the search work,
+read what it reports, and meet the three ways to drive it. The page starts in
+plain words; each technical term appears after the idea it names, linked to
+the [glossary](./glossary.md).
+
+## The idea in one minute
+
+genetic searches for a good answer when there are too many possible answers to
+check one by one. It needs two things from you: what a **candidate answer**
+looks like, and how to **score** one. Then it repeats one round over and over:
+
+1. Score every candidate answer it holds.
+2. Pick the better ones to be parents.
+3. Make new answers by **mixing two good answers** and making a **small random
+   tweak**.
+4. The new answers replace the old ones (by default the single best answer is
+   kept as it is), and the next **round** begins.
+
+Over many rounds the best score climbs. The technical names, which the API
+uses: a candidate answer is a [genome](./glossary.md#genome), the score is its
+[fitness](./glossary.md#fitness), the answers held at once are the
+[population](./glossary.md#population), picking parents is
+[selection](./glossary.md#selection), mixing is
+[crossover](./glossary.md#crossover), the tweak is
+[mutation](./glossary.md#mutation), keeping the best is
+[elitism](./glossary.md#elitism), and a round is a
+[generation](./glossary.md#generation). The whole method is a
+[genetic algorithm](./glossary.md#genetic-algorithm).
 
 ## The problem
 
-OneMax: find the bit string of length 100 with the most ones. The answer is
-obvious (all ones), which makes it a good first test: you can see the engine
-get there.
+100 on/off switches; the score is how many are on. You know the best answer
+(all on), which makes it a good first test: you can watch the search get
+there. It still has 2<sup>100</sup>, about 1.3 × 10<sup>30</sup>, possible
+settings, far too many to try. (In the literature this toy problem is called
+[OneMax](./glossary.md#benchmark-problem).)
 
 ```sh
 npm pkg set type=module   # in a fresh `npm init -y` project: genetic is ESM only
-npm install genetic
+npm install genetic       # once 1.0 is on npm; until then see the README's "Try it"
 ```
+
+1.0 is not on npm yet: today `npm install genetic` installs 0.3.1, whose API
+is different. The [README's "Try it"](../README.md#try-it) shows how to
+install 1.0 from the `v1-rewrite` branch.
 
 ## 1. `run`: one call
 
@@ -39,6 +70,9 @@ const out = GA.run(ga, [Stop.target(100), Stop.generations(1_000)], {
 console.log(out.stopReason, String(out.generation), String(out.best.fitness));
 ```
 
+It prints the round and the best score every 10 rounds, then why it stopped,
+the last round and the best score:
+
 ```text
 0 64
 10 80
@@ -47,14 +81,67 @@ console.log(out.stopReason, String(out.generation), String(out.best.fitness));
 target 36 100
 ```
 
-- `representation` says what a solution is and how to create, copy, combine
-  and mutate one. Here: 100 bits, the default bit-flip mutation (each bit with
-  probability 1/100) and uniform crossover.
-- `fitness` scores a solution. `sense: "maximize"` says higher is better.
-- `until` is a list of stop conditions; the run ends when any fires. Here: the
-  target 100 is reached, or 1 000 generations pass.
-- `onStep` is called after every generation. Return `false` from it to stop
-  early (`stopReason` is then `"hook"`).
+- `representation` says what an answer is and how to make, copy, mix and
+  tweak one ([representation](./glossary.md#representation)). Here: 100
+  switches stored as 0s and 1s (a [bit string](./glossary.md#bit-string)).
+  The tweak flips each switch with a chance of 1 in 100, and mixing takes each
+  switch from one parent or the other at random.
+- `fitness` scores an answer. `sense: "maximize"` says higher is better
+  ([sense](./glossary.md#sense)).
+- `populationSize` is how many answers are held each round.
+- `seed` makes the run repeatable: the same seed gives the same run on every
+  machine ([seed](./glossary.md#seed)).
+- `until`, the list in the second argument, says when to stop; the run ends
+  when any item fires. Here: the score 100 is reached, or 1,000 rounds pass
+  ([stop condition](./glossary.md#stop-condition)).
+- `onStep` is called after every round. Return `false` from it to stop early
+  (`stopReason` is then `"hook"`).
+
+## Watch it run
+
+For a search that takes minutes, pass `Progress.reporter()` as the third
+argument instead. It reports the round, how many answers were scored, the
+best score and when it last improved, the gain over the last 10 rounds, the
+speed and the time left, and at the end why the search stopped. This version
+prints every 10 rounds to stdout and leaves out the clock, so its output is
+the same every time:
+
+<!-- @run -->
+
+```ts
+import * as GA from "genetic/GA";
+import * as BitString from "genetic/BitString";
+import * as Progress from "genetic/Progress";
+import * as Stop from "genetic/Stop";
+
+const ga = GA.makeExn({
+  representation: BitString.makeExn({ length: 100 }),
+  fitness: (bits) => BitString.count(bits),
+  sense: "maximize",
+  populationSize: 100,
+  seed: 42n,
+});
+const progress = Progress.reporter({
+  format: "text",
+  write: (line) => process.stdout.write(line), // default: stderr
+  every: 10,
+  timing: false, // leave out the clock
+});
+GA.run(ga, [Stop.target(100), Stop.generations(1_000)], progress);
+```
+
+```text
+start | seed 42 | 100 per round | maximize | stops at: best reaches 100, or round 1,000
+round 0/1,000 | 0% of budget | 100 scored | best 64 (found this round)
+round 10/1,000 | 1% of budget | 1,090 scored | best 80 (found this round) | improved by 16 in last 10 rounds
+round 20/1,000 | 2% of budget | 2,080 scored | best 91 (found in round 19, 1 round ago) | improved by 11 in last 10 rounds
+round 30/1,000 | 3% of budget | 3,070 scored | best 97 (found this round) | improved by 6 in last 10 rounds
+stopped: target reached | round 36 | 3,664 scored | best 100 (found this round) | seed 42
+```
+
+With no options, `Progress.reporter()` writes to stderr at most once a second,
+adds the clock figures, and switches to JSON Lines when stderr is not a
+terminal. [progress.md](./progress.md) explains every field.
 
 ## 2. `steps`: your own loop
 
@@ -84,12 +171,12 @@ console.log(r.value.stopReason); // the generator's return value is the Outcome
 ```
 
 It prints each improvement (`new best 64 at 0`, `new best 65 at 2`, …) and
-ends with `new best 100 at 36` and `target`: generation 36, as in section 1.
+ends with `new best 100 at 36` and `target`: round 36, as in section 1.
 
 `for (const step of GA.steps(ga, until))` also works; use `next()` as above
 when you want the final `Outcome`.
 
-## 3. ask/tell: you evaluate
+## 3. ask/tell: you score the answers
 
 <!-- @run -->
 
@@ -120,15 +207,20 @@ for (let g = 0; g < 1_000; g++) {
 optimum at generation 36
 ```
 
-The first `ask` returns the whole initial population; later ones return only
-the new children (`populationSize - elitism` of them, or `populationSize`
-with `replacement: "plus"`). `ask` is idempotent until you
-`tell`. Stop conditions do not apply here: you decide when to stop.
+Use this when the scoring happens somewhere else: a job queue, another
+process, a person rating answers. The first `ask` hands you every candidate
+answer; later ones hand you only the answers made new in that round. Calling
+`ask` twice before `tell` gives you the same batch again. Stop conditions do
+not apply here: you decide when to stop ([ask/tell](./glossary.md#asktell);
+how many new answers a round makes is under
+[elitism](./glossary.md#elitism)).
 
 With the same seed the three styles reach the same outcome, because the
-engine draws no random numbers while fitness is evaluated.
+engine draws no random numbers while answers are scored.
 
 ## Reading a `Step`
+
+From here on the page uses the API's terms.
 
 | field                    | meaning                                                                   |
 | ------------------------ | ------------------------------------------------------------------------- |
@@ -143,7 +235,8 @@ engine draws no random numbers while fitness is evaluated.
 | `invalid`                | members with non-finite fitness (only with `nonFinite: "worst"`)          |
 
 "Best" follows `sense`: the largest fitness when maximising, the smallest when
-minimising. A feasible member always beats an infeasible one.
+minimising. A feasible member always beats an infeasible one
+([feasible](./glossary.md#feasible)).
 
 ## Reading an `Outcome`
 
@@ -166,4 +259,7 @@ reproduces the run exactly ([determinism.md](./determinism.md)).
 - Your fitness or operator threw: the error reaches you unchanged, and the
   engine is left as it was before that generation.
 
-Next: choose a genome type in [representations.md](./representations.md).
+Next: see what else the same recipe solves in the
+[examples gallery](./examples.md), or choose how to write down your own
+answers in [representations.md](./representations.md). The model behind the
+words is in [concepts.md](./concepts.md).

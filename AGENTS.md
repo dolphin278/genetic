@@ -29,8 +29,10 @@ npm install genetic
 4. Load only that module. Do not read the whole package.
 
 Longer guides ship with the package in `node_modules/genetic/docs/`
-(getting-started, concepts, representations, determinism, runtimes, async,
-performance, benchmarks), matching the installed version.
+(getting-started, examples, glossary, concepts, representations, determinism,
+runtimes, async, progress, performance, benchmarks, learn), matching the
+installed version. `glossary.md` maps plain words (candidate answer, score,
+round) to the API's terms.
 
 ## Point your project at this package
 
@@ -49,6 +51,7 @@ Add that paragraph to your app's `AGENTS.md`. In a monorepo, resolve
 | ---------------------------------------------------------------------- | ------------- | ------------------------------------------------------------ |
 | Optimise with a synchronous fitness function                           | `GA`          | `makeExn`, `run`, `Outcome`                                  |
 | Log or stop from my own loop                                           | `GA`          | `steps` (a generator of `Step`)                              |
+| See progress of a long run (round, best, stall, speed, ETA, stop)      | `Progress`    | `reporter(options)` as `GA.run(ga, until, hooks)`            |
 | Evaluate fitness somewhere else (queue, server, batch)                 | `GA`          | `ask`, `fitnessBuffer`, `tell`                               |
 | Evaluate fitness with I/O (fetch, a database, a subprocess)            | `GA`, `Async` | `runAsync`, `Async.limit(fitness, concurrency)`              |
 | Stop after N generations, N evaluations, a target, a plateau or a time | `Stop`        | `generations`, `evaluations`, `target`, `stagnation`, `time` |

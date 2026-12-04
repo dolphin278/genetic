@@ -3,6 +3,7 @@
 import * as GA from "genetic/GA";
 import * as BitString from "genetic/BitString";
 import * as Problems from "genetic/Problems";
+import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
 
 const L = 64;
@@ -34,17 +35,25 @@ function line(style: string, o: GA.Outcome<Uint8Array>): string {
   );
 }
 
-// 1. run: the engine calls fitness.
-const a = GA.run(engine(), until);
+// Each style reports its run on stderr with Progress (stdout, the .out file, is unchanged).
+// 1. run: the engine calls fitness; the reporter is its hooks argument.
+const a = GA.run(engine(), until, Progress.reporter());
 
 // 2. steps: your loop sees every generation.
+// No hooks argument here: feed the reporter yourself, with the stops so it can forecast.
+const pb = Progress.reporter({ until });
 const it = GA.steps(engine(), until);
 let r = it.next();
-while (r.done !== true) r = it.next();
+while (r.done !== true) {
+  pb.onStep(r.value);
+  r = it.next();
+}
 const b = r.value;
+pb.onEnd(b);
 
 // 3. ask/tell: you evaluate the batch and hand the numbers back.
 const manual = engine();
+const pc = Progress.reporter({ until });
 let c: GA.Outcome<Uint8Array> | undefined;
 while (c === undefined) {
   const batch = GA.ask(manual);
@@ -53,9 +62,11 @@ while (c === undefined) {
   const told = GA.tell(manual, fit);
   if (!told[0]) throw new Error("tell failed: " + told[1]);
   const step = told[1];
+  pc.onStep(step);
   if (step.bestEver.fitness >= L) c = summary("target", step);
   else if (step.generation >= 500) c = summary("generations", step);
 }
+pc.onEnd(c);
 
 function summary(reason: "target" | "generations", s: GA.Step<Uint8Array>): GA.Outcome<Uint8Array> {
   return {

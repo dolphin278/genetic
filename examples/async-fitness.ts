@@ -4,6 +4,7 @@
 import * as Async from "genetic/Async";
 import * as GA from "genetic/GA";
 import * as Problems from "genetic/Problems";
+import * as Progress from "genetic/Progress";
 import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
 
@@ -25,9 +26,13 @@ const ga = GA.makeExn({
 });
 
 const controller = new AbortController();
+// Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
+const progress = Progress.reporter();
 const out = await GA.runAsync(ga, Async.limit(score, 8), [Stop.generations(1_000)], {
+  ...progress,
   signal: controller.signal,
   onStep: (step) => {
+    progress.onStep(step);
     console.log(
       "generation " +
         String(step.generation) +

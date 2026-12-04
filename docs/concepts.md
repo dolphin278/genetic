@@ -2,7 +2,10 @@
 
 The model behind genetic's API: what a genome and a representation are, how
 solutions are compared, what one generation does, when a run stops, and who
-owns which genome.
+owns which genome. This page uses the technical terms; the
+[glossary](./glossary.md) gives each one in plain words, and
+[getting-started.md](./getting-started.md#the-idea-in-one-minute) explains the
+method without them.
 
 ## Genome and representation
 

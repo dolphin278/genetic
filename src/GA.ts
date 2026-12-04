@@ -141,9 +141,33 @@ export interface Outcome<G> {
   readonly seed: bigint;
 }
 
-/** `onStep` returning `false` stops the run with reason `"hook"`. */
+/** What a `run`/`runAsync` call starts from, passed to `RunHooks.onStart`. */
+export interface RunStart {
+  /** The stop list of this call. */
+  readonly until: readonly Stop[];
+  readonly seed: bigint;
+  readonly sense: Sense;
+  readonly populationSize: number;
+  /** Engine counters before this call (non-zero when resuming an engine). */
+  readonly generation: number;
+  readonly evaluations: number;
+  readonly elapsedMs: number;
+}
+
+/**
+ * Observers of one `run`/`runAsync` call. `onStart` runs once before the
+ * first evaluation; `onStep` after every tell (returning `false` stops the
+ * run with reason `"hook"`); then exactly one of `onEnd`, with the Outcome
+ * the call returns, or `onError`, with the value the call is about to throw
+ * (a fitness or evaluator error, a hook's own throw, an abort before the
+ * first tell). A throw inside `onEnd` propagates without `onError`.
+ * `genetic/Progress` implements all four.
+ */
 export interface RunHooks<G> {
+  readonly onStart?: ((start: RunStart) => void) | undefined;
   readonly onStep?: ((step: Step<G>) => boolean | void) | undefined;
+  readonly onEnd?: ((outcome: Outcome<G>) => void) | undefined;
+  readonly onError?: ((error: unknown) => void) | undefined;
 }
 
 /** `runAsync` options: hooks plus an abort signal. */
@@ -847,6 +871,18 @@ function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefin
   return undefined;
 }
 
+function runStart<G>(st: State<G>, until: readonly Stop[]): RunStart {
+  return {
+    until,
+    seed: st.seed,
+    sense: st.maximize ? "maximize" : "minimize",
+    populationSize: st.size,
+    generation: st.gen,
+    evaluations: st.evals,
+    elapsedMs: st.clock() - st.start,
+  };
+}
+
 function outcome<G>(st: State<G>, best: Scored<G>, reason: StopReason): Outcome<G> {
   return {
     best: scored(st.rep.clone(best.genome, undefined), best.fitness, best.violation),
@@ -906,7 +942,9 @@ function round<G>(st: State<G>, fitness: (genome: G) => number): Step<G> {
  * Throws `RangeError` for an empty `until`, `TypeError` without
  * `config.fitness`, `RangeError` (cause `{ code, generation, index, value }`)
  * for a non-finite fitness or bad violation; user throws propagate
- * unchanged and the engine can be resumed.
+ * unchanged (after `hooks.onError`) and the engine can be resumed.
+ * `hooks.onStart` and one of `onEnd`/`onError` run once each (see
+ * `RunHooks`); no hooks costs nothing per generation.
  */
 export function run<G>(
   ga: Ga<G>,
@@ -916,13 +954,42 @@ export function run<G>(
   const st = stateOf(ga);
   const t = tracker(until, "run");
   const fitness = needFitness(st, "run");
+  const onStart = hooks === undefined ? undefined : hooks.onStart;
   const onStep = hooks === undefined ? undefined : hooks.onStep;
-  for (;;) {
-    const step = round(st, fitness);
-    if (onStep !== undefined && onStep(step) === false) return outcome(st, step.bestEver, "hook");
-    const reason = fired(st, t, step);
-    if (reason !== undefined) return outcome(st, step.bestEver, reason);
+  const onEnd = hooks === undefined ? undefined : hooks.onEnd;
+  const onError = hooks === undefined ? undefined : hooks.onError;
+  if (onStart !== undefined) onStart(runStart(st, until));
+  // The loop stays inline: a helper's untyped parameters would put it in scriptc's dynamic
+  // tier when a program compiles the installed .js (scripts/smoke/consumer.sh).
+  let out: Outcome<G>;
+  try {
+    for (;;) {
+      const step = round(st, fitness);
+      if (onStep !== undefined && stops(onStep(step))) {
+        out = outcome(st, step.bestEver, "hook");
+        break;
+      }
+      const reason = fired(st, t, step);
+      if (reason !== undefined) {
+        out = outcome(st, step.bestEver, reason);
+        break;
+      }
+    }
+  } catch (e) {
+    if (onError !== undefined) onError(e);
+    throw e;
   }
+  if (onEnd !== undefined) onEnd(out);
+  return out;
+}
+
+/**
+ * An `onStep` result that stops the run: `false` exactly, not other falsy
+ * values. `typeof` + `!`, not `=== false`: scriptc cannot compare an untyped
+ * value, which is what this is in a program compiling the installed .js.
+ */
+function stops(r: boolean | void): boolean {
+  return typeof r === "boolean" && !r;
 }
 
 /** `run` as a generator: yields each Step, returns the Outcome. Validates `until` and fitness at call time. */
@@ -963,35 +1030,59 @@ export async function runAsync<G>(
   const st = stateOf(ga);
   const t = tracker(until, "runAsync");
   const signal = options === undefined ? undefined : options.signal;
+  const onStart = options === undefined ? undefined : options.onStart;
   const onStep = options === undefined ? undefined : options.onStep;
+  const onEnd = options === undefined ? undefined : options.onEnd;
+  const onError = options === undefined ? undefined : options.onError;
   // The loop reads a typed flag, not `signal.aborted` (see signalOf below).
   const seen: AbortSeen = { aborted: false, reason: undefined };
   const unwatch = watch(signal, seen);
+  let out: Outcome<G>;
   try {
-    for (;;) {
-      if (seen.aborted) return aborted(st, seen);
-      const batch = askState(st);
-      const buf = st.bred ? st.fitL : st.fit0;
-      const ctrl = new AbortController();
-      const unlink = link(signal, ctrl);
-      try {
-        await evaluate(batch, buf, signalOf(ctrl));
-      } catch (e) {
-        cancel(ctrl); // no-op when already aborted
-        if (seen.aborted) return aborted(st, seen);
-        throw e;
-      } finally {
-        unlink();
+    if (onStart !== undefined) onStart(runStart(st, until));
+    try {
+      // Inline for the same reason as in `run`.
+      for (;;) {
+        if (seen.aborted) {
+          out = aborted(st, seen);
+          break;
+        }
+        const batch = askState(st);
+        const buf = st.bred ? st.fitL : st.fit0;
+        const ctrl = new AbortController();
+        const unlink = link(signal, ctrl);
+        try {
+          await evaluate(batch, buf, signalOf(ctrl));
+        } catch (e) {
+          cancel(ctrl); // no-op when already aborted
+          if (!seen.aborted) throw e; // an abort falls through to the check below
+        } finally {
+          unlink();
+        }
+        if (seen.aborted) {
+          out = aborted(st, seen);
+          break;
+        }
+        const step = tellOrThrow(st, buf, violations(st, batch));
+        if (onStep !== undefined && stops(onStep(step))) {
+          out = outcome(st, step.bestEver, "hook");
+          break;
+        }
+        const reason = fired(st, t, step);
+        if (reason !== undefined) {
+          out = outcome(st, step.bestEver, reason);
+          break;
+        }
       }
-      if (seen.aborted) return aborted(st, seen);
-      const step = tellOrThrow(st, buf, violations(st, batch));
-      if (onStep !== undefined && onStep(step) === false) return outcome(st, step.bestEver, "hook");
-      const reason = fired(st, t, step);
-      if (reason !== undefined) return outcome(st, step.bestEver, reason);
+    } catch (e) {
+      if (onError !== undefined) onError(e);
+      throw e;
     }
   } finally {
     unwatch();
   }
+  if (onEnd !== undefined) onEnd(out);
+  return out;
 }
 
 // signalOf/cancel keep AbortController member access out of the runAsync loop:

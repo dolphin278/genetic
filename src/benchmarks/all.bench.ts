@@ -13,6 +13,7 @@ const modules: readonly string[] = [
   "./Permutation.bench.ts",
   "./Selection.bench.ts",
   "./GA.bench.ts",
+  "./Progress.bench.ts",
 ];
 for (const m of modules) {
   console.log(`\n# ${m}`);

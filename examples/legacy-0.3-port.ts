@@ -2,6 +2,7 @@
 // {a, b, c} in [0, 1). Then the input shape of 0.3 issue #10 (minimise a
 // fitness that is negative everywhere, roulette selection), which crashed 0.3.
 import * as GA from "genetic/GA";
+import * as Progress from "genetic/Progress";
 import * as Random from "genetic/Random";
 import * as RealVector from "genetic/RealVector";
 import * as Representation from "genetic/Representation";
@@ -51,6 +52,7 @@ const port = GA.run(
     seed: 1n,
   }),
   [Stop.generations(1_000)],
+  Progress.reporter(), // 0.3's start/end events are onStart/onEnd; this reports them on stderr
 );
 console.log(
   "0.3 demo: best " +
@@ -70,6 +72,7 @@ const real = GA.run(
     seed: 1n,
   }),
   [Stop.generations(1_000)],
+  Progress.reporter(),
 );
 console.log("RealVector preset: best " + String(real.best.fitness));
 
@@ -84,6 +87,7 @@ const issue10 = GA.run(
     seed: 10n,
   }),
   [Stop.generations(200)],
+  Progress.reporter(),
 );
 console.log(
   "issue #10 input: " +

@@ -5,14 +5,19 @@
 #
 # Usage: scripts/smoke/run.sh <target> [file.ts ...]
 #   target: node | bun | bun-compile | scriptc | bun-aot | all
-#   files:  default examples/*.ts and scripts/smoke/probes/p*.ts
+#   files:  default examples/*.ts, examples/stories/*.ts and scripts/smoke/probes/p*.ts
 # Env:
 #   SCRIPTC   scriptc binary (default node_modules/.bin/scriptc, the pinned devDependency)
 #   BUN       bun for the bun and bun-compile targets (default: bun on PATH)
 #   BUN_AOT   bun with --aot support for the bun-aot target (default: $BUN)
 #   UPDATE=1  write each target's stdout to the `.out` file instead of diffing
 #             (review the diff by reading before committing it)
-# Exit status: 0 when every file built, ran with status 0 and matched; 1 otherwise.
+# stderr goes to scripts/smoke/out/<target>/<name>.stderr, not the log. Programs
+# report progress there as JSON Lines (Progress.reporter() off a terminal);
+# every stderr line must be a Progress record and every "start" record needs
+# an "end" (a crash leaves a start without one).
+# Exit status: 0 when every file built, ran with status 0, matched and kept
+# that stderr contract; 1 otherwise.
 # `all` runs node, bun, bun-compile and scriptc; bun-aot is never part of
 # `all` because it is non-blocking until a stable Bun documents --aot.
 set -u -o pipefail
@@ -43,7 +48,7 @@ if [ "$#" -gt 0 ]; then
   files=("$@")
 else
   files=()
-  for f in examples/*.ts scripts/smoke/probes/p*.ts; do
+  for f in examples/*.ts examples/stories/*.ts scripts/smoke/probes/p*.ts; do
     [ -e "$f" ] && files+=("$f")
   done
 fi
@@ -64,15 +69,16 @@ for f in "${files[@]}"; do
   name="$(basename "$f" .ts)"
   expected="${f%.ts}.out"
   actual="$OUT/$target/$name.stdout"
+  errlog="$OUT/$target/$name.stderr"
   bin="$OUT/$target/$name"
   status=ok
   dyn=""
   case "$target" in
-    node) node "$f" >"$actual" || status="run failed" ;;
-    bun) "$BUN" "$f" >"$actual" || status="run failed" ;;
+    node) node "$f" >"$actual" 2>"$errlog" || status="run failed" ;;
+    bun) "$BUN" "$f" >"$actual" 2>"$errlog" || status="run failed" ;;
     bun-compile)
       if "$BUN" build --compile "$f" --outfile "$bin" >"$bin.build.log" 2>&1; then
-        "$bin" >"$actual" || status="run failed"
+        "$bin" >"$actual" 2>"$errlog" || status="run failed"
       else
         status="build failed (see $bin.build.log)"
       fi
@@ -80,14 +86,14 @@ for f in "${files[@]}"; do
     bun-aot)
       # --explain also writes the executable; its report is the build log.
       if "$BUN_AOT" build --compile --aot --explain "$f" --outfile "$bin" >"$bin.build.log" 2>&1; then
-        "$bin" >"$actual" || status="run failed"
+        "$bin" >"$actual" 2>"$errlog" || status="run failed"
       else
         status="build failed (see $bin.build.log)"
       fi
       ;;
     scriptc)
       if "$SCRIPTC" build "$f" -o "$bin" >"$bin.build.log" 2>&1; then
-        "$bin" >"$actual" || status="run failed"
+        "$bin" >"$actual" 2>"$errlog" || status="run failed"
         # --fail-on dynamic fails on likely-hot functions that use untyped
         # values (SC6101) only; the dynamic-tier statement count is reported
         # per file (error, config and cast paths; see docs/runtimes.md).
@@ -104,6 +110,16 @@ for f in "${files[@]}"; do
       exit 2
       ;;
   esac
+  if [ "$status" = ok ] && [ -s "$errlog" ]; then
+    starts="$(grep -c '^{"type":"start"' "$errlog")"
+    ends="$(grep -c '^{"type":"end"' "$errlog")"
+    if grep -qvE '^[{]"type":"(start|step|end)",.*[}]$' "$errlog"; then
+      status="stderr has a line that is not a Progress JSON record (see $errlog)"
+    elif [ "$ends" -lt "$starts" ]; then
+      status="stderr: $starts start records but $ends end records (see $errlog)"
+    fi
+  fi
+  if [ "$status" = "run failed" ] && [ -s "$errlog" ]; then tail -n 5 "$errlog"; fi
   if [ "$status" = ok ]; then
     if [ "${UPDATE:-}" = 1 ]; then
       cp "$actual" "$expected"

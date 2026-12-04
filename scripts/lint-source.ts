@@ -1,7 +1,8 @@
 /**
  * lint-source — greps that keep the library deterministic and cast-free (spec §6, §11 quality).
  *
- * Rules (comments are stripped before matching; a line ending in a
+ * Rules (comments are stripped before matching, and for casts the text of
+ * '...' and "..." literals too; a line ending in a
  * `// cast-ok: <reason>` or `// determinism-ok: <reason>` comment is exempt
  * from the matching rule):
  *   determinism  src/ (outside src/internal/DetMath.ts, src/tests, src/benchmarks)
@@ -77,6 +78,32 @@ function stripComments(src: string): string {
   return out;
 }
 
+/**
+ * Blanks the text inside '...' and "..." literals (for the casts rule: English
+ * such as "counts as still balancing" is not a cast). Template literals stay,
+ * since their `${...}` parts are code.
+ */
+function stripQuoted(line: string): string {
+  let out = "";
+  let quote = "";
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]!;
+    if (quote === "") {
+      if (c === '"' || c === "'") quote = c;
+      out += c;
+    } else if (c === "\\") {
+      out += "  ";
+      i++;
+    } else if (c === quote) {
+      quote = "";
+      out += c;
+    } else {
+      out += " ";
+    }
+  }
+  return out;
+}
+
 interface Rule {
   readonly name: string;
   readonly pattern: RegExp;
@@ -127,7 +154,9 @@ for (const file of files.map((f) => relative(ROOT, join(ROOT, f)))) {
     for (let i = 0; i < code.length; i++) {
       // Import/export renames (`import * as X`, `export { a as b }`) are not casts.
       const line =
-        rule.name === "casts" ? code[i]!.replace(/^\s*(import|export)\b.*$/, "") : code[i]!;
+        rule.name === "casts"
+          ? stripQuoted(code[i]!.replace(/^\s*(import|export)\b.*$/, ""))
+          : code[i]!;
       if (rule.pattern.test(line) && !rule.exempt.test(rawLines[i]!)) {
         problems.push(`${file}:${i + 1}: [${rule.name}] ${rawLines[i]!.trim()}`);
       }

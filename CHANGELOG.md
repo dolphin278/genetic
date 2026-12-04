@@ -34,6 +34,23 @@ A rewrite. The 0.3 API is removed; see [MIGRATION.md](./MIGRATION.md).
   conditions, async fitness with bounded concurrency and `AbortSignal`.
 - TypeScript types (TypeScript 5.0 or later), `AGENTS.md`, `llms.txt` and the
   `docs/` guides in the package.
+- Module `Progress`: `Progress.reporter()` reports a long run's round,
+  evaluations, best so far and when it last improved, recent gain,
+  evaluations per second, elapsed time, ETA and stop reason, as text in a
+  terminal and JSON Lines otherwise, on stderr. A line too wide for the
+  terminal drops its least useful parts (`width` option), a call that throws
+  still ends with a `stopped: error` line or `"stopReason":"error"` record,
+  and a closed stderr (EPIPE) silences the report instead of ending the
+  process. `GA.RunHooks` gains optional `onStart(RunStart)`, `onEnd(Outcome)`
+  and `onError(error)` (called once before a `run`/`runAsync` call rethrows),
+  and `GA.RunStart` is new. Without hooks the engine does no extra work, and
+  no seeded run changes. Every example reports its progress.
+- Six story examples in `examples/stories/` (packing, delivery, shifts,
+  picture from shapes, pole balancing, curve fitting), each writing an offline
+  HTML page or SVG on request, and the gallery `docs/examples.md`;
+  `examples/seating.ts`, the smallest program of that shape to copy.
+- `docs/glossary.md` (plain words mapped to the API's terms) and
+  `docs/learn.md` (graded reading list).
 - `ConfigError` code `invalid-type`: a JavaScript caller passing `"10"` for a
   number, `42` for `42n`, or a `make` Result as the representation gets an
   error naming the field and the received type.

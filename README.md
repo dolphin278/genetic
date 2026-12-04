@@ -1,72 +1,237 @@
 # genetic
 
-Seeded, typed genetic algorithms for Node.js and Bun that also compile to
-native code with scriptc.
+**genetic finds good answers to problems that have far too many possible
+answers to check one by one.** You tell it how to score an answer. It starts
+from random guesses and improves them round by round until the answer is good
+enough.
 
-genetic is a genetic-algorithm engine with three ready genome types (bit
-strings, real vectors, permutations) and a four-function interface for your
-own. Give it a seed and every example prints the same bytes on Node, Bun,
-`bun build --compile` and a scriptc native binary.
+<p align="center">
+  <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-delivery-dark.svg">
+  <img src="./docs/img/story-delivery.svg" width="830" alt="Four maps of a delivery route through 39 addresses. Round 0: a tangle of crossing lines, 119.6 km. Round 50: 68.9 km. Round 200: 54 km. Final, round 959: a clean loop, 43.1 km.">
+  </picture>
+</p>
 
-> **Upgrading from 0.3.x?** 1.0 is a new library under the old name: no
-> `Task`, no callbacks, no events. Read [MIGRATION.md](./MIGRATION.md).
+A van has to visit 39 addresses and come back. There are about 10<sup>46</sup>
+possible routes: a computer checking a billion a second would need billions of
+billions of times the age of the universe to try them all. genetic started from
+random routes (the best was 119.6 km) and found a 43.1 km loop after measuring
+192,000 routes, in about a quarter of a second on a laptop.
+[See how](./docs/examples.md#plan-a-delivery-round).
 
-## Install
+> **1.0 is not on npm yet.** `npm install genetic` still installs 0.3.1, an
+> older library with a different API, and the code on this page does not run
+> against it. Until 1.0 is published, install it from the `v1-rewrite` branch
+> as [Try it](#try-it) shows.
+
+New to this? Plain-language [glossary](./docs/glossary.md) ·
+[what to read next](./docs/learn.md) · upgrading from 0.3? Read
+[MIGRATION.md](./MIGRATION.md).
+
+## How it works
+
+1. Make a crowd of random **candidate answers** (100 in the example below).
+2. Give each one a **score**.
+3. Keep the better ones. Make new answers by **mixing two good answers** and by
+   making a **small random tweak**.
+4. Repeat for many **rounds**. The best score climbs.
+
+You need no formula for the best answer, only a way to score any answer. That
+is the whole requirement, which is why the same few lines can plan a route,
+write a rota or tune a controller. The search does not promise the very best
+answer; it finds a good one fast and reports how it got there.
+
+This method is called a
+[genetic algorithm](./docs/glossary.md#genetic-algorithm), because it borrows
+from how living things evolve.
+
+## Try it
+
+You need Node.js 22 or later, or Bun. Until 1.0 is on npm, build the package
+from the `v1-rewrite` branch, then install it into a new folder:
 
 ```sh
+git clone -b v1-rewrite https://github.com/dolphin278/genetic.git
+cd genetic && npm install && npm pack && cd ..   # makes genetic-1.0.0-alpha.0.tgz
 mkdir ga-demo && cd ga-demo
 npm init -y
 npm pkg set type=module
-npm install genetic
+npm install ../genetic/genetic-1.0.0-alpha.0.tgz
 ```
 
-ESM only (`npm pkg set type=module` makes the folder's `.js`/`.ts` files ES
-modules; npm 11 writes `"type": "commonjs"`), TypeScript types included
-(TypeScript 5.0 or later), zero runtime dependencies. Node.js 22 or later, or
-Bun 1.4.4 or later.
+The first `npm install` also fetches the build and test tools (about 600 MB);
+your `ga-demo` project gets only genetic itself, which has no dependencies.
 
-## Quickstart
-
-Save this as `quickstart.mjs` in that folder (it is plain JavaScript; on Bun
-or Node 22.18+ `quickstart.ts` works too):
+Here is a toy problem whose answer you already know, so you can watch the
+search find it: 100 on/off switches, and the score is how many are on. There
+are 2<sup>100</sup> settings, about 1.3 × 10<sup>30</sup>; at a billion a
+second, checking them all would take about 2,900 times the age of the
+universe. Save this as `quickstart.mjs` (on Bun or Node 22.18+
+`quickstart.ts` works too):
 
 <!-- @run @same-as examples/quickstart.ts -->
 
 ```ts
 import * as GA from "genetic/GA";
 import * as BitString from "genetic/BitString";
+import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
 
 const ga = GA.makeExn({
-  representation: BitString.makeExn({ length: 100 }),
-  fitness: (bits) => BitString.count(bits), // OneMax; `bits` is a Uint8Array
-  sense: "maximize",
-  populationSize: 100,
-  seed: 42n,
+  representation: BitString.makeExn({ length: 100 }), // an answer: 100 on/off switches
+  fitness: (bits) => BitString.count(bits), // its score: how many are on
+  sense: "maximize", // a higher score is better
+  populationSize: 100, // candidate answers per round
+  seed: 42n, // same seed, same run
 });
-const out = GA.run(ga, [Stop.target(100), Stop.generations(1_000)]);
+const out = GA.run(ga, [Stop.target(100), Stop.generations(1_000)], Progress.reporter());
 console.log(out.stopReason, out.generation, out.best.fitness);
 ```
 
-Run it with `node quickstart.mjs` or `bun quickstart.mjs`. Both print the
-stop reason, the generation it stopped at and the best fitness:
+Run it with `node quickstart.mjs` or `bun quickstart.mjs`. The last line says
+why it stopped (the target score was reached), in which round, and the best
+score:
 
 ```text
 target 36 100
 ```
 
-The GA evolves a population of 100 random bit strings, keeping the ones with
-more 1s, until one string is all 1s (`Stop.target(100)`) or 1,000 generations
-pass, whichever comes first. Change the `fitness` function to score your own
-problem. `out.best.genome` is the best solution found (here a `Uint8Array`;
-`BitString.format(out.best.genome)` prints it as `0`s and `1`s).
+Above it, in a terminal, `Progress.reporter()` shows the search as it runs
+(your times will differ):
+
+```console
+start | seed 42 | 100 per round | maximize | stops at: best reaches 100, or round 1,000
+round 0/1,000 | 0% of budget | 100 scored | best 64 (found this round) | 123,052 scored/s | 4ms, ~813ms left
+stopped: target reached | round 36 | 3,664 scored | best 100 (found this round) | 407,354 scored/s | 12ms | seed 42
+```
+
+It scored 3,664 settings out of 1.3 × 10<sup>30</sup>. To solve your own
+problem, change the two lines that say what an answer is and how to score it.
+The report goes to stderr, so your program's own output stays clean; when
+stderr is a file or a pipe it writes one JSON object per line instead
+([docs/progress.md](./docs/progress.md)).
+
+What the names in the code mean, with their technical terms:
+
+- `representation`: what an answer looks like, here 100 switches stored as
+  0s and 1s ([representation](./docs/glossary.md#representation),
+  [bit string](./docs/glossary.md#bit-string)).
+- `fitness`: the score ([fitness](./docs/glossary.md#fitness)).
+  `sense: "maximize"` says a higher score is better
+  ([sense](./docs/glossary.md#sense)).
+- `populationSize`: how many candidate answers each round keeps
+  ([population](./docs/glossary.md#population)). 100 is a fine start.
+- `seed`: the same seed gives the same run on every machine. Leave it out and
+  genetic picks one and reports it as `out.seed`
+  ([seed](./docs/glossary.md#seed)).
+- `[Stop.target(100), Stop.generations(1_000)]`: stop when the score reaches
+  100 or after 1,000 rounds, whichever comes first
+  ([stop condition](./docs/glossary.md#stop-condition),
+  [generation](./docs/glossary.md#generation)). Keep a round limit next to a
+  target: if the target is never reached, the limit ends the run.
+- `out.best.genome` is the best answer found (here a `Uint8Array`;
+  `BitString.format(out.best.genome)` prints it as `0`s and `1`s).
+
+Next: [getting started](./docs/getting-started.md) walks through this
+program and what it reports.
+
+## What can I solve with this?
+
+Each of these is a runnable program in [`examples/stories/`](./examples/stories)
+that starts from an everyday problem, counts the possible answers, prints the
+search and the result, and ends with problems of the same shape. Add
+`--html page.html` to get an interactive page that works offline. Details and
+how to run them: [the examples gallery](./docs/examples.md).
+
+### [Plan a delivery round](./docs/examples.md#plan-a-delivery-round)
+
+39 addresses, a 47-digit number of routes. The route shrinks from 119.6 km to
+43.1 km (the picture at the top). _Also:_ home-visit rounds, warehouse
+picking, drill and laser paths.
+[`delivery.ts`](./examples/stories/delivery.ts)
+
+### [Pack the car](./docs/examples.md#pack-the-car)
+
+60 things, 400 litres, 1.2 × 10<sup>18</sup> ways to choose. genetic finds the
+best possible load, and the program proves it is the best. _Also:_ spending a
+fixed budget, filling a release, loading a truck.
+[`packing.ts`](./examples/stories/packing.ts)
+
+### [Write a week of shifts](./docs/examples.md#write-a-week-of-shifts)
+
+8 cafe staff, 21 shifts, rules that must hold and wishes that should.
+2.5 × 10<sup>30</sup> rotas; every must-rule holds by round 18. _Also:_ nurse
+rotas, school timetables, room bookings.
+[`shifts.ts`](./examples/stories/shifts.ts)
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-shifts-dark.svg">
+<img src="./docs/img/story-shifts.svg" width="400" alt="A week's rota of a cafe as a 7-by-3 grid of names, and a chart of broken must-rules falling from 12 to 0 by round 18.">
+</picture>
+
+### [Paint a picture with 50 circles](./docs/examples.md#paint-a-picture-with-50-circles)
+
+Where should 50 see-through circles go to look like a smiley? A 291-digit
+number of stacks; 71% alike at the start, 94.6% after 3,000 rounds. _Also:_
+tiny vector icons, matching a design or a lighting plan.
+[`picture-from-shapes.ts`](./examples/stories/picture-from-shapes.ts)
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-picture-from-shapes-dark.svg">
+<img src="./docs/img/story-picture-from-shapes.svg" width="704" alt="A grey smiley, then the best stack of 50 see-through circles at rounds 0, 100, 1,000 and 3,000: random blobs turn into the smiley.">
+</picture>
+
+### [Balance a pole on a cart](./docs/examples.md#balance-a-pole-on-a-cart)
+
+A 25-dial controller learns from a score alone, no physics formula:
+3.8 × 10<sup>57</sup> settings, score 7 to 78.1 out of 80 in 100 rounds.
+_Also:_ thermostats, game bots, robots in a simulator.
+[`balance-a-pole.ts`](./examples/stories/balance-a-pole.ts)
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-balance-a-pole-dark.svg">
+<img src="./docs/img/story-balance-a-pole.svg" width="416" alt="A cart on a track with a pole on a hinge; the best score per round climbing from 7 to 78.1 out of 80; and the pole's lean over 20 seconds: the first brain's pole falls within a second, the final brain's stays near upright and recovers from a gust at 10 seconds.">
+</picture>
+
+### [Read a wobbling scale early](./docs/examples.md#read-a-wobbling-scale-early)
+
+From 3 seconds of noisy readings, find the 5 numbers of the needle's swing:
+it predicts 72.6 kg against a true 72.4 (the plain average says 71). _Also:_
+growth curves, sensor calibration, fitting any model you can score.
+[`guess-the-formula.ts`](./examples/stories/guess-the-formula.ts)
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./docs/img/story-guess-the-formula-dark.svg">
+<img src="./docs/img/story-guess-the-formula.svg" width="400" alt="Noisy scale readings over 3 seconds with three junk points low down, the fitted curve through them, and its dashed forecast settling at 72.6 kg.">
+</picture>
+
+### Your own problem
+
+[Make it yours](./docs/examples.md#make-it-yours) is a short program,
+seating 24 wedding guests at 3 tables, with the three lines to change marked:
+what an answer is, how to score it, and when to stop.
+[`seating.ts`](./examples/seating.ts)
+
+---
+
+# Reference
+
+The rest of this page is for programmers and uses the technical terms; each is
+defined in the [glossary](./docs/glossary.md).
+
+## Requirements
+
+ESM only (`npm pkg set type=module` makes the folder's `.js`/`.ts` files ES
+modules; npm 11 writes `"type": "commonjs"`), TypeScript types included
+(TypeScript 5.0 or later), zero runtime dependencies. Node.js 22 or later, or
+Bun 1.4.4 or later.
+
+> **Upgrading from 0.3.x?** 1.0 is a new library under the old name: no
+> `Task`, no callbacks, no events. Read [MIGRATION.md](./MIGRATION.md).
 
 `sense` and `populationSize` are required: genetic never guesses whether
-bigger is better or how many solutions to keep. 100 is a fine start; a larger
-population explores more per generation and costs more per generation. Keep a
-`Stop.generations` cap next to `Stop.target`: if the target is never reached,
-the cap is what ends the run. Leave out `seed` and genetic draws one from
-`crypto` and reports it as `out.seed`, so you can replay any run.
+bigger is better or how many solutions to keep. A larger population explores
+more per generation and costs more per generation.
 
 ## Four ways to drive it
 
@@ -79,6 +244,10 @@ the cap is what ends the run. Leave out `seed` and genetic draws one from
 | steps    | `for (const step of GA.steps(ga, until))`            | you want to log, plot or stop from your own loop    |
 | ask/tell | `GA.ask(ga)`, fill `GA.fitnessBuffer(ga)`, `GA.tell` | fitness runs elsewhere (a queue, a server)          |
 | async    | `GA.runAsync(ga, Async.limit(fitness, 8), until)`    | fitness does I/O ([docs/async.md](./docs/async.md)) |
+
+`Progress.reporter()` plugs into `run` as the hooks argument and into
+`runAsync` as `{ ...Progress.reporter(), signal }`
+([docs/progress.md](./docs/progress.md)).
 
 ## Runtimes
 
@@ -103,9 +272,13 @@ the same, but it runs several times slower than on Node
 
 ## Examples
 
+The story examples above are in [docs/examples.md](./docs/examples.md). These
+show one feature each:
+
 | file                                                  | shows                                                                 |
 | ----------------------------------------------------- | --------------------------------------------------------------------- |
 | [`quickstart.ts`](./examples/quickstart.ts)           | the program above                                                     |
+| [`progress.ts`](./examples/progress.ts)               | the progress report for people and as JSON Lines, with a fake clock   |
 | [`three-styles.ts`](./examples/three-styles.ts)       | run, steps and ask/tell reach one outcome                             |
 | [`rastrigin.ts`](./examples/rastrigin.ts)             | real vectors: SBX crossover, polynomial mutation, `RealVector.box`    |
 | [`tsp-berlin52.ts`](./examples/tsp-berlin52.ts)       | travelling salesman on TSPLIB berlin52, gap to the optimum 7542       |
@@ -121,6 +294,7 @@ Import a module subpath. There is no root export.
 | module                   | what it gives you                                                 |
 | ------------------------ | ----------------------------------------------------------------- |
 | `genetic/GA`             | the engine: `make`, `run`, `steps`, `ask`/`tell`, `runAsync`      |
+| `genetic/Progress`       | a live report: round, best so far, stall, speed, ETA, stop reason |
 | `genetic/BitString`      | `Uint8Array` genomes: bit flip; uniform, one- and two-point       |
 | `genetic/RealVector`     | `Float64Array` genomes in a box: SBX, blend, Gaussian, polynomial |
 | `genetic/Permutation`    | `Int32Array` orderings: OX, PMX, CX; inversion, swap, insert      |
@@ -133,32 +307,31 @@ Import a module subpath. There is no root export.
 | `genetic/Result`         | `[true, value]` or `[false, error]` results, and `ConfigError`    |
 
 Guides: [getting started](./docs/getting-started.md),
+[examples](./docs/examples.md), [glossary](./docs/glossary.md),
 [concepts](./docs/concepts.md),
 [representations](./docs/representations.md),
-[determinism](./docs/determinism.md), [runtimes](./docs/runtimes.md),
-[async](./docs/async.md), [performance](./docs/performance.md),
-[benchmarks](./docs/benchmarks.md).
+[progress](./docs/progress.md), [determinism](./docs/determinism.md),
+[runtimes](./docs/runtimes.md), [async](./docs/async.md),
+[performance](./docs/performance.md), [benchmarks](./docs/benchmarks.md),
+[learn more](./docs/learn.md).
 
 ## Benchmarks
 
-From one run of `bench/driver.ts` on an Apple M1 Pro, 2026-12-03, medians of
+From one run of `bench/driver.ts` on an Apple M1 Pro, 2026-12-04, medians of
 10 rounds ([docs/benchmarks.md](./docs/benchmarks.md) has the quartiles, the
 setup and the command to rerun it):
 
 - **Engine cost** (selection, bookkeeping, operator calls, no real fitness):
-  0.21–0.30 µs per individual per generation on every runtime.
-- **OneMax, 1000 bits, default operators:** 25 µs per individual per
-  generation on Node 26; 21 µs on Bun; 12 µs as a scriptc native binary. These
-  rows predate the branch-free uniform crossover (2026-12-04), which made that
-  operator 2.8x (Node) and 3.9x (Bun) cheaper in CPU cycles; a spot check of
-  the same workload then gave 10 µs on Node and 6 µs on Bun. The table is
-  regenerated by the next `bench/driver.ts` run on a quiet machine.
-- **Startup** (load, one generation, print): Node 144 ms, Bun 15 ms, scriptc
-  5.8 ms.
+  0.20–0.29 µs per individual per generation on every runtime.
+- **OneMax, 1000 bits, default operators:** 9–10 µs per individual per
+  generation on Node 26; 5.5 µs on Bun; 12 µs as a scriptc native binary.
+- **Startup** (load, one generation, print): Node 135 ms, Bun 14 ms, scriptc
+  5.3 ms.
 - **Against other npm GA libraries** at 50,000 evaluations of OneMax (1000
   bits), genetic reaches the optimum, 1000, on every round. `ga-island` is
-  6x faster per evaluation and ends at a median of 951; `geneticalgorithm` is
-  2.5x faster and ends at 763. `genetic@0.3.1` and `genetic-js` are slower.
+  2.5x faster per evaluation and ends at a median of 953; `geneticalgorithm`
+  runs at the same speed and ends at 763. `genetic@0.3.1` (2.8x slower, ends
+  at 552) and `genetic-js` (3.4x slower) trail.
 
 ## For coding agents
 
@@ -189,6 +362,8 @@ describes the 0.3 callback API; the installed docs are the source of truth.
 - **Checked.** 100% line, branch and function coverage on Node (lines and
   functions on Bun), property and statistical tests for every operator, and
   three type-checkers (`tsc`, `tsc-rs`, `bun check`).
+- **Not a black box.** `Progress.reporter()` shows a long run's round, best so
+  far, when it last improved, speed and time left, and why it stopped.
 
 ## License
 

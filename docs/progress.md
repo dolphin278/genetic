@@ -1,0 +1,195 @@
+# Watching a run
+
+A search that takes minutes should tell you it is alive, whether it is still
+getting better, and when it will stop. `genetic/Progress` does that with one
+argument:
+
+```ts
+import * as BitString from "genetic/BitString";
+import * as GA from "genetic/GA";
+import * as Progress from "genetic/Progress";
+import * as Stop from "genetic/Stop";
+
+const ga = GA.makeExn({
+  representation: BitString.makeExn({ length: 200 }),
+  fitness: (bits) => BitString.count(bits),
+  sense: "maximize",
+  populationSize: 60,
+});
+const out = GA.run(ga, [Stop.target(200), Stop.time(30_000)], Progress.reporter());
+console.log(String(out.best.fitness));
+```
+
+The reporter writes to **stderr**, so your program's stdout stays clean. In a
+terminal it prints lines for people; when stderr goes to a file or a pipe it
+prints [JSON Lines](https://jsonlines.org/) for programs. Without the third
+argument nothing is reported and the run does no extra work (see Cost).
+
+## What a line says
+
+This run prints to stdout and drops the clock-based figures, so its output is
+the same on every machine:
+
+<!-- @run -->
+
+```ts
+import * as BitString from "genetic/BitString";
+import * as GA from "genetic/GA";
+import * as Progress from "genetic/Progress";
+import * as Stop from "genetic/Stop";
+
+const ga = GA.makeExn({
+  representation: BitString.makeExn({ length: 200 }),
+  fitness: (bits) => BitString.count(bits),
+  sense: "maximize",
+  populationSize: 60,
+  seed: 5n,
+});
+const progress = Progress.reporter({
+  format: "text",
+  write: (line) => process.stdout.write(line), // default: stderr
+  every: 25,
+  timing: false, // drop clock-based figures so this output never changes
+});
+GA.run(ga, [Stop.target(200), Stop.generations(400), Stop.stagnation(100)], progress);
+```
+
+```text
+start | seed 5 | 60 per round | maximize | stops at: best reaches 200, or round 400, or 100 rounds without gain
+round 0/400 | 0% of budget | 60 scored | best 116 (found this round)
+round 25/400 | 6% of budget | 1,535 scored | best 176 (found this round) | improved by 16 in last 10 rounds
+round 50/400 | 12% of budget | 3,010 scored | best 194 (found this round) | improved by 6 in last 10 rounds
+stopped: target reached | round 70 | 4,190 scored | best 200 (found this round) | seed 5
+```
+
+The lines use everyday words; the API and the JSON records use the
+[glossary](./glossary.md) terms:
+
+| text line                          | JSON field                       | meaning                                                                                                                |
+| ---------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `round 25/400`                     | `generation`                     | rounds of breeding done; `/400` when a `Stop.generations` limit exists                                                 |
+| `6% of budget`                     | `progress` (0..1)                | share used of the nearest round, scoring or time limit (`Stop.generations(n)` runs rounds 0 to n, n + 1 of them)       |
+| `1,535 scored`                     | `evaluations`                    | candidates scored so far                                                                                               |
+| `best 176`                         | `best`, `violation`              | best ever found; `breaks rules by x` while no candidate is feasible                                                    |
+| `found in round 17, 8 rounds ago`  | `improvedAt`, `sinceImprovement` | when the best last improved: a growing gap means the search is stalling                                                |
+| `improved by 16 in last 10 rounds` | `recentGain`                     | how much the best improved over the last 10 rounds (`no gain` = stalled; absent while infeasible)                      |
+| `8,200 scored/s`                   | `evalsPerSec`                    | scoring speed in this call                                                                                             |
+| `1.5s`                             | `elapsedMs`                      | engine clock since `GA.make`                                                                                           |
+| `~4.7s left`                       | `etaMs`                          | forecast from this call's pace through its budget                                                                      |
+| `stopped: target reached`          | `stopReason` (`end` record)      | which stop fired; the end line also repeats the seed, the replay handle                                                |
+| `stopped: error (boom)`            | `stopReason: "error"`, `error`   | the call threw after it started (a fitness error, an abort before the first round); the line shows the last round seen |
+
+A JSON field is `null` when its figure is unknown, for example `etaMs` with
+no round, scoring or time limit. `Stop.target` and `Stop.stagnation` cannot
+be forecast, so they do not count toward `progress`. Each JSON record has a
+`type`: one `start` (seed, sense, population size, the stop list), `step`
+records, and one `end`, also when the call throws: then `stopReason` is
+`"error"`, `error` holds the message, and the counters are those of the last
+round seen (`null` before the first). A start with no end therefore means the
+process died. Numbers below 0.001 print to 4 significant digits in text
+(`0.0003805`) and in full in JSON.
+
+On a terminal, a step line that is wider than the window drops its least
+useful parts, in this order: the budget percent (when `round n/N` already
+shows it), the speed, the round where the best was found (the "N rounds ago"
+stays), the recent gain, and the scored count. Round, best and time always
+stay.
+
+## Options
+
+| option   | default                       | what it does                                                                                    |
+| -------- | ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `format` | `"auto"`                      | `"text"`, `"jsonl"`, or `"auto"`: text when writing to a terminal stderr, else JSON Lines       |
+| `write`  | `process.stderr.write`        | receives whole lines ending in `"\n"`; under `"auto"` a custom writer gets JSON Lines           |
+| `every`  | once per second               | report every N rounds instead; without timing and without `every`, only the start and end lines |
+| `timing` | `true`                        | `false` drops elapsed time, speed and ETA, and makes the output independent of machine speed    |
+| `until`  | the stop list of the run call | stops to forecast against when you call the hooks yourself (see below)                          |
+| `width`  | the terminal's width          | fit text step lines in this many columns; no limit when not writing to a terminal stderr        |
+
+The one-per-second throttle reads the engine clock, so a run with an
+injected `Config.clock` is throttled, timed and forecast on that clock.
+[`examples/progress.ts`](../examples/progress.ts) uses a simulated clock
+(each score "takes" 5 ms) to show speed and ETA in a reproducible output.
+
+## Determinism and golden files
+
+The reporter never changes the search: it reads the engine's figures and
+draws no random numbers. Its one side effect on the engine is a single extra
+clock read when a run call starts, which matters only if your injected
+`Config.clock` advances per read and you stop on `Stop.time`. To keep a
+log byte-identical across runs and machines, either pass `timing: false`
+with `every`, or keep the default stderr destination and compare stdout
+only. That is how the examples keep their committed `.out` files.
+
+## With your own `onStep`, `steps` or `runAsync`
+
+The reporter is a `GA.RunHooks` object (`onStart`, `onStep`, `onEnd`, `onError`), so it
+combines with your own hook by wrapping:
+
+```ts
+import * as BitString from "genetic/BitString";
+import * as GA from "genetic/GA";
+import * as Progress from "genetic/Progress";
+import * as Stop from "genetic/Stop";
+
+const ga = GA.makeExn({
+  representation: BitString.makeExn({ length: 64 }),
+  fitness: (bits) => BitString.count(bits),
+  sense: "maximize",
+  populationSize: 40,
+  seed: 1n,
+});
+const progress = Progress.reporter();
+GA.run(ga, [Stop.generations(300)], {
+  ...progress,
+  onStep: (step) => {
+    progress.onStep(step);
+    return step.bestEver.fitness < 64; // your own stop rule
+  },
+});
+```
+
+`GA.runAsync` takes the same hooks next to `signal`:
+`{ ...Progress.reporter(), signal }`. With `GA.steps` there is no hooks
+argument; call the reporter yourself and pass the stops so it can forecast:
+
+```ts
+import * as BitString from "genetic/BitString";
+import * as GA from "genetic/GA";
+import * as Progress from "genetic/Progress";
+import * as Stop from "genetic/Stop";
+
+const ga = GA.makeExn({
+  representation: BitString.makeExn({ length: 64 }),
+  fitness: (bits) => BitString.count(bits),
+  sense: "maximize",
+  populationSize: 40,
+  seed: 1n,
+});
+const until = [Stop.target(64), Stop.generations(300)];
+const progress = Progress.reporter({ until });
+const it = GA.steps(ga, until);
+let r = it.next();
+while (!r.done) {
+  progress.onStep(r.value);
+  r = it.next();
+}
+progress.onEnd(r.value);
+```
+
+## When stderr goes away
+
+Progress output is best-effort and never takes your program down with it. If
+the reader of stderr closes early (`node app.ts 2>&1 | head`), the default
+writer stops writing after the first `EPIPE` error instead of letting it end
+the process, so the run finishes and your code after it still runs.
+
+## Cost
+
+Without a reporter the engine does no extra work. With one, a round that
+prints nothing costs a few comparisons and no allocation; a printed line
+allocates its string. `src/benchmarks/Progress.bench.ts` measures 50
+generations of N = 100 with no hooks, a quiet reporter, and a JSON line every
+round: 1.876 ms, 1.882 ms and 1.897 ms per call (Node 26.14, Apple M1 Pro,
+mitata averages, 2026-12-04; `node src/benchmarks/Progress.bench.ts`), all
+inside the run-to-run spread.

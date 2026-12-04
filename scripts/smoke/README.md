@@ -14,8 +14,10 @@ runtimes table (spec §10, Bun AOT status row).
 | packed-tarball consumer    | `scripts/smoke/consumer.sh`                                                          | yes (`consumer`)                  |
 | regenerate a golden        | `UPDATE=1 scripts/smoke/run.sh node <file.ts>`, then read the diff before committing | —                                 |
 
-Every `examples/*.ts` and `scripts/smoke/probes/p*.ts` has a committed `.out`;
-every target must print it byte for byte. The scriptc target also requires
+Every `examples/*.ts`, `examples/stories/*.ts` and `scripts/smoke/probes/p*.ts`
+has a committed `.out`; every target must print it byte for byte. Every line a
+program writes to stderr must be a progress JSON record (`start`, `step` or
+`end`), with at least as many `end` records as `start` records. The scriptc target also requires
 `scriptc coverage --fail-on dynamic` to pass; that flag fails only on
 likely-hot functions that use untyped values (SC6101), not on every
 dynamic-tier statement, so `run.sh scriptc` prints each file's dynamic-tier
@@ -41,7 +43,7 @@ from the CI `golden` matrix.
 | P7         | pass           | tsc-rs 0.8.0 accepts `allowImportingTsExtensions` + `rewriteRelativeImportExtensions` + `erasableSyntaxOnly`: `npx tsc-rs --noEmit -p <cfg>` exits 0 for all four tsconfigs                                                                                                                                                   | keep the tsc-rs CI leg                                         |
 | P8         | pass           | `p8-number-format.ts`: FNV hash of `String(x)` over 10^5 seeded doubles plus specials; identical on all targets                                                                                                                                                                                                               | print with `String(x)`                                         |
 | RNG choice | xoshiro256**   | `node scripts/smoke/probes/rng-choice.ts`: reference vectors for both, ns/float in a bigint-free int32 formulation                                                                                                                                                                                                            | `src/internal/RngCore.ts`                                      |
-| Bun AOT    | works (canary) | `BUN_AOT=<canary> run.sh bun-aot` on 1.4.6-canary.1+9b9b4784f (2026-12-04): 15/15 goldens pass. `--explain` warns 3–6 times per example (untyped values at operator call sites, shape-changing records, `clone`/`create` return types) and 0–3 per probe; `grep -c '^warn:' scripts/smoke/out/bun-aot/*.build.log` lists them | stays non-blocking until a stable Bun documents `--aot`        |
+| Bun AOT    | works (canary) | `BUN_AOT=<canary> run.sh bun-aot` on 1.4.6-canary.1+9b9b4784f (2026-12-04): 23/23 goldens pass. `--explain` warns 2–6 times per example (untyped values at operator call sites, shape-changing records, `clone`/`create` return types) and 0–3 per probe; `grep -c '^warn:' scripts/smoke/out/bun-aot/*.build.log` lists them | stays non-blocking until a stable Bun documents `--aot`        |
 
 ### P3 details (scriptc 0.5.0 package resolution)
 
@@ -81,7 +83,7 @@ string keys. Keep string keys.
 
 | module                                | node   | bun    | bun-compile | scriptc                                                                                                                     | bun-aot         |
 | ------------------------------------- | ------ | ------ | ----------- | --------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| all 11 public modules and internal/\* | golden | golden | golden      | golden; 6–27 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
+| all 12 public modules and internal/\* | golden | golden | golden      | golden; 9–29 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
 
 ## Mutation record for the statistical tests (spec §10.1)
 

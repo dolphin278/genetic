@@ -19,14 +19,15 @@ CI `golden` job).
 
 `--fail-on dynamic` fails only when a likely-hot function uses untyped values
 (SC6101). It does not require zero dynamic-tier statements: built from source,
-each example has 6 to 27 (`scripts/smoke/run.sh scriptc` prints the count per
+each example has 9 to 29 (`scripts/smoke/run.sh scriptc` prints the count per
 file), all on error-message, config-validation and opaque-handle paths.
 | Bun AOT (`--compile --aot`) | 1.4.6-canary.1 | golden tests | no, until a stable Bun documents `--aot` |
 
-"Golden" means each of the 15 golden programs (the 8 `examples/` and 7 probes
-in `scripts/smoke/probes/`) prints its committed `.out` byte for byte. Last
-local run, 2026-12-04 on macOS arm64 with Node 26.14, Bun 1.4.4, scriptc 0.5.0
-and Bun 1.4.6-canary.1: 15 of 15 on every target, `bun-aot` included.
+"Golden" means each of the 23 golden programs (the 10 `examples/`, the 6
+`examples/stories/` and 7 probes in `scripts/smoke/probes/`) prints its
+committed `.out` byte for byte. Last local run, 2026-12-04 on macOS arm64
+with Node 26.14, Bun 1.4.4, scriptc 0.5.0 and Bun 1.4.6-canary.1: 23 of 23 on every
+target, `bun-aot` included.
 
 ## Node.js
 
@@ -110,7 +111,7 @@ The probe programs behind genetic's own choices are in
 
 Bun's ahead-of-time compiler (`bun build --compile --aot`) is in canary builds
 only. With 1.4.6-canary.1 every golden program in the repository built and
-matched its `.out` (15 of 15 on 2026-12-04).
+matched its `.out` (23 of 23 on 2026-12-04).
 
 In GitHub Actions, `oven-sh/setup-bun` with `bun-version: canary`
 installs one (genetic's CI `bun-aot` job does this). Locally, unpack a canary

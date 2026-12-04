@@ -1,6 +1,12 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/*.ts", "src/internal/*.ts", "examples/*.ts"],
+  "include": [
+    "src/*.ts",
+    "src/internal/*.ts",
+    "examples/*.ts",
+    "examples/stories/*.ts",
+    "examples/visual/*.ts"
+  ],
   "exclude": ["src/**/*.d.ts"],
   "compilerOptions": {
     "composite": false,

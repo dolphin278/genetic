@@ -2,6 +2,7 @@
 // gene. The genome is a string[] (an object), so Representation.check can tell
 // a copy from the original; a bare string cannot be told apart by identity.
 import * as GA from "genetic/GA";
+import * as Progress from "genetic/Progress";
 import * as Random from "genetic/Random";
 import * as Representation from "genetic/Representation";
 import * as Stop from "genetic/Stop";
@@ -65,8 +66,12 @@ const ga = GA.makeExn({
   populationSize: 200,
   seed: 12n,
 });
+// Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
+const progress = Progress.reporter();
 const out = GA.run(ga, [Stop.target(LENGTH), Stop.generations(2_000)], {
+  ...progress,
   onStep: (step) => {
+    progress.onStep(step);
     if (step.improved) console.log(String(step.generation) + " " + step.bestEver.genome.join(""));
   },
 });

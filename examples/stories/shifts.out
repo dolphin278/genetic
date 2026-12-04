@@ -1,0 +1,65 @@
+WRITING A WEEK OF SHIFTS FOR A SMALL CAFE
+8 staff, 21 shifts (7 days x morning, midday, evening), 2 people per shift.
+Must-rules: only when free, someone with keys on every shift, not all three
+shifts of a day, no closing in the evening and opening the next morning.
+Wishes: about the number of shifts each person asked for, no disliked shifts,
+no morning-and-evening days with a gap in between.
+
+Each shift can go to any of 28 pairs of people, for 21 shifts.
+Possible rotas: 2,456,510,688,823,056,210,273,111,113,728 (a 31-digit number).
+A computer checking a billion a second would need 5,640 times the age of the universe to try them all.
+
+The search keeps 200 candidate rotas. A rota that breaks a must-rule always
+ranks below one that breaks none; among those, fewer unmet wishes wins. Each
+round it mixes two good rotas shift by shift and makes small random tweaks.
+In the progress lines below, "best" is points of unmet wishes and "breaks
+rules by N" means N must-rules are still broken.
+
+start | seed 3 | 200 per round | minimize | stops at: 300 rounds without gain, or round 2,000
+round 0/2,000 | 0% of budget | 200 scored | best 22 (breaks rules by 12) (found this round)
+round 100/2,000 | 5% of budget | 20,100 scored | best 13 (found in round 88, 12 rounds ago) | no gain in last 10 rounds
+round 200/2,000 | 10% of budget | 40,000 scored | best 1 (found in round 182, 18 rounds ago) | no gain in last 10 rounds
+round 300/2,000 | 15% of budget | 59,900 scored | best 1 (found in round 182, 118 rounds ago) | no gain in last 10 rounds
+round 400/2,000 | 20% of budget | 79,800 scored | best 1 (found in round 182, 218 rounds ago) | no gain in last 10 rounds
+stopped: best stopped improving | round 482 | 96,118 scored | best 1 (found in round 182, 300 rounds ago) | seed 3
+
+Broken must-rules in the best rota so far (a line each time the count changed):
+ round  broken
+     0      12  ####################
+     2       9  ###############.....
+     4       8  #############.......
+     5       5  ########............
+     8       3  #####...............
+    11       2  ###.................
+    16       1  ##..................
+    18       0  ....................
+
+Final rota: 0 broken must-rules, 1 point of unmet wishes, after scoring 96,118 rotas.
+It looked at 96,118 of them: about one in every 25,557,238,902,422,607,735,003,965.
+A * marks someone with keys.
+
+       morning        midday         evening
+  Mon  Ana* + Hana    Gus* + Hana    Finn + Ema*
+  Tue  Ana* + Hana    Ema* + Ben     Finn + Dev*
+  Wed  Ema* + Chloe   Chloe + Ana*   Dev* + Finn
+  Thu  Chloe + Ana*   Ben + Dev*     Ben + Dev*
+  Fri  Gus* + Chloe   Ben + Ema*     Ana* + Finn
+  Sat  Ben + Gus*     Chloe + Gus*   Ana* + Hana
+  Sun  Dev* + Gus*    Ben + Ema*     Hana + Ema*
+
+Shifts per person (asked for in brackets; ~ marks a disliked shift they got):
+  Ana   ######. 6 (6) ~
+  Ben   ######. 6 (6)
+  Chloe #####.. 5 (5)
+  Dev   #####.. 5 (5)
+  Ema   ######. 6 (6)
+  Finn  ####... 4 (4)
+  Gus   #####.. 5 (5)
+  Hana  #####.. 5 (5)
+
+You could use this for any 'fill slots with people or things under rules' problem:
+- nurse, call-centre or shop rotas
+- school or university timetables (classes, rooms, teachers)
+- booking meeting rooms or sports pitches for a whole league
+- assigning volunteers to tasks at an event
+- planning which machine runs which job in which hour
