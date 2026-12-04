@@ -43,8 +43,13 @@ of it the compilers the test suite checks against); the programs themselves
 need only `npm run build`, which turns the library's TypeScript into the
 JavaScript they import.
 
-Each program writes its result to the normal output (stdout) and a live
-progress report to the error stream (stderr); a terminal shows both.
+Each program reports its progress as it searches, in one of two places.
+Packing, delivery and shifts print their progress lines in the normal output
+(stdout), with the result and without timings, so `node
+examples/stories/packing.ts > packing.txt` saves the whole transcript and the
+error stream (stderr) stays empty. The scale, pole and picture programs
+print only the result to stdout and a live report to stderr:
+`> result.txt` saves the result, and the report still shows in the terminal.
 
 Add `--html delivery.html` to also write a page with charts, or
 `--svg delivery.svg` for the picture alone.
@@ -70,8 +75,9 @@ had not improved for 150 rounds. After 295 rounds and 58,905 packings scored
 (about one in every 20 trillion), its best packing scored 2085 and used 398 of
 the 400 litres. A shortcut that works only for this exact puzzle proves 2085
 is the best possible score, and the program prints that check. The whole run
-takes about a fifth of a second. With other seeds the search can stop a point
-or two short; the check line then says how close it got.
+takes about a fifth of a second. Every score is a multiple of 5, so a search
+that stops short misses by at least 5 points: with seeds 1 to 10, six runs
+reach 2085 and four stop at 2080. The check line then says how close it got.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://github.com/dolphin278/genetic/raw/master/docs/img/story-packing-dark.svg">
@@ -277,8 +283,8 @@ Physics says a swinging needle follows one formula with five unknown numbers
 swings, and where in the swing it started). Find the five numbers and the
 weight is the answer, seconds before the needle gets there.
 
-**Why not try them all?** On a fine grid (weight to 0.1 kg, the others to two
-decimals) there are 99,310,245,724,879 combinations, each compared with 60
+**Why not try them all?** On a fine grid (weight and swing to 0.1 kg, the
+other three to two decimals) there are 99,310,245,724,879 combinations, each compared with 60
 readings. Comparing a billion readings a second would take about 69 days. And there
 is no school recipe for these numbers, the way there is for fitting a straight
 line.

@@ -82,12 +82,15 @@ The lines use everyday words; the API and the JSON records use the
 A JSON field is `null` when its figure is unknown, for example `etaMs` with
 no round, scoring or time limit. `Stop.target` and `Stop.stagnation` cannot
 be forecast, so they do not count toward `progress`. Each JSON record
-starts with `"v":1` (the schema version) and a `type`: one `start` (seed,
+starts with `"v":1` (the schema version) and a `type`. Under `GA.run` and
+`GA.runAsync`, which call the hooks themselves, a call writes one `start` (seed,
 sense, population size, the stop list), `step` records, then exactly one
 terminal record. That is `end` when the call returns (its `stopReason` is one
 of `Stop.StopReason`), or `error` when the call throws: `error` holds the
 message and the counters are those of the last round seen (`null` before the
-first). A start with no terminal record therefore means the process died. Numbers below 0.001 print to 4 significant digits in text
+first). A start with no terminal record therefore means the process died.
+With `GA.steps` your loop calls the hooks, so it writes only what you call
+([below](#with-your-own-onstep-steps-or-runasync)). Numbers below 0.001 print to 4 significant digits in text
 (`0.0003805`) and in full in JSON.
 
 On a terminal, a step line that is wider than the window drops its least
@@ -152,7 +155,10 @@ GA.run(
 
 `GA.run` and `GA.runAsync` take the same hooks next to `signal`:
 `{ ...Progress.reporter(), signal }`. With `GA.steps` there is no hooks
-argument; call the reporter yourself and pass the stops so it can forecast:
+argument; call the reporter yourself and pass the stops so it can forecast.
+For the same records as `GA.run` (a `start`, then `step` records, then `end`
+or `error`), call all three hooks yourself, as here; a loop that calls only
+`onStep` and `onEnd` writes no `start` record:
 
 ```ts
 import * as BitString from "genetic/BitString";
@@ -169,13 +175,28 @@ const ga = GA.makeExn({
 });
 const until = [Stop.target(64), Stop.generations(300)];
 const progress = Progress.reporter({ until });
-const it = GA.steps(ga, until);
-let r = it.next();
-while (!r.done) {
-  progress.onStep(r.value);
-  r = it.next();
+// What GA.run would pass to onStart for this fresh engine.
+progress.onStart({
+  until,
+  seed: GA.seed(ga),
+  sense: "maximize",
+  populationSize: 40,
+  generation: 0,
+  evaluations: 0,
+  elapsedMs: 0,
+});
+try {
+  const it = GA.steps(ga, until);
+  let r = it.next();
+  while (!r.done) {
+    progress.onStep(r.value);
+    r = it.next();
+  }
+  progress.onEnd(r.value);
+} catch (e) {
+  progress.onError(e);
+  throw e;
 }
-progress.onEnd(r.value);
 ```
 
 ## When stderr goes away
