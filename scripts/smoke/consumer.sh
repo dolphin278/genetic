@@ -22,8 +22,9 @@ cat >package.json <<JSON
 { "name": "genetic-consumer", "private": true, "type": "module" }
 JSON
 npm install --silent --no-audit --no-fund "./$tarball" "typescript@$TS_VERSION" "@types/node@$TYPES_NODE_VERSION" "scriptc@$SCRIPTC_VERSION" >/dev/null
-mkdir examples
+mkdir -p examples/visual
 cp "$ROOT"/examples/*.ts "$ROOT"/examples/*.out examples/
+cp "$ROOT"/examples/visual/*.ts examples/visual/
 cat >tsconfig.json <<'JSON'
 {
   "compilerOptions": {
