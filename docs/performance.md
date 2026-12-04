@@ -114,6 +114,16 @@ Bun, `numberOfDFGCompiles(f)` from `bun:jsc` should be greater than 0 after
 warm-up. genetic's own benchmarks do this: `npm run verify:v8` in the
 repository.
 
-When you compare two versions, run them in alternating fresh processes, look
-at the spread between two runs of the same version first, and only trust a
-difference larger than that.
+When you compare two versions, run them in alternating fresh processes, with
+an unchanged copy of the baseline as a third arm (A/A). Warm up until the time
+per chunk of generations stops falling, not for a fixed count: the engine's
+own functions run once per generation, so they reach the optimising tier only
+after many generations. Pair the runs by round, and trust a difference only
+when its interval lies beyond the largest A/A difference. `bench/driver.ts`
+and `bench/report.ts` do all of this; [benchmarks.md](./benchmarks.md) shows
+the output.
+
+Compare libraries by the work they do, not only by fitness calls: a library
+that evaluates both members of each pairwise contest breeds far fewer children
+per evaluation, so it can take less time per evaluation and more per child
+bred ([benchmarks.md](./benchmarks.md#against-other-npm-libraries-equal-fitness-calls-b4)).

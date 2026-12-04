@@ -218,7 +218,7 @@ async function main(): Promise<void> {
   const loadText =
     loads.length === 0
       ? "not recorded"
-      : `1-minute load median ${fmt(median(loadValues))}, max ${fmt(Math.max(...loadValues))}, on ${cores} cores; ${loaded.length} of ${loads.length} readings above 1 per core (other work was running)`;
+      : `1-minute load median ${fmt(median(loadValues))}, max ${fmt(Math.max(...loadValues))}, on ${cores} cores; ${loaded.length} of ${loads.length} readings above 1 per core`;
   out.push(
     table(
       ["item", "value"],
@@ -300,7 +300,7 @@ async function main(): Promise<void> {
   );
   out.push("");
   out.push(
-    "Warm-up before each timed batch runs in chunks of 1/20 of the batch, at least 10× the earlier fixed warm-up, until the median of the last 5 chunks is within 2% of the 5 before (a plateau), or to 4× that minimum. For `tiny` N=100, chunk time series show tiering settling after about 1,250 generations on node and 2,250 on bun.",
+    "Warm-up before each timed batch runs in chunks of 1/20 of the batch, at least 10× the earlier fixed warm-up, until the median of the last 5 chunks is within 2% of the 5 before (a plateau), or to 4× that minimum. The earlier fixed warm-up (a quarter of the timed batch) ended before tiering settled.",
   );
   out.push("");
   out.push(
@@ -554,7 +554,9 @@ async function main(): Promise<void> {
   const startup = (rt: string): string => fmt(median(proc(rt, "startup", "wall")));
   const bestRange = (l: string): string => {
     const b = pick(c, { config: l, metric: "best" });
-    return `${fmt(Math.min(...b))}–${fmt(Math.max(...b))}`;
+    const lo = Math.min(...b);
+    const hi = Math.max(...b);
+    return lo === hi ? `${lo} in every round` : `${lo}–${hi}`;
   };
   const cpe = (l: string): string => fmt(median(childrenPerEval(l)));
   const ONE = "onemax L=1000 N=100 generational";
@@ -569,9 +571,9 @@ async function main(): Promise<void> {
     `From one run of \`bench/driver.ts\` on \`${first.host}\` (${first.date}, \`${first.commit}\`${loaded.length > 0 ? ", other work running on the machine" : ""}), medians of ${rounds} rounds. Each change is the median per-round paired change with a ≥95% interval; [docs/benchmarks.md](./docs/benchmarks.md) has every table, the A/A thresholds and the command to rerun it.`,
     "",
     `- **Engine cost** (selection, bookkeeping, operator calls, no real fitness): ${fmt(Math.min(...tinyMeds))}–${fmt(Math.max(...tinyMeds))} µs per population member per generation across runtimes and configs (scriptc-pkg aside). Bun against Node on \`${TINY}\`: ${effectCell(vsNode("bun", TINY), threshold.get(TINY)!)}.`,
-    `- **OneMax, 1000 bits, default operators** (N=100, generational): ${us("node", ONE)} µs per member per generation on Node, ${us("bun", ONE)} µs on Bun (${ci(vsNode("bun", ONE))}), ${us("scriptc", ONE)} µs as a scriptc native binary built from genetic's TypeScript sources. A scriptc binary built against the installed npm package takes ${us("scriptc-pkg", ONE)} µs (${ci(vsNode("scriptc-pkg", ONE))} against Node): use Node or Bun for a program that imports the package.`,
+    `- **OneMax, 1000 bits, default operators** (N=100, generational): ${us("node", ONE)} µs per member per generation on Node, ${us("bun", ONE)} µs on Bun (${ci(vsNode("bun", ONE))}), ${us("scriptc", ONE)} µs as a scriptc native binary built from genetic's TypeScript sources. A scriptc binary built against the installed npm package takes ${us("scriptc-pkg", ONE)} µs, ${(median(pick(ov, { runtime: "scriptc-pkg", config: ONE, metric: M })) / median(pick(ov, { runtime: "node", config: ONE, metric: M }))).toFixed(1)}× Node's median (paired change ${ci(vsNode("scriptc-pkg", ONE))}): use Node or Bun for a program that imports the package.`,
     `- **Startup** (load, one generation, print): Node ${startup("node")} ms, Bun ${startup("bun")} ms, scriptc ${startup("scriptc")} ms.`,
-    `- **Against other npm GA libraries** at 50,000 fitness calls of OneMax (1000 bits); equal fitness calls are not equal work. genetic breeds ${cpe(v1)} children per evaluation and reaches ${bestRange(v1)} (of 1000). \`ga-island\` breeds ${cpe(isl)} per evaluation: ${ci(perEval(isl))} time per evaluation against genetic, but ${ci(perChild(isl))} per child bred; it ends at ${bestRange(isl)}. \`geneticalgorithm\` (${cpe(gal)} per evaluation): ${ci(perEval(gal))} per evaluation, ${ci(perChild(gal))} per child; ends at ${bestRange(gal)}. \`genetic-js\`: ${ci(perChild(gjs))} per child. \`genetic@0.3.1\` (${ci(perChild(old))} per child) ends at ${bestRange(old)}, no better than ${bestRange(lib("random-search"))} for 50,000 random genomes: it does not evolve.`,
+    `- **Against other npm GA libraries** at 50,000 fitness calls of OneMax (1000 bits); equal fitness calls are not equal work. genetic breeds ${cpe(v1)} children per evaluation and reaches ${bestRange(v1)} (the optimum is 1000). \`ga-island\` breeds ${cpe(isl)} per evaluation: ${ci(perEval(isl))} time per evaluation against genetic, but ${ci(perChild(isl))} per child bred; it ends at ${bestRange(isl)}. \`geneticalgorithm\` (${cpe(gal)} per evaluation): ${ci(perEval(gal))} per evaluation, ${ci(perChild(gal))} per child; ends at ${bestRange(gal)}. \`genetic-js\`: ${ci(perChild(gjs))} per child. \`genetic@0.3.1\` (${ci(perChild(old))} per child) ends at ${bestRange(old)}, no better than ${bestRange(lib("random-search"))} for 50,000 random genomes: it does not evolve.`,
     "",
     "<!-- bench:end -->",
   ].join("\n");
