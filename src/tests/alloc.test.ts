@@ -6,8 +6,9 @@
 //     the gate drives ask/tell).
 // So the gate asserts: clone/crossover results that are not their `reuse`
 // argument (new genomes, from either side) == improvements.
-// The heap half needs `node --expose-gc` (CI `alloc` job); without `gc` it is
-// skipped with a message, never silently passed.
+// The heap half needs a forced full collection: `node --expose-gc` (CI `alloc`
+// job) or Bun's `Bun.gc(true)`; without one it is skipped with a message,
+// never silently passed.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as BitString from "../BitString.ts";
@@ -154,8 +155,19 @@ describe("A1 allocation gate", () => {
   });
 });
 
-const gc: (() => void) | undefined =
-  typeof globalThis.gc === "function" ? globalThis.gc : undefined;
+/** Bun's synchronous full collection, `Bun.gc(true)`; undefined off Bun. */
+function bunGc(): (() => void) | undefined {
+  // `Bun` is not in the Node typings; Reflect.get reads it untyped, narrowed below.
+  const bun: unknown = Reflect.get(globalThis, "Bun");
+  if (typeof bun !== "object" || bun === null || !("gc" in bun)) return undefined;
+  const fullGc = bun.gc;
+  if (typeof fullGc !== "function") return undefined;
+  return () => {
+    fullGc.call(bun, true);
+  };
+}
+
+const gc: (() => void) | undefined = typeof globalThis.gc === "function" ? globalThis.gc : bunGc();
 
 function heapAfterGc(collect: () => void): number {
   collect();
@@ -167,7 +179,7 @@ describe("A1 heap gate", () => {
   for (const k of cases()) {
     it(
       `${k.name}: heap after 10k generations is within 64 KiB of the heap after 1k (catches retention leaks)`,
-      { skip: gc === undefined ? "needs node --expose-gc (CI alloc job)" : false },
+      { skip: gc === undefined ? "needs node --expose-gc or Bun (CI alloc job)" : false },
       () => {
         const collect = gc!;
         const ga = GA.makeExn({

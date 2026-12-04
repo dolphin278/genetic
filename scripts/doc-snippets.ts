@@ -20,10 +20,11 @@
 import { execFile } from "node:child_process";
 import { access, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(ROOT, "scripts/smoke/out/doc-snippets");
 
 async function exists(path: string): Promise<boolean> {
@@ -145,7 +146,11 @@ if (checked.length > 0) {
 
 const runnable = checked.filter((s) => s.code.includes("// @run"));
 if (!failed && runnable.length > 0) {
-  await run("npm", ["run", "--silent", "build"], { cwd: ROOT });
+  // npm is npm.cmd on Windows, which execFile can only start through a shell.
+  await run("npm", ["run", "--silent", "build"], {
+    cwd: ROOT,
+    shell: process.platform === "win32",
+  });
   // Both runtimes a README reader may use; CI's quality job installs Bun.
   const runtimes: readonly (readonly [string, string])[] = [
     ["node", process.execPath],

@@ -2,13 +2,14 @@
 name: ci
 on:
   push:
-    branches: [master, main, v1-rewrite]
+    branches: [master, main]
   pull_request:
 permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded PR runs; every push to master keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
@@ -56,20 +57,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The engines floors (package.json): require(esm) is unflagged from 22.12.
+          - { os: ubuntu-latest, runtime: node, node: 22.12.0 }
           - { os: ubuntu-latest, runtime: node, node: 22 }
           - { os: ubuntu-latest, runtime: node, node: 24 }
           - { os: ubuntu-latest, runtime: node, node: 26 }
           - { os: ubuntu-latest, runtime: bun, node: 26 }
           - { os: macos-latest, runtime: node, node: 26 }
           - { os: macos-latest, runtime: bun, node: 26 }
+          - { os: ubuntu-latest, runtime: bun, node: 26, bun: 1.4.4 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "${{ matrix.node }}", cache: npm }
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - if: "!matrix.bun"
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with: { bun-version-file: .bun-version }
+      - if: matrix.bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version: "${{ matrix.bun }}" }
       - run: npm ci
       - if: matrix.runtime == 'node'
         run: npm run coverage
@@ -181,9 +189,8 @@ jobs:
       - run: npm ci
       - run: node src/benchmarks/all.bench.ts --smoke
       - run: bun src/benchmarks/all.bench.ts --smoke
-      - name: e2e programs (bench/, owned by T4)
-        run: |
-          if [ -e bench/driver.ts ]; then node bench/driver.ts --smoke && bun bench/driver.ts --smoke; else echo "bench/driver.ts not present yet"; fi
+      - run: node bench/driver.ts --smoke
+      - run: bun bench/driver.ts --smoke
 
   alloc:
     strategy:
@@ -199,8 +206,34 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with: { bun-version-file: .bun-version }
       - run: npm ci
-      - name: A1 allocation gate (src/tests/alloc.test.ts, owned by T4)
+      - run: npm run build:test
+      - name: A1 allocation gate
+        if: matrix.runtime == 'node'
+        run: node --expose-gc --test src/tests/alloc.test.js
+      - name: A1 allocation gate
+        if: matrix.runtime == 'bun'
+        run: bun test ./src/tests/alloc.test.js
+
+  windows:
+    # Unit tests on Windows plus an import of the packed tarball: catches
+    # POSIX-only paths, shell quoting and line endings before a user does.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      # npm runs scripts through cmd.exe on Windows, so this also checks the
+      # package.json globs survive cmd's quoting.
+      - run: npm test
+        shell: cmd
+      - name: import the packed tarball
         run: |
-          if [ ! -e src/tests/alloc.test.ts ]; then echo "src/tests/alloc.test.ts not present yet"; exit 0; fi
-          npm run build:test
-          if [ "${{ matrix.runtime }}" = node ]; then node --expose-gc --test src/tests/alloc.test.js; else bun test ./src/tests/alloc.test.js; fi
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          echo '{ "name": "consumer", "private": true, "type": "module" }' >package.json
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/genetic-*.tgz
+          node --input-type=module -e 'import * as GA from "genetic/GA"; if (typeof GA.run !== "function") process.exit(1); console.log("ok genetic/GA")'

@@ -21,9 +21,10 @@
  */
 import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkGlossary } from "./lint-glossary.ts";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MAX_DOCSTRING_LINES = 40;
 const CONSUMER_POINTER =
   "When working with `genetic`, read `node_modules/genetic/AGENTS.md` first.";

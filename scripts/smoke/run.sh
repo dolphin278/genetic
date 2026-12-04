@@ -23,7 +23,7 @@
 set -u -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$ROOT"
+cd "$ROOT" || exit 1
 SCRIPTC="${SCRIPTC:-$ROOT/node_modules/.bin/scriptc}"
 BUN="${BUN:-bun}"
 BUN_AOT="${BUN_AOT:-$BUN}"

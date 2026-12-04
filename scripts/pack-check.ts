@@ -21,10 +21,11 @@
 import { execFile } from "node:child_process";
 import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 async function exists(path: string): Promise<boolean> {
   try {
@@ -43,6 +44,8 @@ async function modules(dir: string): Promise<string[]> {
 
 const { stdout } = await run("npm", ["pack", "--dry-run", "--json", "--ignore-scripts=false"], {
   cwd: ROOT,
+  // npm is npm.cmd on Windows, which execFile can only start through a shell.
+  shell: process.platform === "win32",
   maxBuffer: 16 * 1024 * 1024,
 });
 const parsed: unknown = JSON.parse(stdout.slice(stdout.indexOf("[")));

@@ -1,5 +1,6 @@
 # Nightly (spec §11): deep fuzz, full stat suite, convergence, benchmarks and a
-# scriptc `latest` canary. Never gates PRs; on failure it opens an issue.
+# scriptc `latest` canary. Never gates PRs; on failure it comments on the one
+# open "nightly failed" issue, opening it only when none is open.
 name: nightly
 on:
   schedule:
@@ -38,10 +39,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26, cache: npm }
       - run: npm ci
-      - name: C1 (src/tests/convergence.test.ts, owned by T4)
-        run: |
-          if [ ! -e src/tests/convergence.test.ts ]; then echo "convergence test not present yet"; exit 0; fi
-          npm run build:test && GENETIC_CONVERGENCE=1 node --test src/tests/convergence.test.js
+      - run: npm run build:test
+      - name: C1 convergence
+        run: node --test src/tests/convergence.test.js
+        env: { GENETIC_CONVERGENCE: "1" }
 
   bench:
     # One pinned runner image so B1–B5 numbers compare night to night.
@@ -54,10 +55,8 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with: { bun-version-file: .bun-version }
       - run: npm ci
-      - name: B1–B5 (bench/, owned by T4)
-        run: |
-          if [ ! -e bench/driver.ts ]; then echo "bench/driver.ts not present yet"; exit 0; fi
-          npm run bench:e2e
+      - name: B1–B5
+        run: npm run bench:e2e
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -89,6 +88,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue create --repo "$GITHUB_REPOSITORY" \
-            --title "nightly failed $(date -u +%Y-%m-%d)" \
-            --body "Nightly run failed: $RUN_URL"
+          body="Nightly run failed $(date -u +%Y-%m-%d): $RUN_URL"
+          n="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "nightly failed"' \
+            --json number,title -q 'map(select(.title == "nightly failed")) | .[0].number // empty')"
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "nightly failed" --body "$body"
+          fi

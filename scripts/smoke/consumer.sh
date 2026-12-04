@@ -9,7 +9,7 @@ set -eu -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/genetic-consumer.XXXXXX")"
-[ "${KEEP:-}" = 1 ] && echo "consumer project: $TMP" || trap 'rm -rf "$TMP"' EXIT
+if [ "${KEEP:-}" = 1 ]; then echo "consumer project: $TMP"; else trap 'rm -rf "$TMP"' EXIT; fi
 
 cd "$ROOT"
 tarball="$(npm pack --silent --pack-destination "$TMP" | tail -n 1)"

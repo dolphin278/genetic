@@ -6,8 +6,9 @@
 // runtime ratio is flagged "~" when it lies inside the node A/A spread.
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 interface Row {
   readonly date: string;
