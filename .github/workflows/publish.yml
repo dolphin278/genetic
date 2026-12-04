@@ -41,12 +41,25 @@ jobs:
       - run: scripts/smoke/run.sh node
       - run: scripts/smoke/run.sh bun
       - run: scripts/smoke/run.sh scriptc
+      # Pack once: the consumer check tests the same file that is uploaded and
+      # published (a second `npm pack` would rebuild and could differ).
+      - id: pack
+        env:
+          V: ${{ steps.guard.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --pack-destination "$RUNNER_TEMP/pack"
+          T="$RUNNER_TEMP/pack/genetic-$V.tgz"
+          test -f "$T"
+          sha256sum "$T"
+          echo "tarball=$T" >>"$GITHUB_OUTPUT"
       - run: scripts/smoke/consumer.sh
-      - run: npm pack
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarball
-          path: genetic-${{ steps.guard.outputs.version }}.tgz
+          path: ${{ steps.pack.outputs.tarball }}
           if-no-files-found: error
 
   publish:
@@ -70,4 +83,5 @@ jobs:
           # npm 11 refuses a pre-release without --tag; a pre-release goes to next.
           case "$V" in *-*) TAG=next ;; *) TAG=latest ;; esac
           npm --version
+          sha256sum "./genetic-$V.tgz" # the same digest the build job printed
           npm publish "./genetic-$V.tgz" --provenance --access public --ignore-scripts --tag "$TAG"

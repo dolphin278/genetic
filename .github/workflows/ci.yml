@@ -89,6 +89,19 @@ jobs:
       - if: matrix.runtime == 'bun'
         run: bun test ./src/tests/fuzz/ --path-ignore-patterns='**/*.ts'
         env: { GENETIC_FUZZ_RUNS: "10000" }
+      # At the engines floor, every packed subpath must load through both
+      # `import` and `require` (require of ES modules is unflagged from 22.12).
+      - if: matrix.node == '22.12.0'
+        name: load every packed subpath via import and require
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/exports"
+          cp scripts/smoke/load-exports.mjs "$RUNNER_TEMP/exports/"
+          cd "$RUNNER_TEMP/exports"
+          echo '{ "name": "exports-check", "private": true, "type": "module" }' >package.json
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/genetic-*.tgz
+          node --version
+          node load-exports.mjs
 
   changes:
     runs-on: ubuntu-latest

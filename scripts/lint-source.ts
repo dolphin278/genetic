@@ -16,7 +16,7 @@
  * Usage: node scripts/lint-source.ts   (exit 0 = clean, 1 = violations listed)
  */
 import { readdir, readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -146,7 +146,10 @@ const files = [
   ...(await walk("bench")),
 ];
 const problems: string[] = [];
-for (const file of files.map((f) => relative(ROOT, join(ROOT, f)))) {
+// The rules' predicates match "/"-separated repository paths, which walk()
+// builds on every platform; path.relative would turn them into "\\" paths on
+// Windows and silently switch the library and example rules off.
+for (const file of files) {
   const raw = await readFile(join(ROOT, file), "utf8");
   const rawLines = raw.split("\n");
   const code = stripComments(raw).split("\n");
