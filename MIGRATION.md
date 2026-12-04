@@ -13,13 +13,14 @@ Seeds and options from 0.3 will **not** reproduce 0.3 numbers. 0.3 used
 | ------------- | ------------------------------ | -------------------------------------------- |
 | module format | CommonJS, `require("genetic")` | ESM only, `import * as GA from "genetic/GA"` |
 | entry point   | root `Task` export             | no root export; one subpath per module       |
-| Node.js       | `engines: ^0.6.8`              | 22 or later; Bun 1.4.4 or later              |
+| Node.js       | `engines: ^0.6.8`              | 22.12 or later; Bun 1.4.4 or later           |
 | types         | none                           | `.d.ts` shipped                              |
 | dependencies  | `async ~0.1`                   | none                                         |
 | native build  | —                              | scriptc, `bun build --compile`               |
 
-If your project is CommonJS, load genetic with `await import("genetic/GA")` or
-move the file to `.mjs`/ESM.
+If your project is CommonJS, `require("genetic/GA")` works: Node.js 22.12 or
+later and Bun load ES modules with `require`. `await import("genetic/GA")`
+works too.
 
 ## 2. Entry point
 

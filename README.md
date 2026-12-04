@@ -223,8 +223,13 @@ defined in the [glossary](./docs/glossary.md).
 
 ESM only (`npm pkg set type=module` makes the folder's `.js`/`.ts` files ES
 modules; npm 11 writes `"type": "commonjs"`), TypeScript types included
-(TypeScript 5.0 or later), zero runtime dependencies. Node.js 22 or later, or
-Bun 1.4.4 or later.
+(TypeScript 5.0 or later), zero runtime dependencies. Node.js 22.12 or later,
+or Bun 1.4.4 or later.
+
+TypeScript projects need `"moduleResolution"` set to `node16`, `nodenext` or
+`bundler` (older resolution ignores the package's `exports` map), and
+`@types/node` or the `dom` lib, which declare the `AbortSignal` type the API
+uses.
 
 > **Upgrading from 0.3.x?** 1.0 is a new library under the old name: no
 > `Task`, no callbacks, no events. Read [MIGRATION.md](./MIGRATION.md).

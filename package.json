@@ -26,6 +26,7 @@
     "AGENTS.md",
     "llms.txt",
     "MIGRATION.md",
+    "CHANGELOG.md",
     "docs/*.md",
     "src/*.js",
     "src/*.d.ts",
@@ -57,12 +58,12 @@
     "build": "npm run clean && tsc -p tsconfig.json",
     "build:test": "tsc -p tsconfig.test.json",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.consumer-strict.json && tsc --noEmit -p tsconfig.scripts.json",
-    "test": "npm run build:test && node --test --test-timeout=60000 'src/tests/*.test.js'",
-    "test:bun": "npm run build:test && bun test --path-ignore-patterns='**/{fuzz,stat}/**' --path-ignore-patterns='**/*.ts' ./src/tests/",
-    "test:fuzz": "npm run build:test && node --test --test-timeout=600000 'src/tests/fuzz/*.test.js'",
-    "test:stat": "npm run build:test && node --test --test-timeout=600000 'src/tests/stat/*.test.js'",
-    "coverage": "npm run build:test && node --experimental-test-coverage --test-reporter=dot --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-exclude='src/benchmarks/**' --test-coverage-exclude='src/tests/**' --test-coverage-exclude='src/**/*.ts' --test-timeout=60000 --test 'src/tests/*.test.js'",
-    "coverage:bun": "bun run build:test && bun test --coverage --path-ignore-patterns='**/{fuzz,stat}/**' --path-ignore-patterns='**/*.ts' ./src/tests/",
+    "test": "npm run build:test && node --test --test-timeout=60000 \"src/tests/*.test.js\"",
+    "test:bun": "npm run build:test && bun test --path-ignore-patterns=\"**/{fuzz,stat}/**\" --path-ignore-patterns=\"**/*.ts\" ./src/tests/",
+    "test:fuzz": "npm run build:test && node --test --test-timeout=600000 \"src/tests/fuzz/*.test.js\"",
+    "test:stat": "npm run build:test && node --test --test-timeout=600000 \"src/tests/stat/*.test.js\"",
+    "coverage": "npm run build:test && node --experimental-test-coverage --test-reporter=dot --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-exclude=\"src/benchmarks/**\" --test-coverage-exclude=\"src/tests/**\" --test-coverage-exclude=\"src/**/*.ts\" --test-timeout=60000 --test \"src/tests/*.test.js\"",
+    "coverage:bun": "bun run build:test && bun test --coverage --path-ignore-patterns=\"**/{fuzz,stat}/**\" --path-ignore-patterns=\"**/*.ts\" ./src/tests/",
     "lint": "oxlint ./src ./examples ./scripts",
     "lint:fmt": "bun fmt --check",
     "format": "bun fmt",
@@ -91,7 +92,7 @@
   },
   "engines": {
     "bun": ">=1.4.4",
-    "node": ">=22.0.0"
+    "node": ">=22.12.0"
   },
   "packageManager": "npm@11.21.3"
 }
