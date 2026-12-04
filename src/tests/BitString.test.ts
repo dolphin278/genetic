@@ -79,7 +79,7 @@ describe("BitString operators draw exactly as spec §4.5 (ScriptedRng)", () => {
 
   it("one-point cuts at c = 1 + int(L-1): a[0,c) then b[c,L); L = 1 copies a without draws (catches c = 0 or L)", () => {
     const rep = BitString.makeExn({ length: 4, crossover: { kind: "one-point" } });
-    const rng = S.make([S.int(1)]);
+    const rng = S.make([S.int(1, 3)]);
     assert.deepEqual(
       list(rep.crossover(bytes(1, 1, 1, 1), bytes(0, 0, 0, 0), rng, undefined)),
       [1, 1, 0, 0],
@@ -93,15 +93,15 @@ describe("BitString operators draw exactly as spec §4.5 (ScriptedRng)", () => {
     const a = bytes(1, 1, 1, 1);
     const b = bytes(0, 0, 0, 0);
     assert.deepEqual(
-      list(rep.crossover(a, b, S.make([S.int(3), S.int(1)]), undefined)),
+      list(rep.crossover(a, b, S.make([S.int(3, 5), S.int(1, 5)]), undefined)),
       [1, 0, 0, 1],
     );
     assert.deepEqual(
-      list(rep.crossover(a, b, S.make([S.int(0), S.int(4)]), undefined)),
+      list(rep.crossover(a, b, S.make([S.int(0, 5), S.int(4, 5)]), undefined)),
       [0, 0, 0, 0],
     );
     assert.deepEqual(
-      list(rep.crossover(a, b, S.make([S.int(4), S.int(4)]), undefined)),
+      list(rep.crossover(a, b, S.make([S.int(4, 5), S.int(4, 5)]), undefined)),
       [1, 1, 1, 1],
     );
   });
@@ -122,13 +122,13 @@ describe("BitString review regressions", () => {
     assert.deepEqual(list(rep.mutate(bytes(1, 1, 1, 1), rng)), [0, 1, 0, 1]);
   });
 
-  it("one-point draws its cut from int(L - 1): a high word of 3 cuts at 1, 2 cuts at 3 (catches int(L) or int(L + 1) letting the cut reach L)", () => {
+  it("one-point draws its cut from int(L - 1): 0 cuts at 1, 2 cuts at 3 (catches int(L) or int(L + 1) letting the cut reach L)", () => {
     const rep = BitString.makeExn({ length: 4, crossover: { kind: "one-point" } });
     const a = bytes(1, 1, 1, 1);
     const b = bytes(0, 0, 0, 0);
-    // int(rng, 3) on high word 3 is 0 -> c = 1; int(rng, 4) would be 3 -> c = 4 (a clone of a)
-    assert.deepEqual(list(rep.crossover(a, b, S.make([S.int(3)]), undefined)), [1, 0, 0, 0]);
-    assert.deepEqual(list(rep.crossover(a, b, S.make([S.int(2)]), undefined)), [1, 1, 1, 0]);
+    // S.int words read differently under int(rng, 4) or int(rng, 2), so a wrong range fails here
+    assert.deepEqual(list(rep.crossover(a, b, S.make([S.int(0, 3)]), undefined)), [1, 0, 0, 0]);
+    assert.deepEqual(list(rep.crossover(a, b, S.make([S.int(2, 3)]), undefined)), [1, 1, 1, 0]);
   });
 
   it("defaults: uniform bias 0.5 and create chance 0.5, pinned at u = 0.4375 (catches a default of 0.4)", () => {

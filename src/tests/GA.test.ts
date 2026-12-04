@@ -8,6 +8,8 @@ import * as TinyRep from "./fixtures/TinyRep.ts";
 import * as BitString from "../BitString.ts";
 import * as Permutation from "../Permutation.ts";
 import * as RealVector from "../RealVector.ts";
+import * as Random from "../Random.ts";
+import * as Kernel from "../internal/SelectionKernel.ts";
 import type { ConfigError, Result } from "../Result.ts";
 import type { Representation } from "../Representation.ts";
 
@@ -954,5 +956,166 @@ describe("GA 1.0 API and engine review", () => {
     const perm = Permutation.makeExn({ size: 4 });
     assert.throws(() => perm.clone(Int32Array.of(1, 0), undefined), /length 4, got 2/);
     assert.throws(() => perm.clone(Int32Array.of(1, 0), new Int32Array(4)), RangeError);
+  });
+});
+
+/** A one-gene representation whose gene is the genome's id; records every crossover and clone by id. */
+function recordingRep(): {
+  readonly rep: Representation<Float64Array>;
+  readonly crossed: [number, number][];
+  readonly cloned: number[];
+} {
+  let next = 0;
+  const crossed: [number, number][] = [];
+  const cloned: number[] = [];
+  const rep: Representation<Float64Array> = {
+    create: () => Float64Array.of(next++),
+    clone: (src, reuse) => {
+      cloned.push(src[0]!);
+      const out = reuse ?? new Float64Array(1);
+      out[0] = src[0]!;
+      return out;
+    },
+    crossover: (a, b, _rng, reuse) => {
+      crossed.push([a[0]!, b[0]!]);
+      const out = reuse ?? new Float64Array(1);
+      out[0] = 1000 + crossed.length;
+      return out;
+    },
+    mutate: (g) => g,
+  };
+  return { rep, crossed, cloned };
+}
+
+describe("GA breeding wiring and hook-stop outcome", () => {
+  // Generation 0 rows hold ids 0..n-1 with distinct fitness, so the parents the
+  // engine must pair are Kernel.select over those rows on stream(seed, 1, 1).
+  function expectedParents(n: number, fitness: Float64Array, seed: bigint): Int32Array {
+    const viol = new Float64Array(n);
+    const ord = new Int32Array(n);
+    const sc = Kernel.scratch(n);
+    Kernel.order(fitness, viol, n, ord, sc);
+    const parents = new Int32Array(2 * n);
+    const r = Random.stream(seed, 1, 1);
+    Kernel.select(Selection.tournament(2), fitness, viol, ord, n, r, parents, 2 * n, sc);
+    return parents;
+  }
+
+  function breedOnce(crossoverRate: number): {
+    readonly parents: Int32Array;
+    readonly crossed: [number, number][];
+    readonly cloned: number[];
+  } {
+    const n = 12;
+    const seed = 77n;
+    const { rep, crossed, cloned } = recordingRep();
+    const ga = GA.makeManualExn<Float64Array>({
+      representation: rep,
+      sense: "minimize",
+      populationSize: n,
+      seed,
+      elitism: 0,
+      crossoverRate,
+      mutationRate: 0,
+      selection: Selection.tournament(2),
+      clock: () => 0,
+    });
+    const batch = GA.ask(ga);
+    const f = GA.fitnessBuffer(ga);
+    for (let i = 0; i < n; i++) f[i] = (batch[i]![0]! * 7) % n; // a permutation of 0..n-1
+    assert.ok(GA.tell(ga, f)[0]);
+    const fitByRow = Float64Array.from(f);
+    crossed.length = 0;
+    cloned.length = 0;
+    GA.ask(ga);
+    return { parents: expectedParents(n, fitByRow, seed), crossed, cloned };
+  }
+
+  it("crossover receives (pop[parents[2k]], pop[parents[2k+1]]) in order (catches crossover(b, a) and selfing)", () => {
+    const { parents, crossed } = breedOnce(1);
+    assert.equal(crossed.length, parents.length / 2);
+    assert.deepEqual(
+      crossed,
+      Array.from({ length: crossed.length }, (_, k) => [parents[2 * k]!, parents[2 * k + 1]!]),
+    );
+    // positive control on the fixture: the selected pairs are not all selfed or symmetric
+    assert.ok(crossed.some(([a, b]) => a !== b));
+  });
+
+  it("without crossover the child clones the first parent (catches cloning parent b)", () => {
+    const { parents, cloned, crossed } = breedOnce(0);
+    assert.equal(crossed.length, 0);
+    assert.deepEqual(
+      cloned,
+      Array.from({ length: parents.length / 2 }, (_, k) => parents[2 * k]!),
+    );
+    assert.ok(
+      cloned.some((id, k) => id !== parents[2 * k + 1]!),
+      "first and second parents differ somewhere",
+    );
+  });
+
+  // Elitism 0 lets the population best fall below the best-ever, so an Outcome
+  // built from Step.best instead of Step.bestEver differs.
+  const hookConfig = (): GA.SyncConfig<G> => config({ elitism: 0, seed: 5n, populationSize: 6 });
+  const snapshot = (s: GA.Scored<G>): [number, number, number[]] => [
+    s.fitness,
+    s.violation,
+    [...s.genome],
+  ];
+  const vacuityCheck = (last: GA.Step<G>): void =>
+    assert.notEqual(last.best.fitness, last.bestEver.fitness, "best fell below bestEver at gen 30");
+
+  it("run: a hook stop at generation 30 returns the last step's bestEver, not its population best (catches Outcome.best = best)", () => {
+    let last: [number, number, number[]] | undefined;
+    let lastStep: GA.Step<G> | undefined;
+    const out = GA.run(GA.makeExn(hookConfig()), [Stop.generations(1000)], {
+      onStep: (s) => {
+        last = snapshot(s.bestEver);
+        lastStep = s;
+        return s.generation === 30 ? "stop" : undefined;
+      },
+    });
+    assert.equal(out.stopReason, "hook");
+    assert.equal(out.generation, 30);
+    assert.ok(lastStep !== undefined);
+    vacuityCheck(lastStep);
+    assert.deepEqual(snapshot(out.best), last);
+  });
+
+  it("steps: a stop at generation 30 returns the last step's bestEver (catches Outcome.best = best)", () => {
+    const it2 = GA.steps(GA.makeExn(hookConfig()), [Stop.generations(30)]);
+    let r = it2.next();
+    let last: [number, number, number[]] | undefined;
+    let lastStep: GA.Step<G> | undefined;
+    while (r.done !== true) {
+      last = snapshot(r.value.bestEver);
+      lastStep = r.value;
+      r = it2.next();
+    }
+    assert.equal(r.value.generation, 30);
+    assert.ok(lastStep !== undefined);
+    vacuityCheck(lastStep);
+    assert.deepEqual(snapshot(r.value.best), last);
+  });
+
+  it("runAsync: a hook stop at generation 30 returns the last step's bestEver (catches Outcome.best = best)", async () => {
+    let last: [number, number, number[]] | undefined;
+    let lastStep: GA.Step<G> | undefined;
+    const out = await GA.runAsync(
+      asyncGa({ elitism: 0, seed: 5n, populationSize: 6 }),
+      [Stop.generations(1000)],
+      {
+        onStep: (s) => {
+          last = snapshot(s.bestEver);
+          lastStep = s;
+          return s.generation === 30 ? "stop" : undefined;
+        },
+      },
+    );
+    assert.equal(out.stopReason, "hook");
+    assert.ok(lastStep !== undefined);
+    vacuityCheck(lastStep);
+    assert.deepEqual(snapshot(out.best), last);
   });
 });

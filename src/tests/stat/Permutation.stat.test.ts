@@ -1,5 +1,9 @@
-// Statistical tests (spec §7 P3). Fresh seed per run, alpha = 1e-6, replay
-// command in the suite name. Mutant power checks: scripts/smoke/README.md (T2 rows).
+// Statistical tests (spec §7 P3). Fresh seed per run, alpha = 1e-6 per assertion,
+// replay command in the suite name. Mutant power checks: scripts/smoke/README.md (T2 rows).
+// MDE: each test is a goodness-of-fit chi-square over N = 300k draws; "w99" is
+// the Cohen's w (sqrt(sum (p1 - p0)^2 / p0)) detected with power 0.99 at
+// alpha = 1e-6 (normal approximation to the noncentral chi-square). One outcome
+// whose probability p0 moves by a relative r alone gives w ~ r·sqrt(p0).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Permutation from "../../Permutation.ts";
@@ -89,6 +93,7 @@ describe(`Permutation statistics (${replay})`, () => {
       for (let k = 0; k < n; k++) p[k] = k >= lo && k <= hi ? lo + hi - k : k;
       return [p];
     });
+    // df 14, w99 0.017: one of the 15 outcomes off by ~7% relative.
     checkLaw("inversion", n, law, 30);
   });
 
@@ -103,6 +108,32 @@ describe(`Permutation statistics (${replay})`, () => {
         return p;
       });
     });
+    // df 23, w99 0.018: one of the 24 outcomes off by ~9% relative.
     checkLaw("scramble", n, law, 31);
+  });
+
+  it("P3: swap outcomes exchange positions i and j for uniform ordered pairs j != i (catches the first draw skipping the last gene)", () => {
+    const n = 5;
+    const law = exact(n, (i, j) => {
+      const p = new Int32Array(n);
+      for (let k = 0; k < n; k++) p[k] = k === i ? j : k === j ? i : k;
+      return [p];
+    });
+    // df 9, w99 0.016: one of the 10 outcomes off by ~5% relative (the mutant moves 4 of them by 1/4).
+    checkLaw("swap", n, law, 32);
+  });
+
+  it("P3: insert outcomes move the gene at i to position j for uniform ordered pairs j != i (catches the first draw skipping the last gene)", () => {
+    const n = 5;
+    const law = exact(n, (i, j) => {
+      const p = new Int32Array(n);
+      const rest: number[] = [];
+      for (let k = 0; k < n; k++) if (k !== i) rest.push(k);
+      rest.splice(j, 0, i);
+      for (let k = 0; k < n; k++) p[k] = rest[k]!;
+      return [p];
+    });
+    // df 15, w99 0.017: one of the 16 outcomes off by ~7% relative.
+    checkLaw("insert", n, law, 33);
   });
 });

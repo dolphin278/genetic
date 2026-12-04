@@ -158,19 +158,41 @@ describe("Kernel.select (hand-computed draws)", () => {
   const score = [3, -1, 2, Infinity];
 
   it("tournament keeps the draw with the smaller order position (catches comparing raw scores or keeping the last draw)", () => {
-    const words = [0, 3, 3, 1, 2, 2].map(ScriptedRng.int);
+    const words = [0, 3, 3, 1, 2, 2].map((v) => ScriptedRng.int(v, 4));
     assert.deepEqual(pick(Selection.tournament(2), score, words, 3), [0, 1, 2]);
-    assert.deepEqual(pick(Selection.tournament(1), score, [ScriptedRng.int(3)], 1), [3]);
+    assert.deepEqual(pick(Selection.tournament(1), score, [ScriptedRng.int(3, 4)], 1), [3]);
   });
 
   it("tournament breaks a (violation, score) tie by keeping the first draw, whatever the row index (catches the 19:1 low-row bias)", () => {
     // rows 1 and 3 tie; first draw 3, then 1: the earlier draw (3) stays
     const tied = [5, 2, 7, 2];
-    assert.deepEqual(pick(Selection.tournament(2), tied, [3, 1].map(ScriptedRng.int), 1), [3]);
-    assert.deepEqual(pick(Selection.tournament(2), tied, [1, 3].map(ScriptedRng.int), 1), [1]);
+    assert.deepEqual(
+      pick(
+        Selection.tournament(2),
+        tied,
+        [3, 1].map((v) => ScriptedRng.int(v, 4)),
+        1,
+      ),
+      [3],
+    );
+    assert.deepEqual(
+      pick(
+        Selection.tournament(2),
+        tied,
+        [1, 3].map((v) => ScriptedRng.int(v, 4)),
+        1,
+      ),
+      [1],
+    );
     // equal score, lower violation still wins
     assert.deepEqual(
-      pick(Selection.tournament(2), tied, [3, 1].map(ScriptedRng.int), 1, [0, 0, 0, 1]),
+      pick(
+        Selection.tournament(2),
+        tied,
+        [3, 1].map((v) => ScriptedRng.int(v, 4)),
+        1,
+        [0, 0, 0, 1],
+      ),
       [1],
     );
     // all tied: each row wins about 1/n of 4,000 picks
@@ -221,8 +243,8 @@ describe("Kernel.select (hand-computed draws)", () => {
 
   it("truncation draws uniformly among the best ceil(f·n) (catches m = floor, which excludes the boundary member)", () => {
     // ceil(0.3 * 4) = 2: int(r, 2) = 1 -> order[1] = 2
-    assert.deepEqual(pick(Selection.truncation(0.3), score, [ScriptedRng.int(1)], 1), [2]);
-    assert.deepEqual(pick(Selection.truncation(1), score, [ScriptedRng.int(3)], 1), [3]);
+    assert.deepEqual(pick(Selection.truncation(0.3), score, [ScriptedRng.int(1, 2)], 1), [2]);
+    assert.deepEqual(pick(Selection.truncation(1), score, [ScriptedRng.int(3, 4)], 1), [3]);
   });
 
   it("rank maps u = float·total to a position by prefix sum (catches weights indexed by row instead of position)", () => {

@@ -189,17 +189,17 @@ describe("Random draws", () => {
   });
 
   it("R4: int(r, n) never returns n and reaches 0 and n-1 for n = 1, 2, 2^32 (catches off-by-one at the range ends)", () => {
-    const one = ScriptedRng.make([ScriptedRng.int(0), ScriptedRng.int(4294967295)]);
+    const one = ScriptedRng.make([ScriptedRng.hi(0), ScriptedRng.hi(4294967295)]);
     assert.equal(Random.int(one, 1), 0);
     assert.equal(Random.int(one, 1), 0);
     assert.equal(ScriptedRng.used(one), 2, "int(r, 1) still consumes one output");
     const two = ScriptedRng.make([
-      ScriptedRng.int(0),
-      ScriptedRng.int(1),
-      ScriptedRng.int(4294967295),
+      ScriptedRng.hi(0),
+      ScriptedRng.hi(1),
+      ScriptedRng.hi(4294967295),
     ]);
     assert.deepEqual([Random.int(two, 2), Random.int(two, 2), Random.int(two, 2)], [0, 1, 1]);
-    const top = ScriptedRng.make([ScriptedRng.int(0), ScriptedRng.int(4294967295)]);
+    const top = ScriptedRng.make([ScriptedRng.hi(0), ScriptedRng.hi(4294967295)]);
     assert.deepEqual([Random.int(top, 2 ** 32), Random.int(top, 2 ** 32)], [0, 4294967295]);
     const rng = Random.make(seed);
     for (let i = 0; i < 10_000; i++) {
@@ -211,10 +211,10 @@ describe("Random draws", () => {
 
   it("int rejects the biased top slice and redraws (catches plain modulo, i.e. modulo bias)", () => {
     // n = 3: 2^32 mod 3 = 1, so the single top value 2^32 - 1 must be rejected.
-    const r = ScriptedRng.make([ScriptedRng.int(4294967295), ScriptedRng.int(5)]);
+    const r = ScriptedRng.make([ScriptedRng.hi(4294967295), ScriptedRng.hi(5)]);
     assert.equal(Random.int(r, 3), 2);
     assert.equal(ScriptedRng.used(r), 2);
-    const keep = ScriptedRng.make([ScriptedRng.int(4294967294)]);
+    const keep = ScriptedRng.make([ScriptedRng.hi(4294967294)]);
     assert.equal(Random.int(keep, 3), 4294967294 % 3);
   });
 
@@ -240,12 +240,12 @@ describe("Random draws", () => {
 
   it("shuffle is Fisher–Yates from the top with j = int(r, i + 1) (catches drawing j from [0, n))", () => {
     const a = new Int32Array([0, 1, 2, 3]);
-    const rng = ScriptedRng.make([ScriptedRng.int(0), ScriptedRng.int(0), ScriptedRng.int(0)]);
+    const rng = ScriptedRng.make([ScriptedRng.hi(0), ScriptedRng.hi(0), ScriptedRng.hi(0)]);
     Random.shuffle(rng, a);
     assert.deepEqual([...a], [1, 2, 3, 0]);
     assert.equal(ScriptedRng.used(rng), 3);
     const b = new Int32Array([0, 1, 2, 3]);
-    const r2 = ScriptedRng.make([ScriptedRng.int(3), ScriptedRng.int(2), ScriptedRng.int(1)]);
+    const r2 = ScriptedRng.make([ScriptedRng.hi(3), ScriptedRng.hi(2), ScriptedRng.hi(1)]);
     Random.shuffle(r2, b);
     assert.deepEqual([...b], [0, 1, 2, 3], "j = i is a no-op swap");
     const empty = ScriptedRng.make([]);
@@ -267,7 +267,29 @@ describe("scripted states", () => {
   it("fixture helpers reject words no output can produce (catches a scripted value that silently differs)", () => {
     assert.throws(() => ScriptedRng.float(0.3), RangeError);
     assert.throws(() => ScriptedRng.float(1), RangeError);
-    assert.throws(() => ScriptedRng.int(-1), RangeError);
-    assert.throws(() => ScriptedRng.int(2 ** 32), RangeError);
+    assert.throws(() => ScriptedRng.hi(-1), RangeError);
+    assert.throws(() => ScriptedRng.hi(2 ** 32), RangeError);
+    assert.throws(() => ScriptedRng.int(5, 5), RangeError);
+    assert.throws(() => ScriptedRng.int(0, 0), RangeError);
+    assert.throws(() => ScriptedRng.int(0, 2 ** 32 + 1), RangeError);
+  });
+
+  it("int(v, n) words give v under int(r, n) and something else under int(r, n ± 1) (catches a fixture blind to the range, which let int(n) -> int(n - 1) survive)", () => {
+    for (let n = 2; n <= 40; n++) {
+      for (let v = 0; v < n; v++) {
+        const w = ScriptedRng.int(v, n);
+        assert.equal(Random.int(ScriptedRng.make([w]), n), v, `int(${v}, ${n})`);
+        const other = (m: number): number => {
+          const r = ScriptedRng.make([w]);
+          try {
+            return Random.int(r, m);
+          } catch {
+            return -1; // rejected, then the script ran out
+          }
+        };
+        if (!(n === 2 && v === 0)) assert.notEqual(other(n - 1), v, `int(${v}, ${n}) under n - 1`);
+        assert.notEqual(other(n + 1), v, `int(${v}, ${n}) under n + 1`);
+      }
+    }
   });
 });

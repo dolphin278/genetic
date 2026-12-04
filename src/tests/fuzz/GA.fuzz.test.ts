@@ -181,35 +181,38 @@ it("G5: bestEver never gets worse; with elitism >= 1 or plus the population best
   );
 });
 
+/** Outcome fields every driving style must agree on, stop reason first. */
 function fingerprint(o: GA.Outcome<G>): string {
-  return [
-    o.stopReason,
-    o.generation,
-    o.evaluations,
-    o.best.fitness,
-    o.best.violation,
-    ...o.best.genome,
-  ].join("|");
+  return [o.stopReason, body(o.generation, o.evaluations, o.best)].join("|");
 }
 
-it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled resolution) for the same seed (catches completion-order dependence)", async () => {
+function body(generation: number, evaluations: number, best: GA.Scored<G>): string {
+  return [generation, evaluations, best.fitness, best.violation, ...best.genome].join("|");
+}
+
+it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled resolution, random hook-stop generation) for the same seed (catches completion-order dependence and a hook-stop Outcome.best that is not bestEver)", async () => {
   await Prop.assertAsync(
-    Arb.tuple(caseArb, Arb.integer(1, 16), Arb.bigint(0n, 2n ** 32n)),
-    async ([c, concurrency, jitterSeed]) => {
+    Arb.tuple(caseArb, Arb.integer(1, 16), Arb.bigint(0n, 2n ** 32n), Arb.integer(0, 9)),
+    async ([c, concurrency, jitterSeed, hookAt]) => {
       const rep = TinyRep.make(c.d).rep;
       const until = [Stop.generations(c.generations)];
-      const viaRun = fingerprint(GA.run(GA.makeExn(configOf(c, rep)), until));
-      const it2 = GA.steps(GA.makeExn(configOf(c, rep)), until);
+      // hookAt <= generations: onStep stops the run there (reason "hook"); otherwise no hook.
+      const hook = hookAt <= c.generations;
+      const stopGen = hook ? hookAt : c.generations;
+      const options: GA.RunOptions<G> = hook
+        ? { onStep: (s) => (s.generation === hookAt ? "stop" : undefined) }
+        : {};
+      const viaRun = fingerprint(GA.run(GA.makeExn(configOf(c, rep)), until, options));
+      const it2 = GA.steps(GA.makeExn(configOf(c, rep)), [Stop.generations(stopGen)]);
       let r = it2.next();
       while (r.done !== true) r = it2.next();
-      const viaSteps = fingerprint(r.value);
+      const viaSteps = body(r.value.generation, r.value.evaluations, r.value.best);
       const { fitness: _f, ...manualConfig } = configOf(c, rep);
       const manual = GA.makeManualExn(manualConfig);
       const fit = fitnessOf(c);
       const vf = violationOf(c);
-      let gen = -1;
       let last: GA.Step<G> | undefined;
-      while (gen < c.generations) {
+      while (last === undefined || last.generation < stopGen) {
         const batch = GA.ask(manual);
         const f = GA.fitnessBuffer(manual);
         const v = new Float64Array(batch.length);
@@ -220,7 +223,6 @@ it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled re
         const s = GA.tell(manual, f, v);
         if (!s[0]) return false;
         last = s[1];
-        gen = last.generation;
       }
       let jitter = Number(jitterSeed % 7919n);
       const delay = (): number => (jitter = (jitter * 31 + 7) % 7919) % 3;
@@ -234,13 +236,12 @@ it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled re
             ),
           }),
           until,
+          options,
         ),
       );
-      const manualFp =
-        last === undefined
-          ? ""
-          : [last.bestEver.fitness, last.bestEver.violation, ...last.bestEver.genome].join("|");
-      return viaSteps === viaRun && viaAsync === viaRun && viaRun.endsWith(manualFp);
+      const expected = body(last.generation, last.evaluations, last.bestEver);
+      const reason = hook ? "hook" : "generations";
+      return viaRun === `${reason}|${expected}` && viaAsync === viaRun && viaSteps === expected;
     },
     { numRuns: Math.max(1, Math.floor(runs / 10)) },
   );

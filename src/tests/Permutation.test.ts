@@ -25,7 +25,7 @@ const B8 = perm(3, 7, 5, 1, 6, 0, 2, 4);
 describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () => {
   it("create shuffles the identity with Random.shuffle (catches a non-identity start)", () => {
     // n = 3: i = 2 swaps with int(3) = 0 -> [2,1,0]; i = 1 swaps with int(2) = 0 -> [1,2,0].
-    const rng = S.make([S.int(0), S.int(0)]);
+    const rng = S.make([S.int(0, 3), S.int(0, 2)]);
     assert.deepEqual(list(Permutation.makeExn({ size: 3 }).create(rng)), [1, 2, 0]);
     assert.equal(S.used(rng), 2);
   });
@@ -33,7 +33,7 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
   it("inversion reverses [min(i,j)..max(i,j)] inclusive, in place (catches an exclusive end)", () => {
     const rep = Permutation.makeExn({ size: 5 });
     const p = ident(5);
-    assert.equal(rep.mutate(p, S.make([S.int(3), S.int(1)])), p);
+    assert.equal(rep.mutate(p, S.make([S.int(3, 5), S.int(1, 4)])), p);
     assert.deepEqual(list(p), [0, 3, 2, 1, 4]);
   });
 
@@ -41,7 +41,7 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
     const rep = Permutation.makeExn({ size: 5, mutation: { kind: "swap" } });
     assert.deepEqual(
       // j = int(n - 1) = 2, shifted past i = 0 -> 3
-      list(rep.mutate(perm(4, 3, 2, 1, 0), S.make([S.int(0), S.int(2)]))),
+      list(rep.mutate(perm(4, 3, 2, 1, 0), S.make([S.int(0, 5), S.int(2, 4)]))),
       [1, 3, 2, 4, 0],
     );
   });
@@ -49,20 +49,36 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
   it("insert moves the gene at i to position j, shifting the rest, in both directions (catches a one-way shift)", () => {
     const rep = Permutation.makeExn({ size: 5, mutation: { kind: "insert" } });
     // The second draw is int(n - 1), shifted past i: (1, 2) -> j = 3; (3, 0) -> j = 0.
-    assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(1), S.int(2)]))), [0, 2, 3, 1, 4]);
-    assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(3), S.int(0)]))), [3, 0, 1, 2, 4]);
+    assert.deepEqual(
+      list(rep.mutate(ident(5), S.make([S.int(1, 5), S.int(2, 4)]))),
+      [0, 2, 3, 1, 4],
+    );
+    assert.deepEqual(
+      list(rep.mutate(ident(5), S.make([S.int(3, 5), S.int(0, 4)]))),
+      [3, 0, 1, 2, 4],
+    );
     // A second draw equal to i moves to i + 1: never a no-op move.
-    assert.deepEqual(list(rep.mutate(ident(5), S.make([S.int(2), S.int(2)]))), [0, 1, 3, 2, 4]);
+    assert.deepEqual(
+      list(rep.mutate(ident(5), S.make([S.int(2, 5), S.int(2, 4)]))),
+      [0, 1, 3, 2, 4],
+    );
   });
 
   it("scramble runs Fisher-Yates on [i..j] with int(k+1), k = j-i down to 1 (P3: a cut never at the ends)", () => {
     const rep = Permutation.makeExn({ size: 5, mutation: { kind: "scramble" } });
     // i = 1, j = 3; k = 2 swaps p[3] with p[1 + 0]; k = 1 swaps p[2] with p[1 + 1].
-    const rng = S.make([S.int(3), S.int(1), S.int(0), S.int(1)]);
+    const rng = S.make([S.int(3, 5), S.int(1, 4), S.int(0, 3), S.int(1, 2)]);
     assert.deepEqual(list(rep.mutate(ident(5), rng)), [0, 3, 2, 1, 4]);
     assert.equal(S.used(rng), 4);
     // Whole range: i = 0, j = 4.
-    const full = S.make([S.int(0), S.int(3), S.int(0), S.int(0), S.int(0), S.int(0)]);
+    const full = S.make([
+      S.int(0, 5),
+      S.int(3, 4),
+      S.int(0, 5),
+      S.int(0, 4),
+      S.int(0, 3),
+      S.int(0, 2),
+    ]);
     assert.deepEqual(list(rep.mutate(ident(5), full)), [1, 2, 3, 4, 0]);
   });
 
@@ -70,7 +86,7 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
     for (const kind of ["inversion", "swap", "insert", "scramble"] as const) {
       const rep = Permutation.makeExn({ size: 2, mutation: { kind } });
       for (const i of [0, 1]) {
-        const words = [S.int(i), S.int(0), S.int(0)];
+        const words = [S.int(i, 2), S.int(0, 1), S.int(0, 2)];
         const rng = S.make(words);
         const p = rep.mutate(ident(2), rng);
         // scramble's own Fisher-Yates draw int(2) = 0 swaps the 2-gene segment
@@ -83,17 +99,17 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
   it("ox keeps a[i..j] and fills from j+1 in b's order from j+1, wrapping (P1: OX wrap error)", () => {
     const rep = Permutation.makeExn({ size: 8 });
     // Cut 2..4 (draws 4, 2). b from position 5: 0, (2), (4), (3), 7, 5, 1, 6 -> positions 5,6,7,0,1.
-    const rng = S.make([S.int(4), S.int(2)]);
+    const rng = S.make([S.int(4, 8), S.int(2, 8)]);
     assert.deepEqual(list(rep.crossover(A8, B8, rng, undefined)), [1, 6, 2, 3, 4, 0, 7, 5]);
     assert.equal(S.used(rng), 2);
     // Segment ending at n-1 wraps the fill to position 0.
     assert.deepEqual(
-      list(rep.crossover(A8, B8, S.make([S.int(6), S.int(7)]), undefined)),
+      list(rep.crossover(A8, B8, S.make([S.int(6, 8), S.int(7, 8)]), undefined)),
       [3, 5, 1, 0, 2, 4, 6, 7],
     );
     // Full segment copies a.
     assert.deepEqual(
-      list(rep.crossover(A8, B8, S.make([S.int(0), S.int(7)]), undefined)),
+      list(rep.crossover(A8, B8, S.make([S.int(0, 8), S.int(7, 8)]), undefined)),
       list(A8),
     );
   });
@@ -101,12 +117,12 @@ describe("Permutation operators draw exactly as spec §4.5 (ScriptedRng)", () =>
   it("pmx keeps a[i..j] and follows the a->b mapping for b's genes outside it (P1: PMX mapping-cycle bug)", () => {
     const rep = Permutation.makeExn({ size: 8, crossover: { kind: "pmx" } });
     // Segment 2..4 = [2,3,4]. k=0: 3 -> b[3] = 1. k=6: 2 -> b[2] = 5. k=7: 4 -> b[4] = 6.
-    const rng = S.make([S.int(2), S.int(4)]);
+    const rng = S.make([S.int(2, 8), S.int(4, 8)]);
     assert.deepEqual(list(rep.crossover(A8, B8, rng, undefined)), [1, 7, 2, 3, 4, 0, 5, 6]);
     // A chain longer than one step: a = [0,1,2], b = [1,2,0], segment 0..1 -> k=2: 0 -> b[0]=1 -> b[1]=2.
     const r3 = Permutation.makeExn({ size: 3, crossover: { kind: "pmx" } });
     assert.deepEqual(
-      list(r3.crossover(ident(3), perm(1, 2, 0), S.make([S.int(0), S.int(1)]), undefined)),
+      list(r3.crossover(ident(3), perm(1, 2, 0), S.make([S.int(0, 3), S.int(1, 3)]), undefined)),
       [0, 1, 2],
     );
   });
@@ -127,11 +143,11 @@ describe("Permutation reuse and ownership", () => {
     assert.notEqual(rep.clone(A8, A8), A8);
     assert.equal(rep.clone(A8, new Int32Array(3)).length, 8);
     const r2 = new Int32Array(8);
-    assert.equal(rep.crossover(A8, B8, S.make([S.int(4), S.int(2)]), r2), r2);
+    assert.equal(rep.crossover(A8, B8, S.make([S.int(4, 8), S.int(2, 8)]), r2), r2);
     const a = ident(8);
     const b = perm(3, 7, 5, 1, 6, 0, 2, 4);
     for (const bad of [a, b, new Int32Array(2)]) {
-      const out = rep.crossover(a, b, S.make([S.int(4), S.int(2)]), bad);
+      const out = rep.crossover(a, b, S.make([S.int(4, 8), S.int(2, 8)]), bad);
       assert.ok(out !== a && out !== b);
       assert.deepEqual(
         [list(out), list(a), list(b)],
