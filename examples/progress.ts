@@ -16,10 +16,13 @@ import * as GA from "genetic/GA";
 import * as Problems from "genetic/Problems";
 import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 const parcels = Problems.knapsackInstance(1n, 100);
 const SCORE_MS = 5;
 let simulatedMs = 0;
+// For this repository's golden tests: a hash of both runs, to the last bit.
+const fp = F.make();
 
 function search(options: Progress.Options): GA.Outcome<Uint8Array> {
   simulatedMs = 0;
@@ -37,7 +40,9 @@ function search(options: Progress.Options): GA.Outcome<Uint8Array> {
   });
   // Stop at whichever comes first: 1 minute, 300 rounds, or 60 rounds without a better load.
   const until = [Stop.time(60_000), Stop.generations(300), Stop.stagnation(60)];
-  return GA.run(ga, until, Progress.reporter(options));
+  const out = GA.run(ga, until, GA.hooks(Progress.reporter(options), F.hooks(fp)));
+  F.addBits(fp, GA.population(ga));
+  return out;
 }
 
 const write = (line: string): void => {
@@ -61,3 +66,4 @@ console.log(
     String(out.best.violation) +
     " kg over the limit",
 );
+console.log(F.line(fp));

@@ -5,6 +5,7 @@ import * as BitString from "genetic/BitString";
 import * as Problems from "genetic/Problems";
 import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 const L = 64;
 const until = [Stop.target(L), Stop.generations(500)];
@@ -41,19 +42,26 @@ function line(style: string, o: GA.Outcome<Uint8Array>): string {
 
 // Each style reports its run on stderr with Progress (stdout, the .out file, is unchanged).
 // 1. run: the engine calls fitness; the reporter is its hooks argument.
-const a = GA.run(engine(), until, Progress.reporter());
+// F (fingerprint) hashes each run to the last bit for this repository's golden tests.
+const fp = F.make();
+const ea = engine();
+const a = GA.run(ea, until, GA.hooks(Progress.reporter(), F.hooks(fp)));
+F.addBits(fp, GA.population(ea));
 
 // 2. steps: your loop sees every generation.
 // No hooks argument here: feed the reporter yourself, with the stops so it can forecast.
 const pb = Progress.reporter({ until });
-const it = GA.steps(engine(), until);
+const eb = engine();
+const it = GA.steps(eb, until);
 let r = it.next();
 while (r.done !== true) {
   pb.onStep(r.value);
+  F.addStep(fp, r.value);
   r = it.next();
 }
 const b = r.value;
 pb.onEnd(b);
+F.addBits(fp, GA.population(eb));
 
 // 3. ask/tell: you evaluate the batch and hand the numbers back (a manual engine has no fitness).
 const manual = GA.makeManualExn(settings());
@@ -67,10 +75,12 @@ while (c === undefined) {
   if (!told[0]) throw new Error("tell failed: " + told[1].code);
   const step = told[1];
   pc.onStep(step);
+  F.addStep(fp, step);
   if (step.bestEver.fitness >= L) c = summary("target", step);
   else if (step.generation >= 500) c = summary("generations", step);
 }
 pc.onEnd(c);
+F.addBits(fp, GA.population(manual));
 
 function summary(reason: "target" | "generations", s: GA.Step<Uint8Array>): GA.Outcome<Uint8Array> {
   return {
@@ -91,3 +101,4 @@ console.log(
     ? "equal"
     : "DIFFERENT",
 );
+console.log(F.line(fp));

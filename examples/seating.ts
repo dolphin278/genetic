@@ -3,13 +3,22 @@
 // 6.4 x 10^23 ways to split the guests into tables; at a billion a second,
 // checking them all would take two million years.
 //
+// Run it from the repository folder: `node examples/seating.ts` (Node 22.18+)
+// or `bun examples/seating.ts`. The plan goes to the normal output (stdout);
+// the live progress report goes to the error stream (stderr), so it shows in
+// a terminal but stays out of `> plan.txt`. With stderr sent to a file
+// (`2> progress.jsonl`), the report is one JSON record per line; its fields
+// are explained in
+// https://github.com/dolphin278/genetic/blob/master/docs/progress.md
+//
 // To solve your own problem, copy this file and change the three numbered
-// parts: what an answer is, how to score it, and when to stop. The progress
-// report goes to stderr; stdout is the plan.
+// parts: what an answer is, how to score it, and when to stop. Delete the
+// lines that use `F` (a fingerprint of the run for this repository's tests).
 import * as GA from "genetic/GA";
 import * as Permutation from "genetic/Permutation";
 import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 const GUESTS = 40;
 const SEATS = 8; // per table
@@ -55,7 +64,12 @@ const ga = GA.makeExn({
   seed: 1n,
 });
 // 3. When to stop: no wish broken, or after 1,000 rounds.
-const out = GA.run(ga, [Stop.target(0), Stop.generations(1_000)], Progress.reporter());
+const fp = F.make();
+const out = GA.run(
+  ga,
+  [Stop.target(0), Stop.generations(1_000)],
+  GA.hooks(Progress.reporter(), F.hooks(fp)),
+);
 
 console.log(
   "wishes broken: " + String(out.best.fitness) + ", after round " + String(out.generation),
@@ -66,3 +80,5 @@ for (let t = 0; t < GUESTS / SEATS; t++) {
   for (let g = 0; g < GUESTS; g++) if (table[g] === t) at.push(g);
   console.log("table " + String(t + 1) + ": guests " + at.join(", "));
 }
+F.addInts(fp, GA.population(ga));
+console.log(F.line(fp));

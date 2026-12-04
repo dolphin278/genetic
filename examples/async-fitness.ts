@@ -7,6 +7,7 @@ import * as Problems from "genetic/Problems";
 import * as Progress from "genetic/Progress";
 import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 // `_signal` is aborted when a sibling fails or the run is cancelled; a real
 // client passes it to fetch(). Async.limit starts no new calls after an abort.
@@ -30,10 +31,12 @@ const ga = GA.makeAsyncExn({
 const controller = new AbortController();
 // Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
 const progress = Progress.reporter();
+const fp = F.make();
 // GA.hooks combines the reporter with our own onStep; the signal goes next to them.
 const out = await GA.runAsync(ga, [Stop.generations(1_000)], {
   ...GA.hooks(progress, {
     onStep: (step) => {
+      F.addStep(fp, step);
       console.log(
         "generation " +
           String(step.generation) +
@@ -56,3 +59,7 @@ console.log(
     String(out.evaluations),
 );
 console.log("best " + String(out.best.fitness));
+
+// For this repository's golden tests: a hash of the whole run, to the last bit.
+F.addReals(fp, GA.population(ga));
+console.log(F.line(fp));

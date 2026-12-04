@@ -29,6 +29,7 @@ import * as Random from "genetic/Random";
 import type { Representation } from "genetic/Representation";
 import * as Stop from "genetic/Stop";
 import * as Visual from "../visual/svg.ts";
+import * as F from "../visual/fingerprint.ts";
 
 const DAYS: readonly string[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const PARTS: readonly string[] = ["morning", "midday", "evening"];
@@ -235,7 +236,7 @@ const ga = GA.makeExn({
   violation: broken,
   sense: "minimize",
   populationSize: 200,
-  seed: 3n,
+  seed: 14n,
 });
 
 // Progress lines go to stdout without clock figures, so this transcript is
@@ -253,10 +254,13 @@ const brokenByRound: Visual.Point[] = [];
 const wishesByRound: Visual.Point[] = [];
 const milestones: string[] = [];
 let lastBroken = -1;
+// F hashes the whole run to the last bit, for this repository's golden tests.
+const fp = F.make();
 const out = GA.run(ga, [Stop.stagnation(300), Stop.generations(2_000)], {
   onStart: progress.onStart,
   onStep: (step) => {
     progress.onStep(step);
+    F.addStep(fp, step);
     const b = step.bestEver.violation;
     brokenByRound.push({ x: step.generation, y: b });
     if (b === 0) wishesByRound.push({ x: step.generation, y: step.bestEver.fitness });
@@ -272,6 +276,7 @@ const out = GA.run(ga, [Stop.stagnation(300), Stop.generations(2_000)], {
   },
   onEnd: progress.onEnd,
 });
+F.addInts(fp, GA.population(ga));
 
 const rota = out.best.genome;
 console.log("");
@@ -469,6 +474,7 @@ const html = Visual.htmlPage(
     '<tr><th>person</th><th class="num">shifts</th><th class="num">asked</th><th>which</th></tr>\n' +
     people +
     "</table></div>\n" +
-    '<p class="note">Made by examples/stories/shifts.ts with the genetic library. Seed 3.</p>\n',
+    '<p class="note">Made by examples/stories/shifts.ts with the genetic library. Seed 14.</p>\n',
 );
 await Visual.savePictures(html, svg);
+console.log(F.line(fp));

@@ -5,6 +5,7 @@ import * as Problems from "genetic/Problems";
 import * as Progress from "genetic/Progress";
 import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 const ga = GA.makeExn({
   representation: RealVector.makeExn({
@@ -20,10 +21,12 @@ const ga = GA.makeExn({
 
 // Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
 const progress = Progress.reporter();
+const fp = F.make();
 const out = GA.run(ga, [Stop.generations(500)], {
   ...progress,
   onStep: (step) => {
     progress.onStep(step);
+    F.addStep(fp, step);
     if (step.generation % 50 === 0) {
       console.log(
         "generation " + String(step.generation) + " best " + String(step.bestEver.fitness),
@@ -39,3 +42,7 @@ console.log(
     " evaluations, best " +
     String(out.best.fitness),
 );
+
+// For this repository's golden tests: a hash of the whole run, to the last bit.
+F.addReals(fp, GA.population(ga));
+console.log(F.line(fp));

@@ -6,6 +6,7 @@ import * as Permutation from "genetic/Permutation";
 import * as Problems from "genetic/Problems";
 import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 const tsp = Problems.berlin52;
 const dist = Problems.distanceMatrix(tsp);
@@ -26,7 +27,12 @@ const ga = GA.makeExn({
 });
 
 // Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
-const out = GA.run(ga, [Stop.target(tsp.optimum), Stop.evaluations(200_000)], Progress.reporter());
+const fp = F.make();
+const out = GA.run(
+  ga,
+  [Stop.target(tsp.optimum), Stop.evaluations(200_000)],
+  GA.hooks(Progress.reporter(), F.hooks(fp)),
+);
 const gap = Math.round(((out.best.fitness - tsp.optimum) / tsp.optimum) * 10_000) / 100;
 console.log("stop " + out.stopReason + " at generation " + String(out.generation));
 console.log(
@@ -39,3 +45,7 @@ console.log(
     "%",
 );
 console.log("valid tour " + String(Permutation.isPermutation(out.best.genome)));
+
+// For this repository's golden tests: a hash of the whole run, to the last bit.
+F.addInts(fp, GA.population(ga));
+console.log(F.line(fp));

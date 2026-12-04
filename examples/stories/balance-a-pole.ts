@@ -34,6 +34,7 @@ import * as Progress from "genetic/Progress";
 import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
 import * as V from "../visual/svg.ts";
+import * as F from "../visual/fingerprint.ts";
 
 // ------------------------------------------------------------- the world
 
@@ -153,11 +154,11 @@ function points(dials: Float64Array, test: Test): number {
   return sum;
 }
 
-/** The score: points summed over the four tests, two decimals. Higher is better. */
+/** The score: points summed over the four tests, at full precision (rounded only when printed). Higher is better. */
 function score(dials: Float64Array): number {
   let total = 0;
   for (const test of TESTS) total += points(dials, test);
-  return Math.round(total * 100) / 100;
+  return total;
 }
 
 // ------------------------------------------------------------- the search
@@ -167,7 +168,7 @@ const ga = GA.makeExn({
   fitness: score,
   sense: "maximize",
   populationSize: 50,
-  seed: 7n,
+  seed: 1n,
 });
 
 // ------------------------------------------------------------- the report
@@ -198,15 +199,19 @@ console.log("");
 const report = Progress.reporter();
 const perRound: number[] = [];
 let firstBest: Float64Array = new Float64Array(DIALS);
+// F hashes the whole run to the last bit, for this repository's golden tests.
+const fp = F.make();
 const out = GA.run(ga, [Stop.generations(100)], {
   ...report,
   onStep: (step) => {
     report.onStep(step);
+    F.addStep(fp, step);
     perRound.push(step.bestEver.fitness);
     // bestEver.genome is a private clone the engine never writes again.
     if (step.generation === 0) firstBest = step.bestEver.genome;
   },
 });
+F.addReals(fp, GA.population(ga));
 
 console.log("round   score of the best brain so far");
 for (let g = 0; g < perRound.length; g++) {
@@ -297,9 +302,7 @@ console.log(
     V.groupDigits(BigInt(out.evaluations)) +
     " brains in " +
     String(out.generation) +
-    " rounds; stop reason: " +
-    out.stopReason +
-    ".",
+    " rounds, the limit it was given.",
 );
 console.log("");
 console.log("You could use the same recipe to tune anything you can simulate and score:");
@@ -634,3 +637,4 @@ const html = V.htmlPage(
     ".</p>\n",
 );
 await V.savePictures(html, svg);
+console.log(F.line(fp));

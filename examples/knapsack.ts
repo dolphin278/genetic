@@ -5,6 +5,7 @@ import * as GA from "genetic/GA";
 import * as Problems from "genetic/Problems";
 import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 const k = Problems.knapsackInstance(1n, 100);
 const optimum = Problems.knapsackOptimum(k);
@@ -21,10 +22,12 @@ const ga = GA.makeExn({
 let firstFeasible = -1;
 // Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
 const progress = Progress.reporter();
+const fp = F.make();
 const out = GA.run(ga, [Stop.target(optimum), Stop.evaluations(50_000)], {
   ...progress,
   onStep: (step) => {
     progress.onStep(step);
+    F.addStep(fp, step);
     if (firstFeasible < 0 && step.feasible > 0) firstFeasible = step.generation;
   },
 });
@@ -45,3 +48,7 @@ console.log(
     "% of optimum",
 );
 console.log("stop " + out.stopReason + " after " + String(out.evaluations) + " evaluations");
+
+// For this repository's golden tests: a hash of the whole run, to the last bit.
+F.addBits(fp, last);
+console.log(F.line(fp));

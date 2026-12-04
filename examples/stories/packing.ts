@@ -24,6 +24,7 @@ import * as GA from "genetic/GA";
 import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
 import * as Visual from "../visual/svg.ts";
+import * as F from "../visual/fingerprint.ts";
 
 interface Thing {
   readonly name: string;
@@ -160,10 +161,13 @@ const progress = Progress.reporter({
 });
 const climb: Visual.Point[] = [];
 let firstFit = -1;
+// F hashes the whole run to the last bit, for this repository's golden tests.
+const fp = F.make();
 const out = GA.run(ga, [Stop.stagnation(150), Stop.generations(1_000)], {
   onStart: progress.onStart,
   onStep: (step) => {
     progress.onStep(step);
+    F.addStep(fp, step);
     if (step.bestEver.violation === 0) {
       if (firstFit < 0) firstFit = step.generation;
       climb.push({ x: step.generation, y: step.bestEver.fitness });
@@ -171,6 +175,7 @@ const out = GA.run(ga, [Stop.stagnation(150), Stop.generations(1_000)], {
   },
   onEnd: progress.onEnd,
 });
+F.addBits(fp, GA.population(ga));
 
 const packing = out.best.genome;
 const optimum = bestPossible();
@@ -422,3 +427,4 @@ const html = Visual.htmlPage(
     '<p class="note">Made by examples/stories/packing.ts with the genetic library. Seed 1.</p>\n',
 );
 await Visual.savePictures(html, Visual.svgFile(chart.width, chart.height, chart.body));
+console.log(F.line(fp));

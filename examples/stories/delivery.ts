@@ -29,6 +29,7 @@ import * as Progress from "genetic/Progress";
 import * as Random from "genetic/Random";
 import * as Stop from "genetic/Stop";
 import * as Visual from "../visual/svg.ts";
+import * as F from "../visual/fingerprint.ts";
 
 const NAMES: readonly string[] = [
   "Depot",
@@ -170,10 +171,13 @@ const SNAP_ROUNDS: readonly number[] = [0, 50, 200];
 const snapshots: { readonly round: number; readonly route: Int32Array; readonly length: number }[] =
   [];
 const shrink: Visual.Point[] = [];
+// F hashes the whole run to the last bit, for this repository's golden tests.
+const fp = F.make();
 const out = GA.run(ga, [Stop.stagnation(300), Stop.generations(3_000)], {
   onStart: progress.onStart,
   onStep: (step) => {
     progress.onStep(step);
+    F.addStep(fp, step);
     shrink.push({ x: step.generation, y: Math.round(step.bestEver.fitness / 100) / 10 });
     if (SNAP_ROUNDS.includes(step.generation))
       snapshots.push({
@@ -184,6 +188,7 @@ const out = GA.run(ga, [Stop.stagnation(300), Stop.generations(3_000)], {
   },
   onEnd: progress.onEnd,
 });
+F.addInts(fp, GA.population(ga));
 const final = fromDepot(out.best.genome);
 snapshots.push({ round: out.generation, route: final, length: out.best.fitness });
 
@@ -259,14 +264,23 @@ console.log("- a sightseeing day that fits the most into the fewest kilometres")
 // Pictures (only with --html or --svg)
 // ---------------------------------------------------------------------------
 
-const SCALE = 4; // map units to picture units: a map is 400 x 240
+// Map units to picture units: a page map is 400 x 240; the four maps of the
+// SVG file share a 400-wide picture, so its text stays readable on a phone.
+const PAGE_SCALE = 4;
+const FILE_SCALE = 1.9;
 
-function mapBody(route: Int32Array, dx: number, dy: number, withTips: boolean): string {
+function mapBody(
+  route: Int32Array,
+  dx: number,
+  dy: number,
+  scale: number,
+  withTips: boolean,
+): string {
   let path = "";
   for (let i = 0; i <= N; i++) {
     const p = route[i % N]!;
     path +=
-      (i === 0 ? "M" : "L") + Visual.n1(dx + xs[p]! * SCALE) + " " + Visual.n1(dy + ys[p]! * SCALE);
+      (i === 0 ? "M" : "L") + Visual.n1(dx + xs[p]! * scale) + " " + Visual.n1(dy + ys[p]! * scale);
   }
   let s =
     '<rect class="soft" x="' +
@@ -274,16 +288,16 @@ function mapBody(route: Int32Array, dx: number, dy: number, withTips: boolean): 
     '" y="' +
     String(dy) +
     '" width="' +
-    String(WIDTH * SCALE) +
+    Visual.n1(WIDTH * scale) +
     '" height="' +
-    String(HEIGHT * SCALE) +
+    Visual.n1(HEIGHT * scale) +
     '" rx="6" opacity="0.35"/>\n<path class="line" d="' +
     path +
     '"/>\n';
   for (let i = 0; i < N; i++) {
     const p = route[i]!;
-    const cx = Visual.n1(dx + xs[p]! * SCALE);
-    const cy = Visual.n1(dy + ys[p]! * SCALE);
+    const cx = Visual.n1(dx + xs[p]! * scale);
+    const cy = Visual.n1(dy + ys[p]! * scale);
     const tip = i === 0 ? "Depot (start and finish)" : "stop " + String(i) + ": " + NAMES[p]!;
     s +=
       "<g>" +
@@ -299,7 +313,7 @@ function mapBody(route: Int32Array, dx: number, dy: number, withTips: boolean): 
       '<circle class="' +
       (i === 0 ? "dot2" : "spot") +
       '" r="' +
-      (i === 0 ? "6" : "3.5") +
+      (i === 0 ? Visual.n1(1.5 * scale) : Visual.n1(0.875 * scale)) +
       '" cx="' +
       cx +
       '" cy="' +
@@ -313,23 +327,25 @@ function caption(snap: { readonly round: number; readonly length: number }, last
   return (last ? "Final, round " : "Round ") + String(snap.round) + ": " + km(snap.length);
 }
 
-// The four maps in one SVG file, two by two.
+// The four maps in one SVG file, two by two, 400 wide.
+const MAP_W = WIDTH * FILE_SCALE;
+const MAP_H = HEIGHT * FILE_SCALE;
 let grid = "";
 for (let k = 0; k < snapshots.length; k++) {
   const snap = snapshots[k]!;
-  const dx = 10 + (k % 2) * 410;
-  const dy = 28 + Math.floor(k / 2) * 272;
+  const dx = 5 + (k % 2) * (MAP_W + 10);
+  const dy = 24 + Math.floor(k / 2) * (MAP_H + 30);
   grid +=
-    '<text class="t" font-size="15" x="' +
+    '<text class="t" font-size="14" x="' +
     String(dx) +
     '" y="' +
-    String(dy - 8) +
+    String(dy - 7) +
     '">' +
     Visual.esc(caption(snap, k === snapshots.length - 1)) +
     "</text>\n" +
-    mapBody(snap.route, dx, dy, false);
+    mapBody(snap.route, dx, dy, FILE_SCALE, false);
 }
-const svg = Visual.svgFile(830, 28 + 2 * 272 - 22, grid);
+const svg = Visual.svgFile(400, 24 + 2 * (MAP_H + 30) - 24, grid);
 
 let figures = "";
 for (let k = 0; k < snapshots.length; k++) {
@@ -337,10 +353,10 @@ for (let k = 0; k < snapshots.length; k++) {
   figures +=
     "<figure>" +
     Visual.svgInline(
-      WIDTH * SCALE + 12,
-      HEIGHT * SCALE + 12,
+      WIDTH * PAGE_SCALE + 12,
+      HEIGHT * PAGE_SCALE + 12,
       "Route map, " + caption(snap, k === snapshots.length - 1),
-      mapBody(snap.route, 6, 6, true),
+      mapBody(snap.route, 6, 6, PAGE_SCALE, true),
     ) +
     "<figcaption>" +
     Visual.esc(caption(snap, k === snapshots.length - 1)) +
@@ -394,3 +410,4 @@ const html = Visual.htmlPage(
     '<p class="note">Made by examples/stories/delivery.ts with the genetic library. Seed 40.</p>\n',
 );
 await Visual.savePictures(html, svg);
+console.log(F.line(fp));

@@ -6,6 +6,7 @@ import * as Progress from "genetic/Progress";
 import * as Random from "genetic/Random";
 import * as Representation from "genetic/Representation";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 const TARGET = "hello, world";
 const LENGTH = TARGET.length;
@@ -68,13 +69,19 @@ const ga = GA.makeExn({
 });
 // Progress.reporter() reports the run on stderr; stdout (the .out file) is unchanged.
 const progress = Progress.reporter();
+const fp = F.make();
 const out = GA.run(ga, [Stop.target(LENGTH), Stop.generations(2_000)], {
   ...progress,
   onStep: (step) => {
     progress.onStep(step);
+    F.addStep(fp, step);
     if (step.improved) console.log(String(step.generation) + " " + step.bestEver.genome.join(""));
   },
 });
 console.log(
   out.stopReason + " at generation " + String(out.generation) + ": " + out.best.genome.join(""),
 );
+
+// For this repository's golden tests: a hash of the whole run, to the last bit.
+for (const m of GA.population(ga)) for (const c of m.genome) F.addNumber(fp, c.charCodeAt(0));
+console.log(F.line(fp));

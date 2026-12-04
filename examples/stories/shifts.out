@@ -15,47 +15,46 @@ round it mixes two good rotas shift by shift and makes small random tweaks.
 In the progress lines below, "best" is points of unmet wishes and "breaks
 rules by N" means N must-rules are still broken.
 
-start | seed 3 | 200 per round | minimize | stops at: 300 rounds without gain, or round 2,000
-round 0/2,000 | 0% of budget | 200 scored | best 39 (breaks rules by 11) (found this round)
-round 100/2,000 | 5% of budget | 20,100 scored | best 6 (found in round 86, 14 rounds ago) | no gain in last 10 rounds
-round 200/2,000 | 10% of budget | 40,000 scored | best 6 (found in round 86, 114 rounds ago) | no gain in last 10 rounds
-round 300/2,000 | 15% of budget | 59,900 scored | best 6 (found in round 86, 214 rounds ago) | no gain in last 10 rounds
-stopped: best stopped improving | round 386 | 77,014 scored | best 6 (found in round 86, 300 rounds ago) | seed 3
+start | seed 14 | 200 per round | minimize | stops at: 300 rounds without gain, or round 2,000
+round 0/2,000 | 0% of budget | 200 scored | best 56 (breaks rules by 11) (found this round)
+round 100/2,000 | 5% of budget | 20,100 scored | best 14 (found in round 91, 9 rounds ago) | improved by 1 in last 10 rounds
+round 200/2,000 | 10% of budget | 40,000 scored | best 8 (found in round 135, 65 rounds ago) | no gain in last 10 rounds
+round 300/2,000 | 15% of budget | 59,900 scored | best 0 (found in round 212, 88 rounds ago) | no gain in last 10 rounds
+round 400/2,000 | 20% of budget | 79,800 scored | best 0 (found in round 212, 188 rounds ago) | no gain in last 10 rounds
+round 500/2,000 | 25% of budget | 99,700 scored | best 0 (found in round 212, 288 rounds ago) | no gain in last 10 rounds
+stopped: best stopped improving | round 512 | 102,088 scored | best 0 (found in round 212, 300 rounds ago) | seed 14
 
 Broken must-rules in the best rota so far (a line each time the count changed):
  round  broken
      0      11  ####################
      1       9  ################....
-     2       8  ###############.....
-     3       7  #############.......
-     4       6  ###########.........
-     7       4  #######.............
-    10       3  #####...............
-    17       1  ##..................
-    29       0  ....................
+     3       6  ###########.........
+     6       5  #########...........
+     7       2  ####................
+    16       0  ....................
 
-Final rota: 0 broken must-rules, 6 points of unmet wishes, after scoring 77,014 rotas.
-It looked at 77,014 of them: about one in every 31,896,936,775,431,171,089,322,864.
+Final rota: 0 broken must-rules, 0 points of unmet wishes, after scoring 102,088 rotas.
+It looked at 102,088 of them: about one in every 24,062,678,168,081,030,192,315,562.
 A * marks someone with keys.
 
        morning        midday         evening
-  Mon  Ana* + Hana    Ana* + Chloe   Gus* + Finn
-  Tue  Ema* + Chloe   Gus* + Chloe   Dev* + Finn
-  Wed  Hana + Ana*    Ema* + Ben     Ema* + Ben
-  Thu  Gus* + Chloe   Dev* + Chloe   Dev* + Ema*
-  Fri  Ana* + Chloe   Ben + Ana*     Finn + Ema*
-  Sat  Dev* + Hana    Ana* + Hana    Gus* + Ben
-  Sun  Finn + Dev*    Gus* + Ben     Ben + Ema*
+  Mon  Chloe + Ana*   Hana + Ema*    Finn + Ema*
+  Tue  Ana* + Ben     Dev* + Ben     Finn + Dev*
+  Wed  Ben + Ema*     Ema* + Ben     Hana + Ana*
+  Thu  Gus* + Ben     Gus* + Chloe   Finn + Ana*
+  Fri  Gus* + Chloe   Ana* + Gus*    Ema* + Finn
+  Sat  Chloe + Gus*   Hana + Ana*    Hana + Dev*
+  Sun  Chloe + Ema*   Dev* + Ben     Hana + Dev*
 
 Shifts per person (asked for in brackets; ~ marks a disliked shift they got):
   Ana   ######. 6 (6)
   Ben   ######. 6 (6)
-  Chloe ######. 6 (5)
+  Chloe #####.. 5 (5)
   Dev   #####.. 5 (5)
   Ema   ######. 6 (6)
   Finn  ####... 4 (4)
   Gus   #####.. 5 (5)
-  Hana  ####... 4 (5)
+  Hana  #####.. 5 (5)
 
 You could use this for any 'fill slots with people or things under rules' problem:
 - nurse, call-centre or shop rotas
@@ -63,3 +62,4 @@ You could use this for any 'fill slots with people or things under rules' proble
 - booking meeting rooms or sports pitches for a whole league
 - assigning volunteers to tasks at an event
 - planning which machine runs which job in which hour
+fingerprint d5da504d over 513 rounds

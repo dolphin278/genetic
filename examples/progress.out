@@ -13,3 +13,4 @@ stopped: time limit reached | round 121 | 12,079 scored | best 40166 (found in r
 {"v":1,"type":"end","stopReason":"time","generation":121,"evaluations":12079,"best":40166,"violation":0,"improvedAt":99,"sinceImprovement":22,"seed":"11","elapsedMs":60395,"evalsPerSec":200}
 
 loaded value 40166 of a possible 40906, 0 kg over the limit
+fingerprint 64b59fa5 over 244 rounds

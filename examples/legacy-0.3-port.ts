@@ -8,6 +8,7 @@ import * as RealVector from "genetic/RealVector";
 import * as Representation from "genetic/Representation";
 import * as Selection from "genetic/Selection";
 import * as Stop from "genetic/Stop";
+import * as F from "./visual/fingerprint.ts";
 
 interface Abc {
   a: number;
@@ -43,17 +44,26 @@ const same = (x: Abc, y: Abc): boolean => x.a === y.a && x.b === y.b && x.c === 
 const verdict = Representation.check(rep, same, 1n);
 console.log(verdict[0] ? "representation ok" : "contract broken: " + verdict[1].code);
 
-const port = GA.run(
-  GA.makeExn({
-    representation: rep,
-    fitness: (s) => s.a * s.a + s.b + s.c,
-    sense: "maximize",
-    populationSize: 500,
-    seed: 1n,
-  }),
-  [Stop.generations(1_000)],
-  Progress.reporter(), // 0.3's start/end events are onStart/onEnd; this reports them on stderr
-);
+// F (fingerprint) hashes all three runs to the last bit for this repository's golden tests.
+const fp = F.make();
+function addAbc(population: readonly GA.Scored<Abc>[]): void {
+  for (const m of population) {
+    F.addNumber(fp, m.genome.a);
+    F.addNumber(fp, m.genome.b);
+    F.addNumber(fp, m.genome.c);
+  }
+}
+
+const portGa = GA.makeExn({
+  representation: rep,
+  fitness: (s) => s.a * s.a + s.b + s.c,
+  sense: "maximize",
+  populationSize: 500,
+  seed: 1n,
+});
+// 0.3's start/end events are onStart/onEnd; Progress.reporter() reports them on stderr.
+const port = GA.run(portGa, [Stop.generations(1_000)], GA.hooks(Progress.reporter(), F.hooks(fp)));
+addAbc(GA.population(portGa));
 console.log(
   "0.3 demo: best " +
     String(port.best.fitness) +
@@ -63,32 +73,32 @@ console.log(
 );
 
 // Same problem, no custom code: the real-vector preset.
-const real = GA.run(
-  GA.makeExn({
-    representation: RealVector.makeExn(RealVector.box(3, 0, 1)),
-    fitness: (x) => x[0]! * x[0]! + x[1]! + x[2]!,
-    sense: "maximize",
-    populationSize: 500,
-    seed: 1n,
-  }),
-  [Stop.generations(1_000)],
-  Progress.reporter(),
-);
+const realGa = GA.makeExn({
+  representation: RealVector.makeExn(RealVector.box(3, 0, 1)),
+  fitness: (x) => x[0]! * x[0]! + x[1]! + x[2]!,
+  sense: "maximize",
+  populationSize: 500,
+  seed: 1n,
+});
+const real = GA.run(realGa, [Stop.generations(1_000)], GA.hooks(Progress.reporter(), F.hooks(fp)));
+F.addReals(fp, GA.population(realGa));
 console.log("RealVector preset: best " + String(real.best.fitness));
 
 // Issue #10 shape: minimise, fitness negative everywhere, roulette selection.
+const issue10Ga = GA.makeExn({
+  representation: rep,
+  fitness: (s) => -1 - s.a - s.b - s.c,
+  sense: "minimize",
+  selection: Selection.roulette(),
+  populationSize: 50,
+  seed: 10n,
+});
 const issue10 = GA.run(
-  GA.makeExn({
-    representation: rep,
-    fitness: (s) => -1 - s.a - s.b - s.c,
-    sense: "minimize",
-    selection: Selection.roulette(),
-    populationSize: 50,
-    seed: 10n,
-  }),
+  issue10Ga,
   [Stop.generations(200)],
-  Progress.reporter(),
+  GA.hooks(Progress.reporter(), F.hooks(fp)),
 );
+addAbc(GA.population(issue10Ga));
 console.log(
   "issue #10 input: " +
     issue10.stopReason +
@@ -97,3 +107,4 @@ console.log(
     " best " +
     String(issue10.best.fitness),
 );
+console.log(F.line(fp));

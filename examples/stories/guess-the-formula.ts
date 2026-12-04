@@ -41,6 +41,7 @@ import * as Random from "genetic/Random";
 import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
 import * as V from "../visual/svg.ts";
+import * as F from "../visual/fingerprint.ts";
 
 // e^-x and cos from + - * / only: Math.exp and Math.cos may differ in the last
 // bit between runtimes, and one differing bit would change the whole search.
@@ -173,13 +174,17 @@ console.log("");
 const report = Progress.reporter();
 /** Average miss per reading of the best curve after each round, for the chart. */
 const history: number[] = [];
+// F hashes the whole run to the last bit, for this repository's golden tests.
+const fp = F.make();
 const out = GA.run(ga, [Stop.generations(300)], {
   ...report,
   onStep: (step) => {
     report.onStep(step);
+    F.addStep(fp, step);
     history.push(step.bestEver.fitness / readings.length);
   },
 });
+F.addReals(fp, GA.population(ga));
 const best = out.best.genome;
 
 /** A text chart of 0..PLOT_S seconds: readings as o, the best curve as *, its weight as -. */
@@ -422,3 +427,4 @@ const html = V.htmlPage(
     ".</p>\n",
 );
 await V.savePictures(html, svg);
+console.log(F.line(fp));

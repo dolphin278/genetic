@@ -29,6 +29,7 @@ import * as Progress from "genetic/Progress";
 import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
 import * as V from "../visual/svg.ts";
+import * as F from "../visual/fingerprint.ts";
 
 const SIZE = 32;
 const PIXELS = SIZE * SIZE;
@@ -152,7 +153,7 @@ const ga = GA.makeExn({
   sense: "minimize",
   populationSize: 50,
   replacement: "plus", // keep the best 50 of parents and children together
-  seed: 2026n,
+  seed: 5n,
 });
 
 interface Snapshot {
@@ -234,10 +235,13 @@ const history: number[] = [];
 // The search runs here, after the introduction, so the progress lines on stderr
 // follow the lines that explain them.
 const report = Progress.reporter();
+// F hashes the whole run to the last bit, for this repository's golden tests.
+const fp = F.make();
 const out = GA.run(ga, [Stop.generations(ROUNDS)], {
   ...report,
   onStep: (step) => {
     report.onStep(step);
+    F.addStep(fp, step);
     history.push(likeness(step.bestEver.fitness));
     if (SNAPSHOTS.includes(step.generation)) {
       // bestEver.genome is a private clone the engine never writes again.
@@ -249,6 +253,7 @@ const out = GA.run(ga, [Stop.generations(ROUNDS)], {
     }
   },
 });
+F.addReals(fp, GA.population(ga));
 snapshots.push({ round: out.generation, genome: out.best.genome, diff: out.best.fitness });
 const panels: Panel[] = [{ title: "the picture", img: target }];
 for (const s of snapshots) panels.push({ title: caption(s), img: rendered(s.genome) });
@@ -281,7 +286,7 @@ function grey(v: number): string {
 
 const CELL = 4; // SVG units per pixel: each image is 128 x 128
 const IMG = SIZE * CELL;
-const TILE_H = IMG + 26;
+const TILE_H = IMG + 28;
 
 /** The target as SVG squares, one per non-white pixel. */
 function pixelsSvg(img: Float64Array): string {
@@ -358,8 +363,8 @@ function tile(x: number, title: string, inner: string, id: string): string {
     '" height="' +
     String(IMG - 1) +
     '"/>' +
-    '<text class="t2" font-size="13" x="0" y="' +
-    String(IMG + 18) +
+    '<text class="t2" font-size="14" x="0" y="' +
+    String(IMG + 19) +
     '">' +
     V.esc(title) +
     "</text></g>\n"
@@ -370,19 +375,30 @@ function snapshotTitle(s: Snapshot): string {
   return "round " + V.groupDigits(BigInt(s.round)) + ": " + String(likeness(s.diff)) + "%";
 }
 
-// The SVG file: the picture and every snapshot in one row.
-const GAP = 16;
-let stripBody = tile(0, "the picture", pixelsSvg(target), "s0");
-for (let i = 0; i < snapshots.length; i++) {
-  const s = snapshots[i]!;
-  stripBody += tile(
-    (i + 1) * (IMG + GAP),
-    snapshotTitle(s),
-    circlesSvg(s.genome),
-    "s" + String(i + 1),
-  );
+// The SVG file: the picture and every snapshot, three to a row (about 400
+// wide, so the captions stay readable on a phone); a short last row is centred.
+const GAP = 12;
+const PER_ROW = 3;
+const ROW_W = PER_ROW * (IMG + GAP) - GAP;
+const tiles: { readonly title: string; readonly inner: string }[] = [
+  { title: "the picture", inner: pixelsSvg(target) },
+];
+for (const s of snapshots) tiles.push({ title: snapshotTitle(s), inner: circlesSvg(s.genome) });
+let stripBody = "";
+for (let i = 0; i < tiles.length; i++) {
+  const row = Math.floor(i / PER_ROW);
+  const inRow = Math.min(PER_ROW, tiles.length - row * PER_ROW);
+  const left = (ROW_W - (inRow * (IMG + GAP) - GAP)) / 2;
+  const t = tiles[i]!;
+  stripBody +=
+    '<g transform="translate(0 ' +
+    String(row * (TILE_H + GAP)) +
+    ')">' +
+    tile(left + (i % PER_ROW) * (IMG + GAP), t.title, t.inner, "s" + String(i)) +
+    "</g>\n";
 }
-const svg = V.svgFile((snapshots.length + 1) * (IMG + GAP) - GAP, TILE_H, stripBody);
+const rows = Math.ceil(tiles.length / PER_ROW);
+const svg = V.svgFile(ROW_W, rows * (TILE_H + GAP) - GAP, stripBody);
 
 // The HTML page: the same images in a grid that wraps on narrow screens, and the chart.
 let gallery =
@@ -443,3 +459,4 @@ const html = V.htmlPage(
     ".</p>\n",
 );
 await V.savePictures(html, svg);
+console.log(F.line(fp));
