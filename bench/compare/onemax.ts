@@ -6,6 +6,13 @@
 // each run counts its operator calls and the children it bred, and the report
 // gives time per 10^6 evaluations and per 10^6 children side by side.
 //
+// One scoring function serves every library. It counts each call, keeps the
+// best score seen, and throws BudgetSpent on the call after the budget, so no
+// library scores a genome beyond it and "best" means the same thing for all:
+// the best genome scored within the budget (not a library's own final report,
+// which for some is the last population's best). The run fails unless exactly
+// BUDGET genomes were scored.
+//
 // Operators: genetic v1 uses its own BitString presets (branch-free uniform
 // crossover, geometric-skip flip at 1/L, seeded streams) with crossover rate
 // 0.9 and tournament-2. The other libraries take user-side operators: the
@@ -15,8 +22,10 @@
 //   genetic-v1        mutate calls (every child is mutated once; elitism 0);
 //   genetic-v1-bare   the same run without the counting wrappers (their cost);
 //   genetic-0.3.1     crossover calls (every child goes through crossover);
-//   genetic-js        mutate calls (mutation 1: every child is mutated once);
-//   geneticalgorithm  mutate + crossover calls (one kept child each);
+//   genetic-js        mutate calls (mutation 1: every child is mutated once;
+//                     elitism off, as in genetic-v1, so both breed N children
+//                     per generation after the first);
+//   geneticalgorithm  mutate + crossover calls (one child each);
 //   ga-island         mutate + crossover calls (one child each);
 //   random-search     no breeding: 50 000 random genomes, the floor any GA
 //                     must beat at this budget.
@@ -38,7 +47,7 @@ const BUDGET = smoke ? 1_000 : 50_000;
 const RATE = 1 / L;
 
 let evaluations = 0;
-let counting = true;
+let best = Number.NEGATIVE_INFINITY;
 let crossovers = 0;
 let mutations = 0;
 let children = 0;
@@ -49,10 +58,25 @@ function onesOf(bits: ArrayLike<number>): number {
   return n;
 }
 
-/** The counting wrapper every library calls. */
+/** Thrown by `fitness` when a library asks for a score beyond the budget. */
+class BudgetSpent extends Error {}
+
+/** The scoring function every library calls: counts, scores, tracks the best within the budget. */
 function fitness(bits: ArrayLike<number>): number {
-  if (counting) evaluations++;
-  return onesOf(bits);
+  if (evaluations === BUDGET) throw new BudgetSpent("evaluation budget spent");
+  evaluations++;
+  const f = onesOf(bits);
+  if (f > best) best = f;
+  return f;
+}
+
+/** Runs a library's generation step until the budget is spent, mid-generation if need be. */
+function untilBudget(step: () => void): void {
+  try {
+    while (evaluations < BUDGET) step();
+  } catch (e) {
+    if (!(e instanceof BudgetSpent)) throw e;
+  }
 }
 
 // User-side operators for the libraries that take plain arrays (Math.random:
@@ -77,11 +101,7 @@ function randomBits(): number[] {
   return g;
 }
 
-interface Result {
-  readonly best: number;
-}
-
-function runV1(seed: number, counted: boolean): Result {
+function runV1(seed: number, counted: boolean): void {
   const preset = BitString.makeExn({
     length: L,
     crossover: { kind: "uniform" },
@@ -111,7 +131,7 @@ function runV1(seed: number, counted: boolean): Result {
     elitism: 0, // every generation evaluates N children, like the others
     seed: BigInt(seed),
   });
-  return { best: GA.run(ga, [Stop.evaluations(BUDGET)]).best.fitness };
+  GA.run(ga, [Stop.evaluations(BUDGET)]);
 }
 
 interface GeneticJs {
@@ -123,7 +143,6 @@ interface GeneticJs {
     fitness: (g: number[]) => number;
     mutate: (g: number[]) => number[];
     crossover: (a: number[], b: number[]) => number[][];
-    notification: (pop: number[][], gen: number, stats: { maximum: number }, done: boolean) => void;
     evolve(config: Record<string, unknown>): void;
   };
   Optimize: { Maximize: unknown };
@@ -131,7 +150,7 @@ interface GeneticJs {
   Select2: { Tournament2: unknown };
 }
 
-function runGeneticJs(): Result {
+function runGeneticJs(): void {
   const Genetic = require("genetic-js") as GeneticJs;
   const g = Genetic.create();
   g.optimize = Genetic.Optimize.Maximize;
@@ -186,29 +205,26 @@ function runGeneticJs(): Result {
       x.uniformInto(b, a, new Array<number>(x.L)),
     ];
   };
-  let best = 0;
-  g.notification = function (_pop, _gen, stats, done) {
-    if (done) best = stats.maximum;
-  };
   g.evolve({
     size: N,
     crossover: 0.9,
     mutation: 1, // per child; the operator flips each bit at rate 1/L
     iterations: BUDGET / N, // each iteration evaluates the whole population
-    fittestAlwaysSurvives: true,
+    // Elitism off, as in genetic-v1 (elitism 0): the copied elite is not a
+    // bred child, so with it on genetic-js breeds 49 401 children instead of
+    // 49 900 from the same 50 000 evaluations.
+    fittestAlwaysSurvives: false,
     webWorkers: false,
-    skip: BUDGET, // notify at generation 0 and at the end only: per-generation notifications JSON-serialise the population
+    skip: BUDGET, // no per-generation notifications: they JSON-serialise the population
   });
-  return { best };
 }
 
 type Phenotype = number[];
 interface GeneticAlgorithm {
   evolve(): unknown;
-  best(): Phenotype;
 }
 
-function runGeneticAlgorithm(): Result {
+function runGeneticAlgorithm(): void {
   const make = require("geneticalgorithm") as (o: Record<string, unknown>) => GeneticAlgorithm;
   const ga = make({
     mutationFunction: (g: Phenotype) => {
@@ -216,15 +232,13 @@ function runGeneticAlgorithm(): Result {
       children++;
       return flipInPlace(g);
     },
+    // geneticalgorithm reads only element 0 of the returned array, so the
+    // adapter breeds just that child.
     crossoverFunction: (a: Phenotype, b: Phenotype) => {
       crossovers++;
-      children++; // it keeps the first of the two
-      return [
-        // oxlint-disable-next-line unicorn/no-new-array -- a preallocated genome, as users of these libraries write it
-        uniformInto(a, b, new Array<number>(L)),
-        // oxlint-disable-next-line unicorn/no-new-array -- a preallocated genome, as users of these libraries write it
-        uniformInto(b, a, new Array<number>(L)),
-      ];
+      children++;
+      // oxlint-disable-next-line unicorn/no-new-array -- a preallocated genome, as users of these libraries write it
+      return [uniformInto(a, b, new Array<number>(L))];
     },
     fitnessFunction: fitness,
     // A full random population, like the others (given one genome it fills
@@ -232,19 +246,14 @@ function runGeneticAlgorithm(): Result {
     population: Array.from({ length: N }, randomBits),
     populationSize: N,
   });
-  while (evaluations < BUDGET) ga.evolve();
-  counting = false;
-  return { best: onesOf(ga.best()) };
+  untilBudget(() => ga.evolve());
 }
 
 interface GaIslandModule {
-  GaIsland: new (o: Record<string, unknown>) => {
-    evolve(): void;
-    options: { population: Phenotype[] };
-  };
+  GaIsland: new (o: Record<string, unknown>) => { evolve(): void };
 }
 
-function runGaIsland(): Result {
+function runGaIsland(): void {
   const { GaIsland } = require("ga-island") as GaIslandModule;
   const ga = new GaIsland({
     populationSize: N,
@@ -264,19 +273,15 @@ function runGaIsland(): Result {
     },
     fitness,
   });
-  while (evaluations < BUDGET) ga.evolve();
-  counting = false;
-  let best = 0;
-  for (const p of ga.options.population) best = Math.max(best, onesOf(p));
-  return { best };
+  untilBudget(() => ga.evolve());
 }
 
 interface Task {
-  run(cb: (stats: { maxScore: number }) => void): void;
+  run(cb: () => void): void;
   on(event: "error", cb: (e: unknown) => void): void;
 }
 
-function runGenetic031(): Promise<Result> {
+function runGenetic031(): Promise<void> {
   const { Task } = require("genetic") as {
     Task: new (o: Record<string, unknown>) => Task & { generation: number };
   };
@@ -305,41 +310,38 @@ function runGenetic031(): Promise<Result> {
       },
     });
     t.on("error", reject);
-    t.run((stats) => resolve({ best: stats.maxScore }));
+    t.run(() => resolve());
   });
 }
 
-function runRandomSearch(): Result {
-  let best = 0;
-  while (evaluations < BUDGET) best = Math.max(best, fitness(randomBits()));
-  return { best };
+function runRandomSearch(): void {
+  while (evaluations < BUDGET) fitness(randomBits());
 }
 
 const lib = process.argv[2] ?? "";
 const seed = Number(process.argv[3] ?? "1");
 const t0 = performance.now();
-let r: Result;
 switch (lib) {
   case "genetic-v1":
-    r = runV1(seed, true);
+    runV1(seed, true);
     break;
   case "genetic-v1-bare":
-    r = runV1(seed, false);
+    runV1(seed, false);
     break;
   case "random-search":
-    r = runRandomSearch();
+    runRandomSearch();
     break;
   case "genetic-0.3.1":
-    r = await runGenetic031();
+    await runGenetic031();
     break;
   case "genetic-js":
-    r = runGeneticJs();
+    runGeneticJs();
     break;
   case "geneticalgorithm":
-    r = runGeneticAlgorithm();
+    runGeneticAlgorithm();
     break;
   case "ga-island":
-    r = runGaIsland();
+    runGaIsland();
     break;
   default:
     console.error(
@@ -348,6 +350,8 @@ switch (lib) {
     process.exit(2);
 }
 const ms = performance.now() - t0;
+if (evaluations !== BUDGET)
+  throw new Error(`${lib}: scored ${evaluations} genomes, budget ${BUDGET}`);
 const rss = process.resourceUsage().maxRSS / 1024; // KiB -> MiB
 const row = (metric: string, value: number, unit: string): void =>
   console.log(`compare-onemax,${lib},${seed},${metric},${value},${unit}`);
@@ -360,5 +364,5 @@ if (lib !== "genetic-v1-bare") {
   row("children", children, "count");
   if (children > 0) row("ms_per_1e6_children", (ms / children) * 1e6, "ms");
 }
-row("best", r.best, "ones");
+row("best", best, "ones");
 row("peak_rss", rss, "MiB");
