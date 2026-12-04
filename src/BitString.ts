@@ -31,7 +31,7 @@
  * ```
  */
 
-import { numberType } from "./internal/Check.ts";
+import { arrayLike, numberType, show } from "./internal/Check.ts";
 import { log } from "./internal/DetMath.ts";
 import { chance, float, int, type Rng } from "./Random.ts";
 import type { Representation } from "./Representation.ts";
@@ -214,6 +214,7 @@ export function make(c: BitStringConfig): Result<Representation<Uint8Array>, Con
     crossover,
     mutate,
     validate: (g) => {
+      if (!arrayLike(g)) return `must be a Uint8Array or array of 0/1, got ${show(g)}`;
       if (g.length !== L) return `must have length ${L}, got ${g.length}`;
       for (let i = 0; i < L; i++) {
         const b = g[i]!;

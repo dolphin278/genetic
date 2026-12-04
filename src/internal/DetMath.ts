@@ -222,8 +222,10 @@ export function exp(x: number): number {
 
 /**
  * x^y as `exp(y · log(x))`, for x > 0. Other x follow from that formula
- * (x < 0 gives NaN, x = 0 gives 0 for y > 0). Error grows with |y·log x|:
- * accurate to a few ulp for |y·log x| < 1, deterministic everywhere.
+ * (x < 0 gives NaN, x = 0 gives 0 for y > 0). Error grows with |y·log x|
+ * (the product's rounding error is multiplied by it): accurate to a few ulp
+ * for |y·log x| < 1, 8 ulp at `pow(2, 100)` (|y·log x| ≈ 69), deterministic
+ * everywhere. Not covered by the 2-ulp bound of `log`, `exp` and `cos`.
  */
 export function pow(x: number, y: number): number {
   return exp(y * log(x));

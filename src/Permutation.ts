@@ -35,7 +35,7 @@
  * ```
  */
 
-import { numberType } from "./internal/Check.ts";
+import { arrayLike, numberType, show } from "./internal/Check.ts";
 import { int, type Rng, shuffle } from "./Random.ts";
 import type { Representation } from "./Representation.ts";
 import { type ConfigError, configError, err, ok, orThrow, type Result } from "./Result.ts";
@@ -320,6 +320,7 @@ export function make(c: PermutationConfig): Result<Representation<Int32Array>, C
     crossover,
     mutate,
     validate: (g) => {
+      if (!arrayLike(g)) return `must be an Int32Array or integer array, got ${show(g)}`;
       if (g.length !== n) return `must have length ${n}, got ${g.length}`;
       return isPermutation(g) ? undefined : `must hold each of 0..${n - 1} exactly once`;
     },
@@ -332,13 +333,17 @@ export function makeExn(c: PermutationConfig): Representation<Int32Array> {
   return orThrow(make(c));
 }
 
-/** True when `p` holds each of 0..p.length-1 exactly once. O(n); allocates `Uint8Array(n)`. */
+/**
+ * True when `p` holds each of 0..p.length-1 exactly once. Every element must
+ * be an integer: from JavaScript, `[0, 0.5]` is not a permutation (an
+ * Int32Array would truncate it to `[0, 0]`). O(n); allocates `Uint8Array(n)`.
+ */
 export function isPermutation(p: Int32Array): boolean {
   const n = p.length;
   const seen = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     const v = p[i]!;
-    if (v < 0 || v >= n || seen[v] === 1) return false;
+    if (!Number.isInteger(v) || v < 0 || v >= n || seen[v] === 1) return false;
     seen[v] = 1;
   }
   return true;

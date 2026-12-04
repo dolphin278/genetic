@@ -14,7 +14,10 @@ break it.
   `crypto.getRandomValues`) and reports the value in `Outcome.seed` and
   `GA.seed(ga)`. Store it: it is the replay handle.
 - Same seed + same config + same fitness + same genetic version = same run:
-  every `Step`, the same `Outcome`, the same genomes.
+  every `Step`, the same `Outcome`, the same genomes, except `elapsedMs`.
+  `elapsedMs` (in `Step`, `Outcome` and `RunStart`) reads the engine's
+  `clock`, wall time by default, so it is not part of the replay contract;
+  inject a deterministic `clock` if a record must compare equal as a whole.
 - A new genetic version may change a run. Any such change is listed under
   "Trajectory changes" in `CHANGELOG.md` and needs at least a minor version
   bump. A patch release never changes a seeded run.
@@ -40,6 +43,14 @@ through SplitMix64. Consequences:
   finish in.
 - A generation's draws depend only on the seed, the generation number and
   the population, never on how many draws earlier generations made.
+- The engine's coordinates never collide: with lanes 0 and 1, no two
+  safe-integer generations reach the same sum mod 2^64, so every phase of a
+  run gets its own stream. That is all the construction guarantees. Arbitrary
+  coordinates you pick can alias: `1318876985·0xD1B54A32D192ED03 +
+  189896883·0x8CB92BA72F3D8DD7` is 0 mod 2^64, so `stream(s, 1318876985,
+  189896883)` draws exactly what `stream(s, 0, 0)` draws, for every seed `s`.
+  Distinct sums are hashed through SplitMix64, which makes their streams
+  look unrelated, not provably independent.
 
 You can use the same streams in your own code:
 
@@ -66,9 +77,12 @@ and comparisons, which IEEE 754 and the ECMAScript spec define exactly.
 Gaussian draws, bit-flip skipping, SBX, polynomial mutation and the test
 problems in `genetic/Problems` all use it.
 
-`DetMath` follows fdlibm's algorithms and stays within 2 ulp of `Math.*` on
-normal inputs (`cos` for |x| ≤ 1e6). Outside that it is still deterministic,
-just less accurate. A hash of 10^5 `DetMath` results is checked on every
+`DetMath` follows fdlibm's algorithms; `log`, `exp` and `cos` stay within
+2 ulp of `Math.*` on normal inputs (`cos` for |x| ≤ 1e6). `pow(x, y)` is
+`exp(y·log x)`, so the rounding error of `y·log x` is amplified by its
+magnitude: within a few ulp while |y·log x| < 1 (the small exponents SBX and
+polynomial mutation use), but `pow(2, 100)` is 8 ulp above 2^100. Outside
+these ranges every function is still deterministic, just less accurate. A hash of 10^5 `DetMath` results is checked on every
 target in CI.
 
 ## What breaks determinism

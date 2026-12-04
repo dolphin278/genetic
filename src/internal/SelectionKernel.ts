@@ -383,8 +383,12 @@ function rankPrefix(
 
 /**
  * Windowed roulette prefix sums over rows: w_i = (worstValid - score_i) + δ
- * for valid rows, 0 otherwise. Returns the last row with positive weight, or
- * -1 when no row is valid.
+ * for valid rows, 0 otherwise, with δ = range/n (1 when every valid score
+ * ties). Returns the last row with positive weight, or -1 when no row is
+ * valid. When δ would be subnormal (a range below ~2.2e-308·n, where it
+ * underflows and the proportions collapse) or the weights overflow (a range
+ * near 1.8e308), the same proportions are computed divided by the range,
+ * (worst - s)/range + 1/n, each in [1/n, 1 + 1/n].
  */
 function roulettePrefix(
   score: Float64Array,
@@ -402,31 +406,42 @@ function roulettePrefix(
     }
   }
   if (worstValid === -Infinity) return -1;
-  const window = (worstValid - bestValid) / n;
-  const delta = window > 0 ? window : 1;
+  const range = worstValid - bestValid;
+  const window = range / n;
   let total = 0;
   let last = -1;
-  for (let i = 0; i < n; i++) {
-    const s = score[i]!;
-    if (violation[i] === 0 && s < Infinity) {
-      total += worstValid - s + delta;
-      last = i;
+  if (range === 0 || window >= MIN_NORMAL) {
+    const delta = range === 0 ? 1 : window;
+    for (let i = 0; i < n; i++) {
+      const s = score[i]!;
+      if (violation[i] === 0 && s < Infinity) {
+        total += worstValid - s + delta;
+        last = i;
+      }
+      prefix[i] = total;
     }
-    prefix[i] = total;
+    if (total < Infinity) return last;
   }
-  if (total < Infinity) return last;
-  // A finite score range wider than ~1.8e308 overflows the weights: use the
-  // same proportions divided by the range, (worst - s)/range + 1/n, in [1/n, 1 + 1/n].
-  const half = 0.5 * worstValid - 0.5 * bestValid;
+  // Halving both sides keeps a range above ~1.8e308 finite; halving would
+  // round a subnormal range, so only the overflowing case uses it.
+  const wide = range === Infinity;
+  const top = wide ? 0.5 * worstValid : worstValid;
+  const span = wide ? top - 0.5 * bestValid : range;
   const unit = 1 / n;
   total = 0;
   for (let i = 0; i < n; i++) {
     const s = score[i]!;
-    if (violation[i] === 0 && s < Infinity) total += (0.5 * worstValid - 0.5 * s) / half + unit;
+    if (violation[i] === 0 && s < Infinity) {
+      total += (top - (wide ? 0.5 * s : s)) / span + unit;
+      last = i;
+    }
     prefix[i] = total;
   }
   return last;
 }
+
+/** 2^-1022, the smallest normal double: a window below it has lost precision. */
+const MIN_NORMAL = 2.2250738585072014e-308;
 
 /** Picks positions from a prefix over positions and maps them through `order`. */
 function pickByPosition(

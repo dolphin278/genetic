@@ -151,7 +151,11 @@ export interface Step<G> {
   readonly elapsedMs: number;
   /** Best of the current population; the genome is ENGINE-OWNED and recycled two generations later. */
   readonly best: Scored<G>;
-  /** Best ever (feasibility first); the genome is a private clone never written again. */
+  /**
+   * Best ever (feasibility first); the genome is the caller's clone, never
+   * written by the engine. The engine keeps its own copy, so mutating this
+   * one changes only what later steps report as `bestEver`, never the run.
+   */
   readonly bestEver: Scored<G>;
   /** `bestEver` changed in this step. */
   readonly improved: boolean;
@@ -224,6 +228,7 @@ export type BatchEvaluator<G> = (
 
 /** Why `tell` rejected its input. */
 export type TellErrorCode =
+  | "busy"
   | "no-pending-batch"
   | "length-mismatch"
   | "non-finite"
@@ -232,9 +237,9 @@ export type TellErrorCode =
 /** Why `tell` rejected its input; the engine state is unchanged. */
 export interface TellError {
   readonly code: TellErrorCode;
-  /** Batch index of the bad value; -1 for `no-pending-batch` and `length-mismatch`. */
+  /** Batch index of the bad value; -1 for `busy`, `no-pending-batch` and `length-mismatch`. */
   readonly index: number;
-  /** The bad value; the received length for `length-mismatch`; 0 for `no-pending-batch`. */
+  /** The bad value; the received length for `length-mismatch`; 0 for `busy` and `no-pending-batch`. */
   readonly value: number;
 }
 
@@ -276,8 +281,10 @@ interface State<G> {
   nscore: Float64Array;
   nviol: Float64Array;
   nraw: Float64Array;
-  /** Best-first rows of the current population, valid whenever bestEver is defined. */
-  readonly order: Int32Array;
+  /** Best-first rows of the current population, valid once `told`. */
+  order: Int32Array;
+  /** `tell` orders the incoming population here before committing it (then swaps it with `order`). */
+  stage: Int32Array;
   readonly parents: Int32Array;
   readonly scratch: Scratch;
   readonly batch0: G[];
@@ -291,7 +298,16 @@ interface State<G> {
   bred: boolean;
   gen: number;
   evals: number;
-  bestEver: Scored<G> | undefined;
+  /** A batch has been told: `order`, `best` and `bestScore` describe a population. */
+  told: boolean;
+  /** A run, runAsync or steps round owns the engine: other drivers and `tell` are refused. */
+  busy: boolean;
+  /** The engine's private best-ever (a placeholder until `told`); its genome is never exposed. */
+  best: Scored<G>;
+  /** The best-ever reported in Steps: its genome is the caller's clone. */
+  bestShown: Scored<G>;
+  /** A dead genome the next best-ever is cloned into (the previous private genome). */
+  bestSpare: G;
   bestScore: number;
   errCode: TellErrorCode;
   errIndex: number;
@@ -579,6 +595,10 @@ function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, 
 
   const fitness = config.fitness;
   const evaluate = config.evaluate;
+  // The private best-ever and its spare start as dead clones (replaced by the first tell),
+  // so improving the best never allocates a private genome.
+  const placeholder = scored(rep.clone(pop[0]!, undefined), NaN, Infinity);
+  const bestSpare = rep.clone(pop[0]!, undefined);
   const st: State<G> = {
     rep,
     kind,
@@ -606,6 +626,7 @@ function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, 
     nviol: new Float64Array(rows),
     nraw: new Float64Array(rows),
     order: new Int32Array(rows),
+    stage: new Int32Array(rows),
     parents: new Int32Array(2 * lambda),
     scratch: Sel.scratch(rows),
     batch0,
@@ -618,7 +639,11 @@ function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, 
     bred: false,
     gen: 0,
     evals: 0,
-    bestEver: undefined,
+    told: false,
+    busy: false,
+    best: placeholder,
+    bestShown: placeholder,
+    bestSpare,
     bestScore: Infinity,
     errCode: "no-pending-batch",
     errIndex: -1,
@@ -632,7 +657,8 @@ function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, 
   st.bred = false;
   st.gen = 0;
   st.evals = 0;
-  st.bestEver = undefined;
+  st.told = false;
+  st.busy = false;
   st.bestScore = Infinity;
   return ok(handle<G, K>(st));
 }
@@ -724,10 +750,14 @@ export function fitnessBuffer<G>(ga: Ga<G>): Float64Array {
  * Reports fitness (and optional violation) for the batch `ask` returned, in
  * batch order. Without `violation`, `config.violation` (if set) is applied
  * to the batch, else every member is feasible. Err leaves the state
- * unchanged; its `code` is `no-pending-batch` (no ask since `make` or the
- * last tell), `length-mismatch` (`value` = the length received),
- * `non-finite` (NaN/±Infinity under `nonFinite: "error"`) or
- * `invalid-violation` (not finite and >= 0), with the bad `index`/`value`.
+ * unchanged; its `code` is `busy` (a `run`, `runAsync` or `steps` round
+ * owns the engine and will tell this batch itself), `no-pending-batch` (no
+ * ask since `make` or the last tell), `length-mismatch` (`value` = the
+ * length received), `non-finite` (NaN/±Infinity under `nonFinite: "error"`)
+ * or `invalid-violation` (not finite and >= 0), with the bad `index`/`value`.
+ * Under `nonFinite: "worst"` every NaN is stored as the standard NaN, so
+ * its payload bits never depend on the runtime. A throw from `clone`
+ * (copying a new best-ever) or the clock leaves the state unchanged too.
  * O(N log N); allocates the Step and, when the best improves, one clone.
  */
 export function tell<G>(
@@ -737,21 +767,29 @@ export function tell<G>(
 ): Result<Step<G>, TellError> {
   const st = stateOf(ga);
   const v =
-    violation === undefined && st.phase === AWAIT_TELL
+    violation === undefined && st.phase === AWAIT_TELL && !st.busy
       ? violations(st, st.bred ? st.batchL : st.batch0)
       : violation;
-  const step = tellState(st, fitness, v);
+  const step = tellState(st, fitness, v, false);
   return step === undefined
     ? err({ code: st.errCode, index: st.errIndex, value: st.errValue })
     : ok(step);
 }
 
-/** tell; on failure returns undefined with errCode/errIndex/errValue set. */
+/**
+ * tell; on failure returns undefined with errCode/errIndex/errValue set.
+ * `driver` is true only for the driver that owns the engine (`busy`), so a
+ * public `tell` can never commit scores under a running driver. Stages
+ * everything that can throw (the best-ever clones, the clock) before the
+ * first visible write.
+ */
 function tellState<G>(
   st: State<G>,
   f: Float64Array,
   v: Float64Array | undefined,
+  driver: boolean,
 ): Step<G> | undefined {
+  if (st.busy !== driver) return fail(st, "busy", -1, 0);
   if (st.phase !== AWAIT_TELL) return fail(st, "no-pending-batch", -1, 0);
   const len = st.bred ? st.lambda : st.size;
   if (f.length !== len) return fail(st, "length-mismatch", -1, f.length);
@@ -770,28 +808,59 @@ function tellState<G>(
   }
   const n = st.size;
   const maximize = st.maximize;
-  // Rows the batch occupies.
   const plus = st.plus;
+  const survival = st.bred && plus;
+  // The rows the incoming population occupies; until the commit below they
+  // are dead (offspring rows, the next generation, or generation 0 before
+  // its first tell), so writing them changes nothing visible.
   const offset = !st.bred ? 0 : plus ? n : st.elitism;
   const score = !st.bred || plus ? st.score : st.nscore;
   const viol = !st.bred || plus ? st.viol : st.nviol;
   const raw = !st.bred || plus ? st.raw : st.nraw;
+  const genomes = !st.bred || plus ? st.pop : st.next;
   for (let i = 0; i < len; i++) {
     const x = f[i]!;
     const row = offset + i;
-    raw[row] = x;
+    // x !== x only for NaN: store the standard NaN (Float64Array keeps payload bits).
+    raw[row] = x !== x ? NaN : x;
     score[row] = Number.isFinite(x) ? (maximize ? -x : x) : Infinity;
     viol[row] = v === undefined ? 0 : v[i]!;
   }
-  if (st.bred) {
-    if (plus) survive(st);
-    else swapGenerations(st);
-    st.gen += 1;
+  const stage = st.stage;
+  Sel.order(score, viol, survival ? 2 * n : n, stage, st.scratch, survival);
+  const b = stage[0]!;
+  const bv = viol[b]!;
+  const bs = score[b]!;
+  const prev = st.best;
+  const improved = !st.told || bv < prev.violation || (bv === prev.violation && bs < st.bestScore);
+  const elapsedMs = st.clock() - st.start;
+  let shown = st.bestShown;
+  let best = prev;
+  if (improved) {
+    const rep = st.rep;
+    shown = scored(rep.clone(genomes[b]!, undefined), raw[b]!, bv);
+    best = scored(rep.clone(genomes[b]!, st.bestSpare), raw[b]!, bv);
   }
+  // Commit: nothing below calls user code.
+  if (improved) {
+    st.bestSpare = prev.genome;
+    st.best = best;
+    st.bestShown = shown;
+    st.bestScore = bs;
+  }
+  if (survival) {
+    survive(st);
+    Sel.order(st.score, st.viol, n, st.order, st.scratch);
+  } else {
+    if (st.bred) swapGenerations(st);
+    st.stage = st.order;
+    st.order = stage;
+  }
+  if (st.bred) st.gen += 1;
   st.evals += len;
-  Sel.order(st.score, st.viol, n, st.order, st.scratch);
+  st.told = true;
   st.phase = READY;
-  return summarize(st);
+  return summarize(st, shown, improved, elapsedMs);
 }
 
 function fail<G>(st: State<G>, code: TellErrorCode, index: number, value: number): undefined {
@@ -817,14 +886,14 @@ function swapGenerations<G>(st: State<G>): void {
 }
 
 /**
- * (mu+mu): order all 2N rows, keep the best N in rows 0..N (best-first),
- * losers in N..2N. Ties go to the later row, so an offspring (rows N..2N)
+ * (mu+mu): keep the best N of all 2N rows in rows 0..N (best-first), losers
+ * in N..2N, following `stage` (the order of the 2N rows `tellState` built
+ * with `lateFirst`). Ties go to the later row, so an offspring (rows N..2N)
  * equal to a parent survives and a plateau keeps moving.
  */
 function survive<G>(st: State<G>): void {
   const rows = 2 * st.size;
-  const order = st.order;
-  Sel.order(st.score, st.viol, rows, order, st.scratch, true);
+  const order = st.stage;
   const pop = st.pop;
   const next = st.next;
   const score = st.score;
@@ -843,27 +912,18 @@ function survive<G>(st: State<G>): void {
   swapGenerations(st);
 }
 
-/** Updates bestEver and builds the Step for the current population (order already computed). */
-function summarize<G>(st: State<G>): Step<G> {
+/** The Step for the committed population (order already computed). Calls no user code. */
+function summarize<G>(
+  st: State<G>,
+  bestEver: Scored<G>,
+  improved: boolean,
+  elapsedMs: number,
+): Step<G> {
   const n = st.size;
   const pop = st.pop;
-  const score = st.score;
   const viol = st.viol;
   const raw = st.raw;
   const b = st.order[0]!;
-  const bv = viol[b]!;
-  const bs = score[b]!;
-  const prev = st.bestEver;
-  let bestEver: Scored<G>;
-  let improved = false;
-  if (prev === undefined || bv < prev.violation || (bv === prev.violation && bs < st.bestScore)) {
-    bestEver = scored(st.rep.clone(pop[b]!, undefined), raw[b]!, bv);
-    st.bestEver = bestEver;
-    st.bestScore = bs;
-    improved = true;
-  } else {
-    bestEver = prev;
-  }
   let count = 0;
   let worst = NaN;
   let feasible = 0;
@@ -883,11 +943,11 @@ function summarize<G>(st: State<G>): Step<G> {
   let mean = NaN;
   let stdev = NaN;
   if (count > 0) {
-    welford(raw, viol, n, 1);
+    spread(raw, viol, n, 1);
     // Finite values near ±1.8e308 overflow the differences; rerun on values
     // scaled by an exact power of two (results identical when nothing overflows).
     if (!(Number.isFinite(moments[0]!) && Number.isFinite(moments[1]!))) {
-      welford(raw, viol, n, SCALE_DOWN);
+      spread(raw, viol, n, SCALE_DOWN);
     }
     mean = moments[0]!;
     stdev = moments[1]!;
@@ -895,8 +955,8 @@ function summarize<G>(st: State<G>): Step<G> {
   return {
     generation: st.gen,
     evaluations: st.evals,
-    elapsedMs: st.clock() - st.start,
-    best: scored(pop[b]!, raw[b]!, bv),
+    elapsedMs,
+    best: scored(pop[b]!, raw[b]!, viol[b]!),
     bestEver,
     improved,
     mean,
@@ -907,29 +967,54 @@ function summarize<G>(st: State<G>): Step<G> {
   };
 }
 
-/** 2^-600: values <= 2^1024 shrink to <= 2^424, so squared differences summed over 2^30 rows stay finite. */
+/** 2^-600: values <= 2^1024 shrink to <= 2^424, so differences of them stay finite. */
 const SCALE_DOWN = 2.409919865102884e-181; // exactly 2^-600
 const SCALE_UP = 4.149515568880993e180; // exactly 2^600
-/** [mean, population stdev] written by `welford` (module scratch, no allocation per step). */
+/** [mean, population stdev] written by `spread` (module scratch, no allocation per step). */
 const moments = new Float64Array(2);
 
-/** Welford over valid rows of x·scale; writes the unscaled mean and stdev into `moments`. */
-function welford(raw: Float64Array, viol: Float64Array, n: number, scale: number): void {
+/**
+ * Mean and population stdev over valid rows of x·scale, written unscaled
+ * into `moments`. Shifted two-pass: deviations are taken from the first
+ * valid value k (so a large common offset cancels exactly instead of
+ * rounding the mean), centred on their mean, then divided by the largest
+ * centred deviation before squaring (so neither tiny values underflow nor
+ * large ones overflow). Uses only +, −, ×, ÷ and sqrt, all correctly rounded.
+ */
+function spread(raw: Float64Array, viol: Float64Array, n: number, scale: number): void {
   let count = 0;
-  let mean = 0;
-  let m2 = 0;
+  let k = 0;
+  let sum = 0;
   for (let i = 0; i < n; i++) {
     const x = raw[i]! * scale;
     if (viol[i] === 0 && Number.isFinite(x)) {
+      if (count === 0) k = x;
       count++;
-      const d = x - mean;
-      mean += d / count;
-      m2 += d * (x - mean);
+      sum += x - k;
+    }
+  }
+  const md = sum / count;
+  let big = 0;
+  for (let i = 0; i < n; i++) {
+    const x = raw[i]! * scale;
+    if (viol[i] === 0 && Number.isFinite(x)) {
+      const a = Math.abs(x - k - md);
+      if (a > big) big = a;
+    }
+  }
+  let ss = 0;
+  if (big > 0) {
+    for (let i = 0; i < n; i++) {
+      const x = raw[i]! * scale;
+      if (viol[i] === 0 && Number.isFinite(x)) {
+        const t = (x - k - md) / big;
+        ss += t * t;
+      }
     }
   }
   const up = scale === 1 ? 1 : SCALE_UP;
-  moments[0] = mean * up;
-  moments[1] = Math.sqrt(m2 / count) * up;
+  moments[0] = (k + md) * up;
+  moments[1] = big * Math.sqrt(ss / count) * up;
 }
 
 // ---------------------------------------------------------------------------
@@ -945,8 +1030,13 @@ interface Tracker {
   primed: boolean;
 }
 
-/** Validates `until` (non-empty, every entry a valid Stop) and starts its bookkeeping. */
-function tracker(until: readonly Stop[], fn: string): Tracker {
+/**
+ * Validates `until` (non-empty, every entry a valid Stop) and starts its
+ * bookkeeping on a copy, so changing the caller's list mid-run (say in
+ * `onStart`) cannot disable a stop.
+ */
+function tracker(stops: readonly Stop[], fn: string): Tracker {
+  const until = stops.slice();
   if (until.length === 0) {
     throw new RangeError(`GA.${fn}: until must list at least one Stop (an empty list never stops)`);
   }
@@ -988,7 +1078,7 @@ function met<G>(st: State<G>, s: Stop, best: Scored<G>): boolean {
 /** The first Stop in list order that fires after `step`, or undefined. */
 function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefined {
   const until = t.until;
-  const best = step.bestEver;
+  const best = st.best;
   const bs = st.bestScore;
   const first = !t.primed;
   t.primed = true;
@@ -997,10 +1087,12 @@ function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefin
     // Every entry passed `stopProblem` in `tracker`, so the kind is one of the five.
     if (s.kind === "stagnation") {
       const rv = t.refViol[i]!;
+      // The gain itself is compared: `bs < ref - epsilon` would round the
+      // threshold onto `bs` and miss a gain just above epsilon.
       if (
         first ||
         best.violation < rv ||
-        (best.violation === rv && bs < t.refScore[i]! - s.epsilon)
+        (best.violation === rv && t.refScore[i]! - bs > s.epsilon)
       ) {
         t.refViol[i] = best.violation;
         t.refScore[i] = bs;
@@ -1024,12 +1116,11 @@ function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefin
  * in list order, or undefined (also for an engine never told).
  */
 function resumed<G>(st: State<G>, t: Tracker): Outcome<G> | undefined {
-  const best = st.bestEver;
-  if (best === undefined) return undefined;
+  if (!st.told) return undefined;
   const until = t.until;
   for (let i = 0; i < until.length; i++) {
     const s = until[i]!;
-    if (met(st, s, best)) return outcome(st, best, s.kind);
+    if (met(st, s, st.best)) return outcome(st, s.kind);
   }
   return undefined;
 }
@@ -1046,7 +1137,9 @@ function runStart<G>(st: State<G>, until: readonly Stop[]): RunStart {
   };
 }
 
-function outcome<G>(st: State<G>, best: Scored<G>, reason: StopReason): Outcome<G> {
+/** The call's Outcome from the engine's private best-ever (never a Step's, which the caller may have changed). */
+function outcome<G>(st: State<G>, reason: StopReason): Outcome<G> {
+  const best = st.best;
   return {
     best: scored(st.rep.clone(best.genome, undefined), best.fitness, best.violation),
     stopReason: reason,
@@ -1083,10 +1176,10 @@ function violations<G>(st: State<G>, batch: G[]): Float64Array | undefined {
   return v;
 }
 
-/** tellState or the RangeError the drivers throw. */
+/** tellState for the driver that owns the engine, or the RangeError the drivers throw. */
 function tellOrThrow<G>(st: State<G>, f: Float64Array, v: Float64Array | undefined): Step<G> {
   const gen = st.bred ? st.gen + 1 : 0;
-  const step = tellState(st, f, v);
+  const step = tellState(st, f, v, true);
   if (step !== undefined) return step;
   const code = st.errCode;
   const index = st.errIndex;
@@ -1097,6 +1190,22 @@ function tellOrThrow<G>(st: State<G>, f: Float64Array, v: Float64Array | undefin
     `${what} returned ${value} for batch index ${index} at generation ${gen} (${code})`,
     { cause: { code, generation: gen, index, value } },
   );
+}
+
+/**
+ * Makes the calling driver the engine's only owner, or throws `RangeError`
+ * (cause `{ code: "busy" }`) while another run, runAsync or steps round
+ * owns it: two drivers interleaving on one engine would tell scores to
+ * genomes they were not computed for. The owner clears `busy` in `finally`.
+ */
+function claim<G>(st: State<G>, fn: string): void {
+  if (st.busy) {
+    throw new RangeError(
+      `GA.${fn}: the engine is busy: another run, runAsync or steps round owns it until it settles`,
+      { cause: { code: "busy" } },
+    );
+  }
+  st.busy = true;
 }
 
 /** One ask → evaluate → tell round with the sync fitness. */
@@ -1134,11 +1243,13 @@ export function run<G>(
   const onEnd = options === undefined ? undefined : options.onEnd;
   const onError = options === undefined ? undefined : options.onError;
   const seen: AbortSeen = { aborted: false, reason: undefined };
-  const unwatch = watch(signal, seen);
+  claim(st, "run");
+  let unwatch = noop;
   // The loop stays inline: a helper's untyped parameters would put it in scriptc's dynamic
   // tier when a program compiles the installed .js (scripts/smoke/consumer.sh).
   let out: Outcome<G> | undefined;
   try {
+    unwatch = watch(signal, seen);
     try {
       if (onStart !== undefined) onStart(runStart(st, until));
       out = resumed(st, t);
@@ -1149,11 +1260,11 @@ export function run<G>(
         }
         const step = round(st, fitness);
         if (onStep !== undefined && stops(onStep(step))) {
-          out = outcome(st, step.bestEver, "hook");
+          out = outcome(st, "hook");
           break;
         }
         const reason = fired(st, t, step);
-        if (reason !== undefined) out = outcome(st, step.bestEver, reason);
+        if (reason !== undefined) out = outcome(st, reason);
       }
     } catch (e) {
       if (onError !== undefined) onError(e);
@@ -1161,6 +1272,7 @@ export function run<G>(
     }
   } finally {
     unwatch();
+    st.busy = false;
   }
   if (onEnd !== undefined) onEnd(out);
   return out;
@@ -1178,13 +1290,18 @@ function stops(r: void | "stop"): boolean {
 /**
  * Combines hook sets into one: each combined hook calls the hooks of every
  * set that has one, in argument order. The genome type comes from where the
- * result goes (`NoInfer`), not from a `Progress.reporter()` argument, which
- * fits every genome type and would otherwise pin it to unknown. The combined `onStep` returns
- * `"stop"` when any of them did (all of them still see the step). A throw
- * propagates at once, skipping the later sets. Signals are not combined:
- * pass `signal` next to the result. Allocates one record of four closures.
+ * result goes when that fixes it (inline hooks in `GA.run(ga, until,
+ * GA.hooks(Progress.reporter(), { onStep: (s) => ... }))` see `ga`'s genome,
+ * not the reporter's `unknown`); otherwise from typed sets
+ * (`GA.hooks(Progress.reporter(), myHooks)` is a `RunHooks` of `myHooks`'s
+ * genome). The combined `onStep` returns `"stop"` when any of them did (all
+ * of them still see the step). A throw propagates at once, skipping the
+ * later sets. Signals are not combined: pass `signal` next to the result.
+ * Allocates one record of four closures.
  */
-export function hooks<G>(...sets: readonly RunHooks<NoInfer<G>>[]): RunHooks<G> {
+export function hooks<G>(...sets: readonly RunHooks<NoInfer<G>>[]): RunHooks<G>;
+export function hooks<G>(...sets: readonly RunHooks<G>[]): RunHooks<G>;
+export function hooks<G>(...sets: readonly RunHooks<G>[]): RunHooks<G> {
   return {
     onStart: (start: RunStart): void => {
       for (let i = 0; i < sets.length; i++) {
@@ -1219,7 +1336,11 @@ export function hooks<G>(...sets: readonly RunHooks<NoInfer<G>>[]): RunHooks<G> 
  * `run` as a generator on a sync engine: yields each Step, returns the
  * Outcome. Validates `until` and the engine kind at call time. A resumed
  * engine whose generations, evaluations or target stop already holds
- * returns at once, yielding nothing.
+ * returns at once, yielding nothing. Each round (ask → fitness → tell) owns
+ * the engine while it runs; between yields the engine is free, so another
+ * driver may advance it and the generator continues from there. A round
+ * started while a `run`/`runAsync` owns the engine throws `RangeError`
+ * (cause `{ code: "busy" }`).
  */
 export function steps<G>(
   ga: Ga<G, "sync">,
@@ -1239,10 +1360,16 @@ function* stepping<G>(
   const done = resumed(st, t);
   if (done !== undefined) return done;
   for (;;) {
-    const step = round(st, fitness);
+    claim(st, "steps");
+    let step: Step<G>;
+    try {
+      step = round(st, fitness);
+    } finally {
+      st.busy = false;
+    }
     yield step;
     const reason = fired(st, t, step);
-    if (reason !== undefined) return outcome(st, step.bestEver, reason);
+    if (reason !== undefined) return outcome(st, reason);
   }
 }
 
@@ -1271,9 +1398,12 @@ export async function runAsync<G>(
   const onError = options === undefined ? undefined : options.onError;
   // The loop reads a typed flag, not `signal.aborted` (see signalOf below).
   const seen: AbortSeen = { aborted: false, reason: undefined };
-  const unwatch = watch(signal, seen);
+  // Owned across every await: a second driver or a public tell meanwhile is refused.
+  claim(st, "runAsync");
+  let unwatch = noop;
   let out: Outcome<G> | undefined;
   try {
+    unwatch = watch(signal, seen);
     try {
       if (onStart !== undefined) onStart(runStart(st, until));
       out = resumed(st, t);
@@ -1284,6 +1414,11 @@ export async function runAsync<G>(
           break;
         }
         const batch = askState(st);
+        // Breeding runs user operators, which may have aborted the signal.
+        if (seen.aborted) {
+          out = aborted(st, seen);
+          break;
+        }
         const buf = st.bred ? st.fitL : st.fit0;
         const ctrl = new AbortController();
         const unlink = link(signal, ctrl);
@@ -1301,11 +1436,11 @@ export async function runAsync<G>(
         }
         const step = tellOrThrow(st, buf, violations(st, batch));
         if (onStep !== undefined && stops(onStep(step))) {
-          out = outcome(st, step.bestEver, "hook");
+          out = outcome(st, "hook");
           break;
         }
         const reason = fired(st, t, step);
-        if (reason !== undefined) out = outcome(st, step.bestEver, reason);
+        if (reason !== undefined) out = outcome(st, reason);
       }
     } catch (e) {
       if (onError !== undefined) onError(e);
@@ -1313,6 +1448,7 @@ export async function runAsync<G>(
     }
   } finally {
     unwatch();
+    st.busy = false;
   }
   if (onEnd !== undefined) onEnd(out);
   return out;
@@ -1352,9 +1488,18 @@ function watch(signal: AbortSignal | undefined, seen: AbortSeen): () => void {
 
 function noop(): void {}
 
-/** Forwards an abort of `outer` to `inner`; returns the function that removes the link. */
+/**
+ * Forwards an abort of `outer` to `inner`, at once when `outer` has already
+ * aborted (an evaluator never sees a live signal for an aborted run); returns
+ * the function that removes the link.
+ */
 function link(outer: AbortSignal | undefined, inner: AbortController): () => void {
   if (outer === undefined) return noop;
+  if (outer.aborted) {
+    const reason: unknown = outer.reason;
+    inner.abort(reason);
+    return noop;
+  }
   const forward = (): void => {
     const reason: unknown = outer.reason;
     inner.abort(reason);
@@ -1364,9 +1509,8 @@ function link(outer: AbortSignal | undefined, inner: AbortController): () => voi
 }
 
 function aborted<G>(st: State<G>, seen: AbortSeen): Outcome<G> {
-  const best = st.bestEver;
-  if (best === undefined) throw seen.reason;
-  return outcome(st, best, "aborted");
+  if (!st.told) throw seen.reason;
+  return outcome(st, "aborted");
 }
 
 // ---------------------------------------------------------------------------
@@ -1380,7 +1524,7 @@ function aborted<G>(st: State<G>, seen: AbortSeen): Outcome<G> {
 export function population<G>(ga: Ga<G>): readonly Scored<G>[] {
   const st = stateOf(ga);
   const out: Scored<G>[] = [];
-  if (st.bestEver === undefined) return out;
+  if (!st.told) return out;
   for (let r = 0; r < st.size; r++) {
     const o = st.order[r]!;
     out.push(scored(st.pop[o]!, st.raw[o]!, st.viol[o]!));

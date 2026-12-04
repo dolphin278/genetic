@@ -52,3 +52,24 @@ export function numberType(value: number, path: string): ConfigError | undefined
   if (typeof v === "number") return undefined;
   return configError("invalid-type", path, `${path} must be a number, got ${show(v)}`);
 }
+
+/**
+ * Whether `value` is array-like: an object with a numeric `length` (an
+ * array or a typed array). Representations check a JavaScript genome or
+ * bounds container with it before reading `length`, so `null` or a number
+ * gets a ConfigError instead of a `TypeError`.
+ */
+export function arrayLike(value: unknown): boolean {
+  if (typeof value !== "object" || value === null || !("length" in value)) return false;
+  return typeof value.length === "number";
+}
+
+/** `invalid-type` unless `value` is array-like (see `arrayLike`). */
+export function arrayType(value: unknown, path: string): ConfigError | undefined {
+  if (arrayLike(value)) return undefined;
+  return configError(
+    "invalid-type",
+    path,
+    `${path} must be an array of numbers, got ${show(value)}`,
+  );
+}

@@ -7,7 +7,7 @@
  *
  * Internal design: an `Rng` is a xoshiro256** state (eight int32 fields under
  * private symbols, `internal/RngCore`), seeded by SplitMix64. `stream(seed,
- * generation, lane)` derives an independent state per (generation, lane) from
+ * generation, lane)` derives a separate state per (generation, lane) from
  * a bigint hash, so the engine never stores an RNG cursor. bigint appears
  * only in `make`, `stream` and `entropySeed`, never per draw.
  *
@@ -73,11 +73,13 @@ function mix64(z: bigint): bigint {
 const STREAM_OFFSET = 0x9e37_79b9_7f4a_7c15n;
 
 /**
- * The independent stream for (seed, generation, lane):
+ * The stream for (seed, generation, lane):
  * `make(mix64((mix64(seed mod 2^64) + generation·0xD1B54A32D192ED03 +
  * lane·0x8CB92BA72F3D8DD7 + 0x9E3779B97F4A7C15) mod 2^64))`. The added odd
  * constant keeps every stream apart from `make(s)` for small seeds (without
- * it `stream(0n, 0, 0)` would equal `make(0n)`). Throws `RangeError` for a negative
+ * it `stream(0n, 0, 0)` would equal `make(0n)`). Coordinates with lane 0 or
+ * 1 never share a stream; others can: `stream(s, 1318876985, 189896883)`
+ * equals `stream(s, 0, 0)` for every s (the weighted sum is 0 mod 2^64). Throws `RangeError` for a negative
  * seed, or a generation or lane that is not a non-negative safe integer.
  * O(1) bigint work per call; allocates one state.
  */

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Consumer check (spec §11 "consumer", probe P3): installs the packed tarball
 # into a fresh project, type-checks every example against it under the strict
-# consumer flags, runs each on node, and builds examples/quickstart.ts with scriptc
-# from the installed package, diffing every output against its golden `.out`.
+# consumer flags, runs each on node and builds each with scriptc from the installed
+# package, diffing every output against its golden `.out`.
 # Usage: scripts/smoke/consumer.sh   (exit 0 = all pass). Needs network for npm.
 # Env: KEEP=1 keeps the temp project and prints its path.
 set -eu -o pipefail
@@ -22,8 +22,9 @@ cat >package.json <<JSON
 { "name": "genetic-consumer", "private": true, "type": "module" }
 JSON
 npm install --silent --no-audit --no-fund "./$tarball" "typescript@$TS_VERSION" "@types/node@$TYPES_NODE_VERSION" "scriptc@$SCRIPTC_VERSION" >/dev/null
-mkdir -p examples/visual
+mkdir -p examples/visual examples/stories
 cp "$ROOT"/examples/*.ts "$ROOT"/examples/*.out examples/
+cp "$ROOT"/examples/stories/*.ts "$ROOT"/examples/stories/*.out examples/stories/
 cp "$ROOT"/examples/visual/*.ts examples/visual/
 cat >tsconfig.json <<'JSON'
 {
@@ -35,13 +36,13 @@ cat >tsconfig.json <<'JSON'
     "allowUnreachableCode": false, "erasableSyntaxOnly": true, "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true, "skipLibCheck": false, "noEmit": true, "types": ["node"]
   },
-  "include": ["examples/*.ts"]
+  "include": ["examples/*.ts", "examples/stories/*.ts"]
 }
 JSON
 npx tsc -p tsconfig.json
-echo "ok   consumer typecheck examples/*.ts"
+echo "ok   consumer typecheck examples/*.ts examples/stories/*.ts"
 rc=0
-for f in examples/*.ts; do
+for f in examples/*.ts examples/stories/*.ts; do
   # Progress reports go to stderr; keep them out of the log unless the run fails.
   if node "$f" 2>"${f%.ts}.stderr" | diff -u "${f%.ts}.out" -; then
     echo "ok   consumer node $f"
@@ -49,13 +50,19 @@ for f in examples/*.ts; do
     echo "FAIL consumer node $f"; tail -n 5 "${f%.ts}.stderr"; rc=1
   fi
 done
-if npx scriptc build examples/quickstart.ts -o quickstart >scriptc.log 2>&1 && ./quickstart 2>quickstart.stderr | diff -u examples/quickstart.out -; then
-  echo "ok   consumer scriptc examples/quickstart.ts"
-else
-  echo "FAIL consumer scriptc examples/quickstart.ts"; tail -n 20 scriptc.log; tail -n 5 quickstart.stderr 2>/dev/null; rc=1
-fi
+# Every example also compiles natively from the installed package (the scriptc
+# support the README advertises), so no example may rely on the source build.
+scriptc="$(npm root)/.bin/scriptc"
+for f in examples/*.ts examples/stories/*.ts; do
+  bin="${f%.ts}.bin"
+  if "$scriptc" build "$f" -o "$bin" >"${f%.ts}.scriptc.log" 2>&1 && "$bin" 2>"${f%.ts}.native.stderr" | diff -u "${f%.ts}.out" -; then
+    echo "ok   consumer scriptc $f"
+  else
+    echo "FAIL consumer scriptc $f"; tail -n 20 "${f%.ts}.scriptc.log"; tail -n 5 "${f%.ts}.native.stderr" 2>/dev/null; rc=1
+  fi
+done
 # Report, not a gate: the installed .js compiles largely in scriptc's dynamic
 # tier (docs/runtimes.md#scriptc); a change in this count is worth a look.
-dyn="$(npx scriptc coverage examples/quickstart.ts 2>&1 | sed -n 's/^ *in dynamic tier *\([0-9]*\).*/\1/p')"
+dyn="$("$scriptc" coverage examples/quickstart.ts 2>&1 | sed -n 's/^ *in dynamic tier *\([0-9]*\).*/\1/p')"
 echo "info consumer scriptc examples/quickstart.ts: ${dyn:-?} dynamic-tier statements (source build: see run.sh scriptc)"
 exit "$rc"

@@ -32,7 +32,7 @@
  * ```
  */
 
-import { numberType } from "./internal/Check.ts";
+import { arrayLike, arrayType, numberType, show } from "./internal/Check.ts";
 import { pow } from "./internal/DetMath.ts";
 import { chance, float, gaussian as normal, type Rng } from "./Random.ts";
 import type { Representation } from "./Representation.ts";
@@ -197,8 +197,12 @@ function sbx(b: Bounds, eta: number): Cross {
       let c2 = y2;
       // Both parents clamped to the same bound: nothing to spread.
       if (dy > 0) {
-        c1 = 0.5 * (y1 + y2 - betaQ(1 + (2 * (y1 - l)) / dy, u, e1, inv) * dy);
-        c2 = 0.5 * (y1 + y2 + betaQ(1 + (2 * (h - y2)) / dy, u, e1, inv) * dy);
+        // Midpoint and half-spread apart: y1 + y2 overflows near ±1.8e308. Halving is
+        // exact, so for every other input this equals Deb's 0.5·(y1 + y2 ∓ β·dy) bit for bit.
+        const mid = 0.5 * y1 + 0.5 * y2;
+        const half = 0.5 * dy;
+        c1 = mid - betaQ(1 + (2 * (y1 - l)) / dy, u, e1, inv) * half;
+        c2 = mid + betaQ(1 + (2 * (h - y2)) / dy, u, e1, inv) * half;
       }
       c1 = clampTo(c1, l, h);
       c2 = clampTo(c2, l, h);
@@ -238,6 +242,8 @@ function uniform(b: Bounds): Cross {
 }
 
 function bounds(c: RealVectorConfig): Result<Bounds, ConfigError> {
+  const shapeErr = arrayType(c.lower, "lower") ?? arrayType(c.upper, "upper");
+  if (shapeErr !== undefined) return err(shapeErr);
   const d = c.lower.length;
   if (d === 0)
     return err(configError("empty", "lower", "lower must have at least 1 element, got 0"));
@@ -403,9 +409,12 @@ export function make(c: RealVectorConfig): Result<Representation<Float64Array>, 
     crossover,
     mutate,
     validate: (g) => {
+      if (!arrayLike(g)) return `must be a Float64Array or number array, got ${show(g)}`;
       if (g.length !== d) return `must have length ${d}, got ${g.length}`;
       for (let i = 0; i < d; i++) {
         const gene = g[i]!;
+        // A JavaScript `true` or "0.5" would pass the range test and be coerced on clone.
+        if (typeof gene !== "number") return `gene ${i} must be a number, got ${show(gene)}`;
         if (!(gene >= lo[i]! && gene <= hi[i]!)) {
           return `gene ${i} must be in [${lo[i]!}, ${hi[i]!}], got ${gene}`;
         }
