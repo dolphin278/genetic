@@ -4,6 +4,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Random from "../../Random.ts";
+import { chiSquareCritical } from "./chiSquare.ts";
 import * as Selection from "../../Selection.ts";
 import * as Kernel from "../../internal/SelectionKernel.ts";
 
@@ -12,13 +13,6 @@ const seed =
     ? Random.entropySeed()
     : BigInt(process.env["GENETIC_SEED"]);
 const replay = `GENETIC_SEED=${seed} npm run test:stat`;
-const Z = 4.753424308822899; // upper 1e-6 quantile of N(0, 1)
-
-/** Upper alpha = 1e-6 critical value of chi-square with `df` degrees (Wilson–Hilferty). */
-function chiSquareCritical(df: number): number {
-  const a = 2 / (9 * df);
-  return df * (1 - a + Z * Math.sqrt(a)) ** 3;
-}
 
 /** Pearson chi-square of `counts` against probabilities `p` (cells with p = 0 must be empty). */
 function chiSquare(counts: Float64Array, p: readonly number[], total: number): number {

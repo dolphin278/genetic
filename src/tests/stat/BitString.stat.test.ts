@@ -8,21 +8,15 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as BitString from "../../BitString.ts";
 import * as Random from "../../Random.ts";
+import { chiSquareCritical } from "./chiSquare.ts";
 
 const seed =
   process.env["GENETIC_SEED"] === undefined
     ? Random.entropySeed()
     : BigInt(process.env["GENETIC_SEED"]);
 const replay = `GENETIC_SEED=${seed} npm run test:stat`;
-const Z = 4.753424308822899; // upper 1e-6 quantile of N(0, 1)
 /** Two-sided |z| bound for alpha = 1e-6 split over 6 genes: the upper 1e-6/12 quantile of N(0, 1). */
 const Z2_6 = 5.233126417873693;
-
-/** Upper alpha = 1e-6 critical value of chi-square with `df` degrees (Wilson–Hilferty). */
-function chiSquareCritical(df: number): number {
-  const a = 2 / (9 * df);
-  return df * (1 - a + Z * Math.sqrt(a)) ** 3;
-}
 
 /** Binomial(n, p) pmf for k = 0..n, by the recurrence (no factorials). */
 function binomialPmf(n: number, p: number): Float64Array {

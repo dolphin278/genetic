@@ -651,7 +651,7 @@ describe("GA review regressions", () => {
     }
   });
 
-  it("Stop boundaries fire at equality: evaluations == n, elapsedMs == ms, maximize target == best (catches > for >=)", () => {
+  it("Stop boundaries fire at equality: evaluations == n, elapsedMs == ms, maximize and minimize target == best (catches > for >=, < for <=)", () => {
     const e = reason([Stop.evaluations(19), Stop.generations(50)]); // 10 + 9
     assert.equal(e.stopReason, "evaluations");
     assert.equal(e.evaluations, 19);
@@ -664,6 +664,12 @@ describe("GA review regressions", () => {
     const tg = reason([Stop.target(5), Stop.generations(3)], { fitness: () => 5 });
     assert.equal(tg.stopReason, "target");
     assert.equal(tg.generation, 0);
+    const tmin = reason([Stop.target(5), Stop.generations(3)], {
+      sense: "minimize",
+      fitness: () => 5,
+    });
+    assert.equal(tmin.stopReason, "target");
+    assert.equal(tmin.generation, 0);
   });
 
   it("Outcome.elapsedMs is clock() - start from the injected clock (catches a wrong sign)", () => {

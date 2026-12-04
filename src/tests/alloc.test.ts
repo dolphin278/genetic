@@ -5,7 +5,9 @@
 //     caller may keep; never recycled), and one per `outcome` (not reached here:
 //     the gate drives ask/tell).
 // So the gate asserts: clone/crossover results that are not their `reuse`
-// argument (new genomes, from either side) == improvements.
+// argument (new genomes, from either side) == improvements, and typed arrays
+// created by any means (constructor, slice, map, from, ...) == improvements,
+// which catches a transient copy that never escapes as a genome.
 // The heap half needs a forced full collection: `node --expose-gc` (CI `alloc`
 // job) or Bun's `Bun.gc(true)`; without one it is skipped with a message,
 // never silently passed.
@@ -44,6 +46,63 @@ function counted<G>(rep: Representation<G>, c: Count): Representation<G> {
       return out;
     },
   };
+}
+
+/**
+ * Counts typed arrays created while `body` runs: `new X(...)` through every
+ * global typed-array constructor, and the %TypedArray% methods that return a
+ * fresh copy. `src.slice()` allocates through the species constructor, which
+ * the global swap cannot see, hence the prototype wrappers. `subarray` is a
+ * view, not a copy, so it is not counted.
+ */
+function countTypedArrays(body: (count: () => number) => void): void {
+  let n = 0;
+  const g = globalThis as unknown as Record<string, unknown>; // cast-ok: swapping globals in a test
+  const names = [
+    "Int8Array",
+    "Uint8Array",
+    "Uint8ClampedArray",
+    "Int16Array",
+    "Uint16Array",
+    "Int32Array",
+    "Uint32Array",
+    "Float32Array",
+    "Float64Array",
+    "BigInt64Array",
+    "BigUint64Array",
+  ];
+  const savedCtors = names.map((k) => g[k]);
+  // %TypedArray%: the shared parent of every typed-array constructor.
+  const TA = Object.getPrototypeOf(Uint8Array) as Record<string, unknown>; // cast-ok: intrinsic
+  const proto = TA["prototype"] as Record<string, unknown>; // cast-ok: intrinsic
+  const methods = ["slice", "map", "filter", "toSorted", "toReversed", "with"].filter(
+    (m) => typeof proto[m] === "function",
+  );
+  const savedMethods = methods.map((m) => proto[m]);
+  const statics = ["from", "of"];
+  const savedStatics = statics.map((m) => TA[m]);
+  const wrap = (f: unknown): unknown =>
+    function (this: unknown, ...args: unknown[]): unknown {
+      n++;
+      return Reflect.apply(f as (...a: unknown[]) => unknown, this, args); // cast-ok: saved intrinsic
+    };
+  try {
+    for (const k of names) {
+      g[k] = new Proxy(g[k] as new (...a: unknown[]) => object, {
+        construct: (target, args, newTarget) => {
+          n++;
+          return Reflect.construct(target, args, newTarget);
+        },
+      });
+    }
+    methods.forEach((m, i) => (proto[m] = wrap(savedMethods[i])));
+    statics.forEach((m, i) => (TA[m] = wrap(savedStatics[i])));
+    body(() => n);
+  } finally {
+    names.forEach((k, i) => (g[k] = savedCtors[i]));
+    methods.forEach((m, i) => (proto[m] = savedMethods[i]));
+    statics.forEach((m, i) => (TA[m] = savedStatics[i]));
+  }
 }
 
 interface Case<G> {
@@ -106,7 +165,12 @@ function drive<G>(
   k: Case<G>,
   replacement: "generational" | "plus",
   generations: number,
-): { readonly net: number; readonly replaced: number; readonly improvements: number } {
+): {
+  readonly net: number;
+  readonly typed: number;
+  readonly replaced: number;
+  readonly improvements: number;
+} {
   const c: Count = { fresh: 0, replaced: 0 };
   const ga = GA.makeManualExn({
     representation: counted(k.rep, c),
@@ -117,28 +181,40 @@ function drive<G>(
   });
   let improvements = 0;
   let startFresh = 0;
-  for (let g = 0; g <= generations; g++) {
-    if (g === 2) {
-      startFresh = c.fresh;
-      c.replaced = 0;
-      improvements = 0;
+  let startTyped = 0;
+  let endTyped = 0;
+  countTypedArrays((typed) => {
+    for (let g = 0; g <= generations; g++) {
+      if (g === 2) {
+        startFresh = c.fresh;
+        startTyped = typed();
+        c.replaced = 0;
+        improvements = 0;
+      }
+      const batch = GA.ask(ga);
+      const f = GA.fitnessBuffer(ga);
+      for (let i = 0; i < batch.length; i++) f[i] = k.fitness(batch[i]!);
+      const r = GA.tell(ga, f);
+      if (!r[0]) throw new Error("tell: " + r[1]);
+      if (g >= 2 && r[1].improved) improvements++;
     }
-    const batch = GA.ask(ga);
-    const f = GA.fitnessBuffer(ga);
-    for (let i = 0; i < batch.length; i++) f[i] = k.fitness(batch[i]!);
-    const r = GA.tell(ga, f);
-    if (!r[0]) throw new Error("tell: " + r[1]);
-    if (g >= 2 && r[1].improved) improvements++;
-  }
-  return { net: c.fresh - startFresh - improvements, replaced: c.replaced, improvements };
+    endTyped = typed();
+  });
+  return {
+    net: c.fresh - startFresh - improvements,
+    typed: endTyped - startTyped - improvements,
+    replaced: c.replaced,
+    improvements,
+  };
 }
 
 describe("A1 allocation gate", () => {
   for (const k of cases()) {
     for (const replacement of ["generational", "plus"] as const) {
-      it(`${k.name}, ${replacement}: 1k generations allocate no genome beyond bestEver clones (catches per-generation genome allocation)`, () => {
+      it(`${k.name}, ${replacement}: 1k generations allocate no genome or typed array beyond bestEver clones (catches per-generation genome allocation and transient copies)`, () => {
         const r = drive(k, replacement, 1_000);
         assert.equal(r.net, 0, `undefined-reuse calls beyond ${r.improvements} improvements`);
+        assert.equal(r.typed, 0, `typed arrays created beyond ${r.improvements} improvements`);
         assert.equal(r.replaced, 0, "mutate returned a new genome");
       });
     }
@@ -152,6 +228,22 @@ describe("A1 allocation gate", () => {
       fitness: Problems.oneMax,
     };
     assert.ok(drive(leaky, "generational", 20).net > 0);
+  });
+
+  it("positive control: a clone that copies through a transient slice() fails the gate (catches a counter blind to garbage that never escapes)", () => {
+    const base = BitString.makeExn({ length: 16 });
+    const sliced: Case<Uint8Array> = {
+      name: "sliced",
+      rep: { ...base, clone: (src, reuse) => base.clone(src.slice(), reuse) },
+      fitness: Problems.oneMax,
+    };
+    const r = drive(sliced, "generational", 20);
+    assert.equal(
+      r.net,
+      0,
+      "the reuse contract still holds: only the typed-array count can see this",
+    );
+    assert.ok(r.typed > 0);
   });
 });
 

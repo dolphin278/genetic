@@ -8,20 +8,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Random from "../../Random.ts";
+import { chiSquareBounds, chiSquareCritical } from "./chiSquare.ts";
 
 const seed =
   process.env["GENETIC_SEED"] === undefined
     ? Random.entropySeed()
     : BigInt(process.env["GENETIC_SEED"]);
 const replay = `GENETIC_SEED=${seed} npm run test:stat`;
-const Z = 4.753424308822899; // upper 1e-6 quantile of N(0, 1)
 const Z2 = 4.89163847569859; // two-sided 1e-6 bound on |z|: the upper 5e-7 quantile
-
-/** Upper alpha = 1e-6 critical value of chi-square with `df` degrees (Wilson–Hilferty). */
-function chiSquareCritical(df: number): number {
-  const a = 2 / (9 * df);
-  return df * (1 - a + Z * Math.sqrt(a)) ** 3;
-}
 
 function chiSquare(counts: Float64Array, expected: number): number {
   let x = 0;
@@ -110,8 +104,9 @@ describe(`Random statistics (${replay})`, () => {
     const mean = sum / n;
     const variance = sq / n - mean * mean;
     assert.ok(Math.abs(mean) < Z2 / Math.sqrt(n), `mean ${mean}; ${replay}`);
-    // Var of the sample variance of N(0,1) is 2/n.
-    assert.ok(Math.abs(variance - 1) < Z2 * Math.sqrt(2 / n), `variance ${variance}; ${replay}`);
+    // n·variance = sum (z - mean)^2 is chi-square(n - 1): two-sided, 5e-7 per tail.
+    const [vlo, vhi] = chiSquareBounds(n - 1);
+    assert.ok(vlo < n * variance && n * variance < vhi, `variance ${variance}; ${replay}`);
   });
 
   // df 23, w99 0.020: one permutation ~10% off.

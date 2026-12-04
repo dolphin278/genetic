@@ -323,6 +323,11 @@ describe("Progress figures", () => {
     assert.equal(end["best"], out.best.fitness);
     assert.equal(end["seed"], "11");
     assert.equal(end["sinceImprovement"], Number(end["generation"]) - Number(end["improvedAt"]));
+    // Terminal rate from the test clock: onStart read 10 ms with 0 scorings,
+    // the outcome reads 250 ms after 208 scorings -> 208 / 0.24 s.
+    assert.equal(out.evaluations, 208);
+    assert.equal(end["elapsedMs"], 250);
+    assert.equal(end["evalsPerSec"], (208 * 1000) / (250 - 10));
   });
 
   it("budget fraction takes the nearest of rounds, scorings and time and caps at 100% (catches ETA from the wrong budget)", () => {

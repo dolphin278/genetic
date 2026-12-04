@@ -8,18 +8,13 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Permutation from "../../Permutation.ts";
 import * as Random from "../../Random.ts";
+import { chiSquareCritical } from "./chiSquare.ts";
 
 const seed =
   process.env["GENETIC_SEED"] === undefined
     ? Random.entropySeed()
     : BigInt(process.env["GENETIC_SEED"]);
 const replay = `GENETIC_SEED=${seed} npm run test:stat`;
-const Z = 4.753424308822899;
-
-function chiSquareCritical(df: number): number {
-  const a = 2 / (9 * df);
-  return df * (1 - a + Z * Math.sqrt(a)) ** 3;
-}
 
 /** Base-n code of a permutation, as an index into a count array of size n^n. */
 function code(p: Int32Array): number {

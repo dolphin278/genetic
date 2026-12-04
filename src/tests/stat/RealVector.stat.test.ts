@@ -4,13 +4,13 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Random from "../../Random.ts";
 import * as RealVector from "../../RealVector.ts";
+import { chiSquareBounds } from "./chiSquare.ts";
 
 const seed =
   process.env["GENETIC_SEED"] === undefined
     ? Random.entropySeed()
     : BigInt(process.env["GENETIC_SEED"]);
 const replay = `GENETIC_SEED=${seed} npm run test:stat`;
-const Z = 4.753424308822899;
 
 /** Kolmogorov–Smirnov D of sorted samples against `cdf`, and its alpha = 1e-6 critical value. */
 function ks(xs: Float64Array, cdf: (x: number) => number): [number, number] {
@@ -117,6 +117,8 @@ describe(`RealVector statistics (${replay})`, () => {
     }
     const [d, crit] = ks(zs, phi);
     assert.ok(d < crit, `KS D ${d} >= ${crit}; ${replay}`);
-    assert.ok(Math.abs(sq / n - 1) < Z * Math.sqrt(2 / n), `variance ${sq / n}; ${replay}`);
+    // sum z^2 of n standard normals is chi-square(n): two-sided, 5e-7 per tail.
+    const [lo, hi] = chiSquareBounds(n);
+    assert.ok(lo < sq && sq < hi, `variance ${sq / n}; ${replay}`);
   });
 });

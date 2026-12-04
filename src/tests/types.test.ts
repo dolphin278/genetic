@@ -161,7 +161,7 @@ export function compileOnly(): void {
   void rng.script;
 
   // @ts-expect-error sense is required
-  GA.makeExn({ representation: bits, populationSize: 10 });
+  GA.makeExn({ representation: bits, fitness: BitString.count, populationSize: 10 });
   GA.makeExn({
     representation: bits,
     fitness: BitString.count,
@@ -170,7 +170,7 @@ export function compileOnly(): void {
     populationSize: 10,
   });
   // @ts-expect-error sense must be "maximize" | "minimize"
-  GA.makeExn({ representation: bits, sense: "max", populationSize: 10 });
+  GA.makeExn({ representation: bits, fitness: BitString.count, sense: "max", populationSize: 10 });
   const realBase = { representation: reals, sense: "maximize", populationSize: 10 } as const;
   // @ts-expect-error a BitString fitness cannot score a RealVector genome
   GA.makeExn({ ...realBase, fitness: wrongFitness });
@@ -189,7 +189,7 @@ export function compileOnly(): void {
   void ga.pop;
   const bitBase = { representation: bits, sense: "maximize", populationSize: 10 } as const;
   // @ts-expect-error replacement is a closed union
-  GA.makeExn({ ...bitBase, replacement: "comma" });
+  GA.makeExn({ ...bitBase, fitness: BitString.count, replacement: "comma" });
   const sel: Selection.Selection = Selection.tournament(3);
   expectType<Equal<typeof sel.kind, "tournament" | "truncation" | "rank" | "roulette">>(true);
   // A custom representation over a non-typed-array genome type-checks.
