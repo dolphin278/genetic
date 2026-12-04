@@ -1,21 +1,134 @@
 {
-  "author": "Boris Egorov aka dolphin278 <dolphin278@gmail.com> (http://dolphin278.net)",
   "name": "genetic",
-  "description": "Implementation of genetic algorithms for nodejs",
-  "version": "0.3.1",
+  "version": "1.0.0-alpha.0",
+  "description": "Seeded, typed genetic algorithms for Node.js and Bun that also compile to native code with scriptc.",
+  "keywords": [
+    "bun",
+    "deterministic",
+    "evolutionary-algorithm",
+    "genetic-algorithm",
+    "optimization",
+    "scriptc",
+    "seeded",
+    "typescript"
+  ],
   "homepage": "https://github.com/dolphin278/genetic",
+  "bugs": {
+    "url": "https://github.com/dolphin278/genetic/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Boris Egorov <dolphin278@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git://github.com/dolphin278/genetic.git"
+    "url": "git+https://github.com/dolphin278/genetic.git"
   },
-  "bugs" : { "url" : "http://github.com/dolphin278/genetic/issues" },
-  "main": "./lib",
+  "files": [
+    "AGENTS.md",
+    "llms.txt",
+    "MIGRATION.md",
+    "CHANGELOG.md",
+    "docs/*.md",
+    "src/*.js",
+    "src/*.d.ts",
+    "src/internal/*.js",
+    "src/internal/*.d.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./Async": {
+      "types": "./src/Async.d.ts",
+      "default": "./src/Async.js"
+    },
+    "./BitString": {
+      "types": "./src/BitString.d.ts",
+      "default": "./src/BitString.js"
+    },
+    "./GA": {
+      "types": "./src/GA.d.ts",
+      "default": "./src/GA.js"
+    },
+    "./Permutation": {
+      "types": "./src/Permutation.d.ts",
+      "default": "./src/Permutation.js"
+    },
+    "./Problems": {
+      "types": "./src/Problems.d.ts",
+      "default": "./src/Problems.js"
+    },
+    "./Progress": {
+      "types": "./src/Progress.d.ts",
+      "default": "./src/Progress.js"
+    },
+    "./Random": {
+      "types": "./src/Random.d.ts",
+      "default": "./src/Random.js"
+    },
+    "./RealVector": {
+      "types": "./src/RealVector.d.ts",
+      "default": "./src/RealVector.js"
+    },
+    "./Representation": {
+      "types": "./src/Representation.d.ts",
+      "default": "./src/Representation.js"
+    },
+    "./Result": {
+      "types": "./src/Result.d.ts",
+      "default": "./src/Result.js"
+    },
+    "./Selection": {
+      "types": "./src/Selection.d.ts",
+      "default": "./src/Selection.js"
+    },
+    "./Stop": {
+      "types": "./src/Stop.d.ts",
+      "default": "./src/Stop.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "tsc --build --clean",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.consumer-strict.json && tsc --noEmit -p tsconfig.scripts.json",
+    "test": "npm run build:test && node --test --test-timeout=60000 \"src/tests/*.test.js\"",
+    "test:bun": "npm run build:test && bun test --path-ignore-patterns=\"**/{fuzz,stat}/**\" --path-ignore-patterns=\"**/*.ts\" ./src/tests/",
+    "test:fuzz": "npm run build:test && node --test --test-timeout=600000 \"src/tests/fuzz/*.test.js\"",
+    "test:stat": "npm run build:test && node --test --test-timeout=600000 \"src/tests/stat/*.test.js\"",
+    "coverage": "npm run build:test && node --experimental-test-coverage --test-reporter=dot --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-exclude=\"src/benchmarks/**\" --test-coverage-exclude=\"src/tests/**\" --test-coverage-exclude=\"src/**/*.ts\" --test-timeout=60000 --test \"src/tests/*.test.js\"",
+    "coverage:bun": "bun run build:test && bun test --coverage --path-ignore-patterns=\"**/{fuzz,stat}/**\" --path-ignore-patterns=\"**/*.ts\" ./src/tests/",
+    "lint": "oxlint ./src ./examples ./scripts",
+    "lint:fmt": "bun fmt --check",
+    "format": "bun fmt",
+    "lint:docs": "node scripts/lint-docs.ts",
+    "lint:source": "node scripts/lint-source.ts",
+    "doc-snippets": "node scripts/doc-snippets.ts",
+    "pack-check": "node scripts/pack-check.ts",
+    "smoke": "scripts/smoke/run.sh",
+    "bench:node": "node src/benchmarks/all.bench.ts",
+    "bench:bun": "bun src/benchmarks/all.bench.ts",
+    "verify:v8": "node --allow-natives-syntax --expose-gc src/benchmarks/all.bench.ts",
+    "bench:e2e": "node bench/driver.ts",
+    "bench:report": "node bench/report.ts",
+    "verify": "npm run lint && npm run lint:fmt && npm run lint:docs && npm run lint:source && npm run typecheck && npm run coverage && npm run coverage:bun && npm run doc-snippets && npm run pack-check",
+    "prepack": "npm run build",
+    "postpack": "npm run clean"
+  },
+  "devDependencies": {
+    "@dolphin278/vjuga": "^14.0.0",
+    "@types/node": "^24.0.0",
+    "mitata": "^0.1.0",
+    "oxlint": "^1.58.0",
+    "scriptc": "0.5.0",
+    "tsc-rs": "0.8.0",
+    "typescript": "^7.0.2"
+  },
   "engines": {
-    "node": "^0.6.8"
+    "bun": ">=1.4.4",
+    "node": ">=22.12.0"
   },
-  "dependencies": {
-    "async" : "~0.1.x"
-  },
-  "devDependencies": {},
-  "optionalDependencies": {}
+  "packageManager": "npm@11.21.3"
 }

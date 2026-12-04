@@ -1,0 +1,1365 @@
+date,commit,host,os,arch,runtime,runtime_version,bench,config,seed,metric,value,unit
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-binary,overhead,1,size,85.09250068664551,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-binary,quality,1,size,85.15548896789551,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-binary,startup,1,size,85.09250068664551,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-binary,overhead,1,size,0.6343994140625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-binary,quality,1,size,0.8081512451171875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-binary,startup,1,size,0.565948486328125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-binary,overhead,1,size,52.642656326293945,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-binary,quality,1,size,52.784379959106445,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-binary,startup,1,size,52.658403396606445,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,1,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,1,best_at_100k,0.013257722146276407,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,1,best_at_100k,2.1695154714775526,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,1,gap_at_200k,6.24502784407319,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,1,percent_of_optimum_at_50k,99.58441304454114,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,2,evaluations_to_optimum,27424,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,2,best_at_100k,0.01610214591781478,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,2,best_at_100k,5.073728674675101,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,2,gap_at_200k,1.0739856801909309,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,2,percent_of_optimum_at_50k,99.56507112648981,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,3,evaluations_to_optimum,41185,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,3,best_at_100k,0.006652587908179797,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,3,best_at_100k,2.145423413749093,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,3,gap_at_200k,5.741182710156457,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,3,percent_of_optimum_at_50k,99.39219803293182,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,4,evaluations_to_optimum,32671,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,4,best_at_100k,0.013786076271310677,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,4,best_at_100k,2.8250536502250494,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,4,gap_at_200k,4.985415009281358,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,4,percent_of_optimum_at_50k,99.34649204367346,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,5,evaluations_to_optimum,30790,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,5,best_at_100k,0.010163500252243551,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,5,best_at_100k,5.822615637342036,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,5,gap_at_200k,3.977724741447892,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,5,percent_of_optimum_at_50k,99.7111965057164,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,6,evaluations_to_optimum,30394,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,6,best_at_100k,0.028193740191021277,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,6,best_at_100k,5.214110161252647,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,6,gap_at_200k,5.17104216388226,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,6,percent_of_optimum_at_50k,99.91014582049702,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,7,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,7,best_at_100k,0.030457258853962443,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,7,best_at_100k,1.7514875216985324,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,7,gap_at_200k,3.5666931848316095,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,7,percent_of_optimum_at_50k,99.67406325780293,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,8,evaluations_to_optimum,31978,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,8,best_at_100k,0.009529259058414397,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,8,best_at_100k,3.0234277019359155,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,8,gap_at_200k,7.6637496685229385,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,8,percent_of_optimum_at_50k,99.55597570757419,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,9,evaluations_to_optimum,45343,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,9,best_at_100k,0.01046834351882353,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,9,best_at_100k,2.5949922466562256,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,9,gap_at_200k,2.7313709891275524,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,9,percent_of_optimum_at_50k,99.63815065646317,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,10,evaluations_to_optimum,39106,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,10,best_at_100k,0.0032497676351308513,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,10,best_at_100k,4.765055622140137,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,10,gap_at_200k,4.348979050649695,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,10,percent_of_optimum_at_50k,99.73243431262375,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,11,evaluations_to_optimum,34948,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,11,best_at_100k,0.01948671757723197,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,11,best_at_100k,3.3595076794770122,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,11,gap_at_200k,5.714664545213472,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,11,percent_of_optimum_at_50k,100,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,12,evaluations_to_optimum,33265,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,12,best_at_100k,0.011167455329214704,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,12,best_at_100k,4.715847705456023,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,12,gap_at_200k,0,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,12,percent_of_optimum_at_50k,99.73026116769184,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,13,evaluations_to_optimum,35641,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,13,best_at_100k,0.013663301247641257,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,13,best_at_100k,1.7904441626274412,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,13,gap_at_200k,4.9456377618668785,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,13,percent_of_optimum_at_50k,99.75769701011448,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,14,evaluations_to_optimum,36037,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,14,best_at_100k,0.004734500437033162,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,14,best_at_100k,4.588121844463416,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,14,gap_at_200k,2.1479713603818618,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,14,percent_of_optimum_at_50k,99.56743903672974,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,onemax L=1000,15,evaluations_to_optimum,40690,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=10,15,best_at_100k,0.0026925393836609857,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,rastrigin d=30,15,best_at_100k,2.107978676462672,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,berlin52,15,gap_at_200k,11.455847255369928,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-quality,knapsack n=100,15,percent_of_optimum_at_50k,99.6720781470106,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,quality,1,wall,31626.215583,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,quality,1,peak_rss,92.984375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,1,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,1,best_at_100k,0.013257722146276407,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,1,best_at_100k,2.1695154714775526,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,1,gap_at_200k,6.24502784407319,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,1,percent_of_optimum_at_50k,99.58441304454114,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,2,evaluations_to_optimum,27424,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,2,best_at_100k,0.01610214591781478,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,2,best_at_100k,5.073728674675101,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,2,gap_at_200k,1.0739856801909309,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,2,percent_of_optimum_at_50k,99.56507112648981,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,3,evaluations_to_optimum,41185,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,3,best_at_100k,0.006652587908179797,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,3,best_at_100k,2.145423413749093,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,3,gap_at_200k,5.741182710156457,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,3,percent_of_optimum_at_50k,99.39219803293182,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,4,evaluations_to_optimum,32671,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,4,best_at_100k,0.013786076271310677,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,4,best_at_100k,2.8250536502250494,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,4,gap_at_200k,4.985415009281358,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,4,percent_of_optimum_at_50k,99.34649204367346,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,5,evaluations_to_optimum,30790,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,5,best_at_100k,0.010163500252243551,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,5,best_at_100k,5.822615637342036,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,5,gap_at_200k,3.977724741447892,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,5,percent_of_optimum_at_50k,99.7111965057164,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,6,evaluations_to_optimum,30394,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,6,best_at_100k,0.028193740191021277,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,6,best_at_100k,5.214110161252647,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,6,gap_at_200k,5.17104216388226,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,6,percent_of_optimum_at_50k,99.91014582049702,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,7,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,7,best_at_100k,0.030457258853962443,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,7,best_at_100k,1.7514875216985324,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,7,gap_at_200k,3.5666931848316095,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,7,percent_of_optimum_at_50k,99.67406325780293,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,8,evaluations_to_optimum,31978,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,8,best_at_100k,0.009529259058414397,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,8,best_at_100k,3.0234277019359155,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,8,gap_at_200k,7.6637496685229385,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,8,percent_of_optimum_at_50k,99.55597570757419,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,9,evaluations_to_optimum,45343,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,9,best_at_100k,0.01046834351882353,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,9,best_at_100k,2.5949922466562256,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,9,gap_at_200k,2.7313709891275524,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,9,percent_of_optimum_at_50k,99.63815065646317,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,10,evaluations_to_optimum,39106,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,10,best_at_100k,0.0032497676351308513,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,10,best_at_100k,4.765055622140137,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,10,gap_at_200k,4.348979050649695,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,10,percent_of_optimum_at_50k,99.73243431262375,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,11,evaluations_to_optimum,34948,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,11,best_at_100k,0.01948671757723197,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,11,best_at_100k,3.3595076794770122,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,11,gap_at_200k,5.714664545213472,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,11,percent_of_optimum_at_50k,100,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,12,evaluations_to_optimum,33265,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,12,best_at_100k,0.011167455329214704,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,12,best_at_100k,4.715847705456023,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,12,gap_at_200k,0,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,12,percent_of_optimum_at_50k,99.73026116769184,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,13,evaluations_to_optimum,35641,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,13,best_at_100k,0.013663301247641257,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,13,best_at_100k,1.7904441626274412,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,13,gap_at_200k,4.9456377618668785,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,13,percent_of_optimum_at_50k,99.75769701011448,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,14,evaluations_to_optimum,36037,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,14,best_at_100k,0.004734500437033162,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,14,best_at_100k,4.588121844463416,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,14,gap_at_200k,2.1479713603818618,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,14,percent_of_optimum_at_50k,99.56743903672974,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,onemax L=1000,15,evaluations_to_optimum,40690,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=10,15,best_at_100k,0.0026925393836609857,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,rastrigin d=30,15,best_at_100k,2.107978676462672,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,berlin52,15,gap_at_200k,11.455847255369928,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-quality,knapsack n=100,15,percent_of_optimum_at_50k,99.6720781470106,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,quality,1,wall,26731.851375,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,quality,1,peak_rss,48.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,1,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,1,best_at_100k,0.013257722146276407,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,1,best_at_100k,2.1695154714775526,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,1,gap_at_200k,6.24502784407319,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,1,percent_of_optimum_at_50k,99.58441304454114,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,2,evaluations_to_optimum,27424,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,2,best_at_100k,0.01610214591781478,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,2,best_at_100k,5.073728674675101,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,2,gap_at_200k,1.0739856801909309,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,2,percent_of_optimum_at_50k,99.56507112648981,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,3,evaluations_to_optimum,41185,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,3,best_at_100k,0.006652587908179797,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,3,best_at_100k,2.145423413749093,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,3,gap_at_200k,5.741182710156457,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,3,percent_of_optimum_at_50k,99.39219803293182,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,4,evaluations_to_optimum,32671,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,4,best_at_100k,0.013786076271310677,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,4,best_at_100k,2.8250536502250494,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,4,gap_at_200k,4.985415009281358,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,4,percent_of_optimum_at_50k,99.34649204367346,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,5,evaluations_to_optimum,30790,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,5,best_at_100k,0.010163500252243551,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,5,best_at_100k,5.822615637342036,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,5,gap_at_200k,3.977724741447892,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,5,percent_of_optimum_at_50k,99.7111965057164,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,6,evaluations_to_optimum,30394,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,6,best_at_100k,0.028193740191021277,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,6,best_at_100k,5.214110161252647,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,6,gap_at_200k,5.17104216388226,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,6,percent_of_optimum_at_50k,99.91014582049702,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,7,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,7,best_at_100k,0.030457258853962443,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,7,best_at_100k,1.7514875216985324,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,7,gap_at_200k,3.5666931848316095,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,7,percent_of_optimum_at_50k,99.67406325780293,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,8,evaluations_to_optimum,31978,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,8,best_at_100k,0.009529259058414397,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,8,best_at_100k,3.0234277019359155,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,8,gap_at_200k,7.6637496685229385,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,8,percent_of_optimum_at_50k,99.55597570757419,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,9,evaluations_to_optimum,45343,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,9,best_at_100k,0.01046834351882353,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,9,best_at_100k,2.5949922466562256,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,9,gap_at_200k,2.7313709891275524,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,9,percent_of_optimum_at_50k,99.63815065646317,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,10,evaluations_to_optimum,39106,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,10,best_at_100k,0.0032497676351308513,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,10,best_at_100k,4.765055622140137,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,10,gap_at_200k,4.348979050649695,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,10,percent_of_optimum_at_50k,99.73243431262375,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,11,evaluations_to_optimum,34948,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,11,best_at_100k,0.01948671757723197,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,11,best_at_100k,3.3595076794770122,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,11,gap_at_200k,5.714664545213472,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,11,percent_of_optimum_at_50k,100,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,12,evaluations_to_optimum,33265,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,12,best_at_100k,0.011167455329214704,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,12,best_at_100k,4.715847705456023,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,12,gap_at_200k,0,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,12,percent_of_optimum_at_50k,99.73026116769184,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,13,evaluations_to_optimum,35641,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,13,best_at_100k,0.013663301247641257,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,13,best_at_100k,1.7904441626274412,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,13,gap_at_200k,4.9456377618668785,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,13,percent_of_optimum_at_50k,99.75769701011448,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,14,evaluations_to_optimum,36037,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,14,best_at_100k,0.004734500437033162,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,14,best_at_100k,4.588121844463416,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,14,gap_at_200k,2.1479713603818618,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,14,percent_of_optimum_at_50k,99.56743903672974,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,onemax L=1000,15,evaluations_to_optimum,40690,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=10,15,best_at_100k,0.0026925393836609857,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,rastrigin d=30,15,best_at_100k,2.107978676462672,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,berlin52,15,gap_at_200k,11.455847255369928,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-quality,knapsack n=100,15,percent_of_optimum_at_50k,99.6720781470106,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,quality,1,wall,27162.222999999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,quality,1,peak_rss,43.75,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,1,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,1,best_at_100k,0.013257722146276407,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,1,best_at_100k,2.1695154714775526,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,1,gap_at_200k,6.24502784407319,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,1,percent_of_optimum_at_50k,99.58441304454114,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,2,evaluations_to_optimum,27424,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,2,best_at_100k,0.01610214591781478,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,2,best_at_100k,5.073728674675101,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,2,gap_at_200k,1.0739856801909309,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,2,percent_of_optimum_at_50k,99.56507112648981,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,3,evaluations_to_optimum,41185,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,3,best_at_100k,0.006652587908179797,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,3,best_at_100k,2.145423413749093,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,3,gap_at_200k,5.741182710156457,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,3,percent_of_optimum_at_50k,99.39219803293182,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,4,evaluations_to_optimum,32671,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,4,best_at_100k,0.013786076271310677,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,4,best_at_100k,2.8250536502250494,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,4,gap_at_200k,4.985415009281358,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,4,percent_of_optimum_at_50k,99.34649204367346,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,5,evaluations_to_optimum,30790,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,5,best_at_100k,0.010163500252243551,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,5,best_at_100k,5.822615637342036,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,5,gap_at_200k,3.977724741447892,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,5,percent_of_optimum_at_50k,99.7111965057164,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,6,evaluations_to_optimum,30394,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,6,best_at_100k,0.028193740191021277,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,6,best_at_100k,5.214110161252647,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,6,gap_at_200k,5.17104216388226,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,6,percent_of_optimum_at_50k,99.91014582049702,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,7,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,7,best_at_100k,0.030457258853962443,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,7,best_at_100k,1.7514875216985324,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,7,gap_at_200k,3.5666931848316095,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,7,percent_of_optimum_at_50k,99.67406325780293,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,8,evaluations_to_optimum,31978,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,8,best_at_100k,0.009529259058414397,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,8,best_at_100k,3.0234277019359155,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,8,gap_at_200k,7.6637496685229385,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,8,percent_of_optimum_at_50k,99.55597570757419,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,9,evaluations_to_optimum,45343,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,9,best_at_100k,0.01046834351882353,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,9,best_at_100k,2.5949922466562256,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,9,gap_at_200k,2.7313709891275524,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,9,percent_of_optimum_at_50k,99.63815065646317,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,10,evaluations_to_optimum,39106,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,10,best_at_100k,0.0032497676351308513,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,10,best_at_100k,4.765055622140137,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,10,gap_at_200k,4.348979050649695,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,10,percent_of_optimum_at_50k,99.73243431262375,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,11,evaluations_to_optimum,34948,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,11,best_at_100k,0.01948671757723197,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,11,best_at_100k,3.3595076794770122,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,11,gap_at_200k,5.714664545213472,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,11,percent_of_optimum_at_50k,100,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,12,evaluations_to_optimum,33265,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,12,best_at_100k,0.011167455329214704,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,12,best_at_100k,4.715847705456023,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,12,gap_at_200k,0,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,12,percent_of_optimum_at_50k,99.73026116769184,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,13,evaluations_to_optimum,35641,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,13,best_at_100k,0.013663301247641257,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,13,best_at_100k,1.7904441626274412,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,13,gap_at_200k,4.9456377618668785,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,13,percent_of_optimum_at_50k,99.75769701011448,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,14,evaluations_to_optimum,36037,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,14,best_at_100k,0.004734500437033162,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,14,best_at_100k,4.588121844463416,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,14,gap_at_200k,2.1479713603818618,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,14,percent_of_optimum_at_50k,99.56743903672974,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,onemax L=1000,15,evaluations_to_optimum,40690,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=10,15,best_at_100k,0.0026925393836609857,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,rastrigin d=30,15,best_at_100k,2.107978676462672,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,berlin52,15,gap_at_200k,11.455847255369928,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-quality,knapsack n=100,15,percent_of_optimum_at_50k,99.6720781470106,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,quality,1,wall,19506.206833999997,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,quality,1,peak_rss,5.28125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,1,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,1,best_at_100k,0.013257722146276407,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,1,best_at_100k,2.1695154714775526,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,1,gap_at_200k,6.24502784407319,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,1,percent_of_optimum_at_50k,99.58441304454114,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,2,evaluations_to_optimum,27424,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,2,best_at_100k,0.01610214591781478,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,2,best_at_100k,5.073728674675101,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,2,gap_at_200k,1.0739856801909309,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,2,percent_of_optimum_at_50k,99.56507112648981,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,3,evaluations_to_optimum,41185,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,3,best_at_100k,0.006652587908179797,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,3,best_at_100k,2.145423413749093,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,3,gap_at_200k,5.741182710156457,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,3,percent_of_optimum_at_50k,99.39219803293182,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,4,evaluations_to_optimum,32671,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,4,best_at_100k,0.013786076271310677,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,4,best_at_100k,2.8250536502250494,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,4,gap_at_200k,4.985415009281358,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,4,percent_of_optimum_at_50k,99.34649204367346,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,5,evaluations_to_optimum,30790,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,5,best_at_100k,0.010163500252243551,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,5,best_at_100k,5.822615637342036,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,5,gap_at_200k,3.977724741447892,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,5,percent_of_optimum_at_50k,99.7111965057164,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,6,evaluations_to_optimum,30394,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,6,best_at_100k,0.028193740191021277,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,6,best_at_100k,5.214110161252647,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,6,gap_at_200k,5.17104216388226,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,6,percent_of_optimum_at_50k,99.91014582049702,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,7,evaluations_to_optimum,29800,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,7,best_at_100k,0.030457258853962443,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,7,best_at_100k,1.7514875216985324,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,7,gap_at_200k,3.5666931848316095,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,7,percent_of_optimum_at_50k,99.67406325780293,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,8,evaluations_to_optimum,31978,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,8,best_at_100k,0.009529259058414397,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,8,best_at_100k,3.0234277019359155,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,8,gap_at_200k,7.6637496685229385,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,8,percent_of_optimum_at_50k,99.55597570757419,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,9,evaluations_to_optimum,45343,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,9,best_at_100k,0.01046834351882353,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,9,best_at_100k,2.5949922466562256,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,9,gap_at_200k,2.7313709891275524,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,9,percent_of_optimum_at_50k,99.63815065646317,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,10,evaluations_to_optimum,39106,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,10,best_at_100k,0.0032497676351308513,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,10,best_at_100k,4.765055622140137,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,10,gap_at_200k,4.348979050649695,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,10,percent_of_optimum_at_50k,99.73243431262375,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,11,evaluations_to_optimum,34948,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,11,best_at_100k,0.01948671757723197,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,11,best_at_100k,3.3595076794770122,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,11,gap_at_200k,5.714664545213472,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,11,percent_of_optimum_at_50k,100,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,12,evaluations_to_optimum,33265,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,12,best_at_100k,0.011167455329214704,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,12,best_at_100k,4.715847705456023,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,12,gap_at_200k,0,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,12,percent_of_optimum_at_50k,99.73026116769184,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,13,evaluations_to_optimum,35641,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,13,best_at_100k,0.013663301247641257,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,13,best_at_100k,1.7904441626274412,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,13,gap_at_200k,4.9456377618668785,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,13,percent_of_optimum_at_50k,99.75769701011448,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,14,evaluations_to_optimum,36037,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,14,best_at_100k,0.004734500437033162,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,14,best_at_100k,4.588121844463416,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,14,gap_at_200k,2.1479713603818618,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,14,percent_of_optimum_at_50k,99.56743903672974,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,onemax L=1000,15,evaluations_to_optimum,40690,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=10,15,best_at_100k,0.0026925393836609857,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,rastrigin d=30,15,best_at_100k,2.107978676462672,value
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,berlin52,15,gap_at_200k,11.455847255369928,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-quality,knapsack n=100,15,percent_of_optimum_at_50k,99.6720781470106,percent
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,quality,1,wall,26356.678291000004,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,quality,1,peak_rss,30.671875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.0662878787879,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24655.711313131313,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,241.15354500000024,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24701.831249999992,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,241.225185185185,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24865.87422422422,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,302.84332999999833,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25055.32295,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2896.3530420000025,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,82.96875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,140.11974999998347,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.734375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,210.42550505050502,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24909.85055555556,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,255.56791999999973,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24916.69795,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,243.78253253253158,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24727.49834834834,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,301.34000000000015,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,29362.797950000007,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2992.2681250000023,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,82.765625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,141.12737500001094,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.703125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,248.21254545454542,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20474.713787878783,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,280.9295850000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20875.4396,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,267.13463463463427,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20799.203353353358,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.6737499999995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20928.818749999995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2389.986458999978,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,47.90625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,14.471833000017796,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.765625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,233.87205555555556,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20666.582474747473,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,263.7793750000003,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20377.020800000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,252.96525525525473,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20819.627927927926,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,279.57041499999946,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20852.754150000008,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,3303.6546670000243,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,47.25,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,923.64512500001,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,12.703125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,205.4949493119211,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11707.47474588529,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,240.0550001859665,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11943.150001764297,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.3243243529632,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11815.215219129193,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,273.76999974250793,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11871.150004863739,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1686.4623750000028,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,311.419332999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.46875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,219.9002525252525,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20974.579090909094,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,259.80853999999965,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20830.541650000003,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,242.3915615615617,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21188.905555555557,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,284.77228999999966,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21022.24165000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,3135.034249999997,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.25,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,670.475334000017,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,213.77924747474748,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24808.049242424244,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,245.569165,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24503.545800000007,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,238.14856356356364,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25009.37812812813,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,297.6760400000012,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25082.402099999992,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2898.279332999984,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,82.953125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,141.5425830000022,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.390625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,238.08880303030304,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20962.42,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,281.31749999999954,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20776.485400000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,266.98093593593615,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20721.523623623623,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.0308300000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21065.414599999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2397.2871250000026,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.140625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,13.285957999993116,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.703125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,205.50042424242423,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20280.67762626263,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,228.68021,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20595.183349999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,219.9810260260262,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20886.81386386387,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,250.75292000000104,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20548.354200000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2318.950374999986,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,42.828125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,12.046916999999667,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.15625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,205.27777768144705,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11799.14141544188,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,237.01499998569489,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11793.700003623962,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.08408422250528,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11833.483481908346,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,273.5649996995926,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11904.049998521805,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1421.9247500000056,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,5.671166000014637,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.453125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,211.11531818181817,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,21159.04883838384,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,252.18582999999967,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21215.34375,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.8010510510501,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21097.103353353352,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,283.57374999999934,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21406.822899999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2377.3088330000173,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,15.240667000005487,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.109375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,223.29482323232324,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25131.239494949496,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,248.4770850000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24919.895849999994,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,247.28290790790766,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24994.896996997,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,301.1068750000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,24933.0146,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2915.0384170000034,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,83.1875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,147.24837500002468,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.640625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,241.2005454545455,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20976.929696969695,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,273.31500000000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20977.968750000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,259.7445345345347,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20868.808408408404,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,286.9416650000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21185.9375,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2406.0328340000124,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.640625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,15.165957999997772,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.953125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,204.74600000000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20233.688989898987,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,235.96083000000021,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20674.53750000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,221.69898898898924,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20700.807057057053,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,250.99645500000062,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20960.325,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2322.524832999974,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,45.40625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,12.297707999998238,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.890625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,206.69191955315947,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11883.434340207265,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,240.2350002527237,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11776.150000095367,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.5645644834211,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11828.928929310781,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,265.9950000047684,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11946.050000190735,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1429.6790000000037,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,5.956250000017462,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.484375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,215.4520202020202,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20694.356060606064,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,262.09937499999967,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20967.079149999994,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,233.6528178178181,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21275.92592592593,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.9508300000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21279.666700000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2374.272499999992,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.203125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,15.274207999987993,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.140625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,217.60416666666666,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25071.28787878788,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,244.69708000000026,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24663.641700000007,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,231.20286786786858,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24850.992642642643,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,287.33395999999857,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25021.48750000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2892.652000000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,83.046875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,144.8024999999907,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.46875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,221.76557575757576,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25196.784494949494,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,260.5381249999999,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24864.1104,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,249.3007607607602,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25185.260260260253,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,296.74625000000106,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25104.40625000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2926.469084000011,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,83.234375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,144.69875000001048,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.40625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,228.4806414141414,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20222.495808080806,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,251.03353999999968,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20705.868749999998,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,252.83700200200153,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20698.463013013006,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,280.5816699999991,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20716.512500000008,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2346.5549579999933,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,43.734375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,12.22012499999255,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.390625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,206.5505048241278,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11875.050507410608,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,230.900000333786,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11861.150002479553,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.27927958953367,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11678.428430337686,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,271.8300002813339,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11845.94999551773,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1422.3333330000169,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.671875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,5.8215410000120755,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.46875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,221.44991414141415,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,21032.916666666668,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,260.48374999999965,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21166.60625,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,233.11331831831848,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21097.960460460465,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,277.08291500000087,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21239.447900000006,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2379.268374999985,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,14.691625000006752,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.109375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.45370202020197,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24893.745757575758,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,255.53645500000016,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24919.2854,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,233.13146146146076,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24841.17032032031,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,301.27916500000083,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,24918.735400000016,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2908.088040999981,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,82.8125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,145.28295799999614,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.8125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.07365656565653,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25075.557626262627,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,245.4766649999999,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24517.5646,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,242.9056156156152,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24616.933583583592,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,302.6629150000008,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25359.14375000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2903.231124999991,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,82.640625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,142.92920900002355,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.5625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,241.51873232323237,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20746.241565656564,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,274.22187500000007,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20830.116649999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,261.1826376376378,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20906.049799799795,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,286.2714600000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20822.902050000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2389.521624999994,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.34375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,18.014374999998836,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.71875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,208.42929259695188,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11882.929290183867,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,240.63499987125397,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11801.800000667572,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.4594592398948,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11941.791791934986,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,275.49500048160553,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11856.7999958992,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1433.0824169999978,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,5.789041999989422,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.46875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,217.7939797979798,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,21294.69909090909,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,259.70395499999995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21094.472899999993,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,240.27173173173188,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21066.941941941943,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.4539550000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21311.53539999999,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2386.8175409999967,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,15.41729199999827,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,222.20601515151515,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25183.377525252523,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,246.16582999999991,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,25028.058350000003,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,240.6963213213209,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24799.31596596596,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,299.00020999999924,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25151.46460000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2924.098249999981,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,82.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,142.1533749999944,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.859375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,221.2872474747475,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25102.449494949495,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,253.69187500000012,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24777.470849999998,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,242.36048548548612,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25164.95660660661,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,298.4175000000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25090.156249999993,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2917.2139579999784,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,82.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,142.823166999995,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.5,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,240.27335858585855,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20969.60858585859,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,272.7547900000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20965.87085,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,258.0528428428421,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21031.84019019018,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,286.6610400000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21117.316700000003,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2403.550041999988,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.203125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,15.103875000000698,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.9375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,234.69760101010098,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20468.158686868686,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,251.43791499999963,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20823.0604,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,250.44815315315364,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20791.9460960961,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,269.61791500000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21074.860400000012,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2361.857000000018,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,44.671875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,12.539083000010578,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.90625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.6986515151515,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20888.072373737374,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,259.24812499999973,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21224.28335,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,242.9850650650655,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21253.29704704705,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.73041999999964,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21397.95835,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2388.9093750000175,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,15.924542000022484,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.15320202020197,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25069.34343434344,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,259.824165,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24755.814549999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,242.1119019019014,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25132.855755755754,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,293.1916699999988,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,24758.30205,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2909.8980000000156,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,82.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,145.69241700001294,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.6875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,229.64415151515155,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25130.214646464647,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,248.63312500000006,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24713.2354,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,238.82799799799707,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25121.511111111107,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,294.69499999999925,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25124.9,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2915.2792080000218,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,83.328125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,144.60754099997575,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.84375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,245.9905303030303,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20579.806414141418,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,292.3075,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20781.041650000003,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,261.78178178178223,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21176.549499499502,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,293.0660450000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21301.458349999997,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2411.377207999991,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,47.796875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,15.306332999985898,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.859375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,210.81628787878788,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20642.933484848483,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,237.19853999999995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20607.42295,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,220.13325825825873,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20819.3506006006,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,247.587084999999,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20832.510399999992,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2331.310583000013,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,43.15625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,12.479959000018425,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,14.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,207.1010097108706,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11856.060606060606,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,239.89500045776367,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11946.649998426437,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.02402433905158,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11743.49349301618,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,265.28500020504,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11859.1000020504,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1427.1259169999976,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,5.536958000011509,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.453125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,219.14036363636365,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24808.171313131315,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,251.67542000000026,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24610.15625,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,235.81852852852842,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24591.222472472473,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,295.5275000000006,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,24998.55,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2891.417625000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,83.078125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,143.70562499997322,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.25,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,219.6590909090909,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25185.246212121212,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,244.8708350000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24753.027099999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,236.98927927927872,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24963.601101101103,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,288.76208000000133,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25043.920849999995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2897.023749999993,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,83.328125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,138.911208000005,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.71875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,248.65235858585862,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20872.752525252527,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,280.40062499999976,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20667.560449999997,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,265.81727727727764,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20973.880130130132,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,277.43146000000024,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21109.26045,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2395.1824579999957,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.4375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,14.537249999993946,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.859375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,225.40046464646466,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20266.130050505046,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,261.8535400000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20539.525,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,252.21033533533523,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20542.488338338346,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,279.43625,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20785.4146,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2344.1877920000115,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,44.75,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,11.959708999987924,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,207.51515121170968,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11911.31313039799,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,238.81500005722046,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11898.199999332428,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.99499474201832,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11796.296293193753,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,273.32499980926514,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11945.05000114441,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1433.3015829999931,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.671875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,5.20970799998031,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.453125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.1675101010101,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20956.163737373736,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,259.82353999999987,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21055.85625,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,240.70007507507546,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20832.286436436432,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.79041999999936,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21141.468749999993,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2372.467250000016,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,15.330707999994047,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.13930808080804,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24818.72893939394,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,255.33791500000007,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24924.152050000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,232.55859859859785,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24934.695145145146,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,294.63457999999946,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25166.589599999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2903.116624999995,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,82.9375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,143.88541700001224,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.234375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,248.0128383838384,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20696.287878787884,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,274.4024999999999,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20925.0271,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,267.52586086085995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20732.661811811813,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,287.1260399999994,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21089.933349999992,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2396.065208999993,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.359375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,15.388915999996243,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.9375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,204.0585,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20505.475555555557,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,237.39020500000038,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20744.104149999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,219.91512512512497,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20867.86991991991,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,240.535625,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20987.25625,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2336.6056249999965,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,43.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,12.143290999985766,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.421875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,207.35353532463614,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11911.111106776229,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,240.41499972343445,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11771.349996328354,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.4894894799432,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11644.644642974044,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,267.6800000667572,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11767.699998617172,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1423.1211659999972,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.671875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,5.46708299999591,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.484375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,210.6630909090909,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,21075.4503030303,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,260.1275000000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21031.656250000004,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,240.6881881881884,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21249.831081081084,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,288.4927099999993,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21287.735399999987,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2385.169125000015,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,15.643125000002328,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,219.84722222222223,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24755.103131313128,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,251.82604000000026,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24945.149999999994,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,232.29896396396379,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25071.692542542543,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,294.06958499999973,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25162.143749999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2905.7410420000087,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,82.59375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,139.42745799999102,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.765625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,241.4305555555556,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20849.461262626264,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,274.02458500000023,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20956.2771,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,259.9334734734735,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20948.383833833832,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,286.8802100000005,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21009.237499999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2395.1850830000185,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.15625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,15.095249999983935,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.84375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,206.14793939393937,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20441.64141414141,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,228.30979000000016,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21209.8771,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,224.29262762762826,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20471.365115115113,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,250.41853999999944,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20977.295799999993,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2338.460083999991,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,42.828125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,11.826624999986961,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,198.55050486747663,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11585.606059642752,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,240.64499974250793,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11910.499995946884,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,229.064063863592,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11662.162161684848,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,274.0149998664856,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11948.900002241135,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1419.1060409999918,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.671875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,6.986083000025246,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.453125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.1449949494949,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,21168.32702020202,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,259.88687500000026,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,21097.920799999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,230.03190690690636,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21019.258808808816,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.76916500000016,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21433.09170000001,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2382.6672499999986,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,19.798583000025246,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,216.26746969696967,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25017.306363636362,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,251.7902049999998,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24988.445849999993,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,232.37132632632554,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,24861.405155155164,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.28771000000097,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,24775.566649999997,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2900.134874999989,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,82.703125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,144.82716699998127,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.46875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,219.38257575757575,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24747.034949494948,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,254.89041499999985,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24824.039599999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,233.73331331331346,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25139.189189189186,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,288.7954149999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,24995.379200000003,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2895.991290999984,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,82.75,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,137.82716600003187,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.78125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,204.74705555555556,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20571.418383838383,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,234.39999999999995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20676.75625,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,225.0677777777781,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20890.651101101103,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,250.56208500000025,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20559.174999999996,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,wall,2331.478375000006,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,overhead,1,peak_rss,45.375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,wall,15.088874999957625,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-compile,1.4.4,e2e-process,startup,1,peak_rss,13.984375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,206.99999970619123,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,11913.636362913883,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,240.76999962329865,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,11798.700004816055,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,222.2222221028936,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,11757.507511564681,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,273.63499999046326,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,11938.400000333786,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,wall,1426.03454100003,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,overhead,1,peak_rss,8.65625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,wall,7.344042000011541,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,scriptc,0.5.0,e2e-process,startup,1,peak_rss,2.46875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.2001262626262,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,21168.169191919194,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=100 plus,1,ns_per_individual,259.838125,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20926.39585,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,231.3248648648654,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,21060.641891891883,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,289.5399999999995,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,21054.291650000006,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,wall,2374.5490839999984,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,overhead,1,peak_rss,28.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,wall,17.31383299996378,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun-aot,1.4.6,e2e-process,startup,1,peak_rss,13.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,220.6973888888889,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,24953.88888888889,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,248.4375,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24953.23125,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,242.2630980980977,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25086.511511511508,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,299.1691650000007,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25202.21664999999,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,wall,2920.7301669999724,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,overhead,1,peak_rss,82.984375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,wall,137.1890419999836,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,e2e-process,startup,1,peak_rss,62.734375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 generational,1,ns_per_individual,211.4412878787879,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,25202.65358585858,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=100 plus,1,ns_per_individual,244.74333,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,24924.025,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,231.91066066066048,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,25163.26741741742,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,297.6931249999984,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,25128.437499999993,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,wall,2912.300833999994,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,overhead,1,peak_rss,82.921875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,wall,144.3440840000403,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node-aa,v26.14.0,e2e-process,startup,1,peak_rss,62.234375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 generational,1,ns_per_individual,240.80723737373737,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 generational,1,ns_per_individual,20744.034090909096,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=100 plus,1,ns_per_individual,272.40707999999984,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=100 plus,1,ns_per_individual,20779.99585,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 generational,1,ns_per_individual,249.39835835835837,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 generational,1,ns_per_individual,20905.887137137135,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,tiny N=1000 plus,1,ns_per_individual,286.4393749999999,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-overhead,onemax L=1000 N=1000 plus,1,ns_per_individual,20863.693750000002,ns
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,wall,2385.305916000041,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,overhead,1,peak_rss,48.078125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,wall,13.88670800003456,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,bun,1.4.4,e2e-process,startup,1,peak_rss,17.765625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,1,wall,1281.739417,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,1,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,1,ms_per_1e6_evals,25634.78834,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,1,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,1,peak_rss,79.25,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,1,wall,1461.770875,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,1,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,1,ms_per_1e6_evals,29235.4175,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,1,best,547,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,1,peak_rss,138.921875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,1,wall,1769.847333,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,1,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,1,ms_per_1e6_evals,35396.946659999994,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,1,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,1,peak_rss,144.78125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,1,wall,515.55125,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,1,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,1,ms_per_1e6_evals,10311.025,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,1,best,743,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,1,peak_rss,142.875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,1,wall,211.18570800000003,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,1,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,1,ms_per_1e6_evals,4223.714160000001,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,1,best,947,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,1,peak_rss,79.09375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,2,wall,1456.433208,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,2,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,2,ms_per_1e6_evals,29128.664159999997,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,2,best,547,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,2,peak_rss,139.796875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,2,wall,1772.156417,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,2,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,2,ms_per_1e6_evals,35443.128339999996,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,2,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,2,peak_rss,145.640625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,2,wall,520.8623749999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,2,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,2,ms_per_1e6_evals,10417.2475,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,2,best,776,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,2,peak_rss,144.546875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,2,wall,207.68491699999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,2,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,2,ms_per_1e6_evals,4153.698339999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,2,best,952,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,2,peak_rss,79.4375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,2,wall,1271.9722920000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,2,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,2,ms_per_1e6_evals,25439.44584,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,2,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,2,peak_rss,78.9375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,3,wall,1771.810958,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,3,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,3,ms_per_1e6_evals,35436.21916,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,3,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,3,peak_rss,144.078125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,3,wall,515.6956250000001,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,3,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,3,ms_per_1e6_evals,10313.9125,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,3,best,774,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,3,peak_rss,144.640625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,3,wall,210.182334,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,3,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,3,ms_per_1e6_evals,4203.64668,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,3,best,953,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,3,peak_rss,78.765625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,3,wall,1265.348875,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,3,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,3,ms_per_1e6_evals,25306.977499999997,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,3,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,3,peak_rss,80.328125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,3,wall,1450.206625,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,3,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,3,ms_per_1e6_evals,29004.132500000003,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,3,best,551,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,3,peak_rss,139.9375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,4,wall,513.8697910000001,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,4,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,4,ms_per_1e6_evals,10277.395820000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,4,best,754,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,4,peak_rss,144.59375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,4,wall,210.075125,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,4,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,4,ms_per_1e6_evals,4201.5025,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,4,best,949,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,4,peak_rss,80.578125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,4,wall,1273.457791,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,4,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,4,ms_per_1e6_evals,25469.155820000004,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,4,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,4,peak_rss,79.890625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,4,wall,1496.961416,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,4,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,4,ms_per_1e6_evals,29939.228320000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,4,best,530,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,4,peak_rss,140.59375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,4,wall,1772.55,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,4,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,4,ms_per_1e6_evals,35451,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,4,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,4,peak_rss,144.21875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,5,wall,207.32924999999997,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,5,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,5,ms_per_1e6_evals,4146.584999999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,5,best,951,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,5,peak_rss,78.953125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,5,wall,1280.590125,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,5,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,5,ms_per_1e6_evals,25611.802499999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,5,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,5,peak_rss,79.890625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,5,wall,1446.508209,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,5,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,5,ms_per_1e6_evals,28930.164180000003,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,5,best,525,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,5,peak_rss,139.703125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,5,wall,1763.2235839999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,5,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,5,ms_per_1e6_evals,35264.47168,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,5,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,5,peak_rss,145.203125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,5,wall,520.433792,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,5,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,5,ms_per_1e6_evals,10408.675840000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,5,best,755,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,5,peak_rss,145.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,6,wall,1273.1723749999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,6,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,6,ms_per_1e6_evals,25463.447499999995,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,6,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,6,peak_rss,77.546875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,6,wall,1467.085542,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,6,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,6,ms_per_1e6_evals,29341.71084,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,6,best,547,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,6,peak_rss,140.75,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,6,wall,1767.935125,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,6,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,6,ms_per_1e6_evals,35358.7025,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,6,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,6,peak_rss,143.734375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,6,wall,513.912791,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,6,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,6,ms_per_1e6_evals,10278.25582,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,6,best,760,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,6,peak_rss,144.71875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,6,wall,202.360125,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,6,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,6,ms_per_1e6_evals,4047.2025000000003,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,6,best,951,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,6,peak_rss,80.546875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,7,wall,1464.660167,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,7,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,7,ms_per_1e6_evals,29293.20334,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,7,best,552,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,7,peak_rss,139.6875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,7,wall,1753.0494999999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,7,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,7,ms_per_1e6_evals,35060.99,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,7,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,7,peak_rss,144.140625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,7,wall,509.511834,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,7,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,7,ms_per_1e6_evals,10190.23668,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,7,best,773,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,7,peak_rss,142.28125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,7,wall,209.752208,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,7,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,7,ms_per_1e6_evals,4195.0441599999995,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,7,best,946,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,7,peak_rss,78.4375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,7,wall,1278.347542,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,7,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,7,ms_per_1e6_evals,25566.950839999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,7,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,7,peak_rss,80.125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,8,wall,1763.251375,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,8,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,8,ms_per_1e6_evals,35265.027500000004,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,8,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,8,peak_rss,145.015625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,8,wall,512.1080420000001,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,8,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,8,ms_per_1e6_evals,10242.160840000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,8,best,756,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,8,peak_rss,143.90625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,8,wall,206.60325,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,8,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,8,ms_per_1e6_evals,4132.065,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,8,best,942,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,8,peak_rss,79.421875,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,8,wall,1276.662916,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,8,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,8,ms_per_1e6_evals,25533.258319999997,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,8,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,8,peak_rss,79.984375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,8,wall,1453.701208,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,8,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,8,ms_per_1e6_evals,29074.02416,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,8,best,544,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,8,peak_rss,140.578125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,9,wall,505.21475000000004,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,9,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,9,ms_per_1e6_evals,10104.295000000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,9,best,765,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,9,peak_rss,144.609375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,9,wall,210.70104099999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,9,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,9,ms_per_1e6_evals,4214.020819999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,9,best,951,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,9,peak_rss,80.25,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,9,wall,1276.987041,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,9,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,9,ms_per_1e6_evals,25539.74082,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,9,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,9,peak_rss,79.984375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,9,wall,1459.188417,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,9,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,9,ms_per_1e6_evals,29183.768340000002,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,9,best,559,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,9,peak_rss,140.84375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,9,wall,1762.306542,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,9,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,9,ms_per_1e6_evals,35246.13084,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,9,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,9,peak_rss,143.703125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,10,wall,211.49433300000004,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,10,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,10,ms_per_1e6_evals,4229.88666,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,10,best,958,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,ga-island@3.1.1,10,peak_rss,77.09375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,10,wall,1275.276,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,10,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,10,ms_per_1e6_evals,25505.52,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,10,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-v1@local,10,peak_rss,79.109375,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,10,wall,1447.3647919999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,10,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,10,ms_per_1e6_evals,28947.29584,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,10,best,554,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-0.3.1@0.3.1,10,peak_rss,139.015625,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,10,wall,1772.023416,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,10,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,10,ms_per_1e6_evals,35440.46832,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,10,best,1000,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,genetic-js@0.1.14,10,peak_rss,144.578125,MiB
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,10,wall,516.2926669999999,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,10,evaluations,50000,count
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,10,ms_per_1e6_evals,10325.853339999998,ms
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,10,best,781,ones
+2026-12-03,382439d-dirty,apple-m1-pro,darwin,arm64,node,v26.14.0,compare-onemax,geneticalgorithm@1.0.2,10,peak_rss,143.1875,MiB

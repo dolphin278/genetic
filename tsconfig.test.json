@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.d.ts"],
+  "compilerOptions": {
+    "composite": false,
+    "incremental": false,
+    "declaration": false
+  }
+}

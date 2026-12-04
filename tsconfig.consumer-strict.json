@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/*.ts",
+    "src/internal/*.ts",
+    "examples/*.ts",
+    "examples/stories/*.ts",
+    "examples/visual/*.ts"
+  ],
+  "exclude": ["src/**/*.d.ts"],
+  "compilerOptions": {
+    "composite": false,
+    "incremental": false,
+    "declaration": false,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false
+  }
+}

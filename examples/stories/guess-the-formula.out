@@ -1,0 +1,50 @@
+Guessing where a wobbling scale will settle from 3 seconds of readings.
+
+Possible curves on a fine grid: 99,310,245,724,879 (a 14-digit number).
+Comparing a billion readings a second, trying them all takes about 69 days.
+
+The search scores each curve by the total kg it misses over all 60 readings.
+In the progress lines on stderr, "best" is that total for the best curve so far:
+lower is better, and dividing by 60 gives the average miss per reading.
+
+ 88 kg |                                                            
+       |                                                            
+ 84 kg |o                                                           
+       |*                                                           
+ 80 kg |oo                                                          
+       | *         oo*o                                             
+ 76 kg |  *        ** *o          ooo                               
+       |  o       *    *o       ******        ****                  
+ 72 kg |---*-----oo-----*o-----*o-----**----**----*****-************
+       |   o     *       **o **o        ****           *            
+ 68 kg |    *   *          **                                       
+       |    o***                                                    
+ 64 kg |     oo                                                     
+       |                                                            
+ 60 kg |                                                            
+       |        oo          o                                       
+       +------------------------------------------------------------
+        0 s       1 s       2 s       3 s       4 s       5 s       6 s
+        o reading (60 in 3 s; the 3 junk ones sit on the bottom row)
+        * best curve, - where it settles
+
+Your weight:
+  average of all readings      71 kg
+  last reading                 73.3 kg
+  where the best curve settles 72.1 kg
+  (the made-up truth           72.4 kg)
+
+The five numbers genetic found, next to the truth the readings were made from:
+  weight  72.08   (truth 72.4)
+  swing    9.41   (truth 11)
+  calm     0.45   (truth 0.55)
+  speed    4.64   (truth 4.4)
+  start    6.28   (truth 0.4)
+Average miss per reading, junk included: 2.29 kg, after 29,800 curves were scored.
+
+You could use the same recipe whenever you can score a guess but not solve for it:
+- predict when a cooling drink, a charging battery or a rising dough levels off
+- fit a growth curve to early sales or sign-ups to see where they top out
+- find the settings of a model of a heater or a motor from a short test run
+- calibrate a sensor from a few noisy measurements, glitches included
+fingerprint bda6bf32a3f8133b over 301 rounds

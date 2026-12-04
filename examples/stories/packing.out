@@ -1,0 +1,84 @@
+PACKING THE CAR FOR A CAMPING TRIP
+60 things you would like to bring, 400 litres of space.
+Each thing has a size and a score for how much you would miss it (1 to 100).
+Goal: the highest total score that still fits.
+
+Each thing is either in or out: 2 x 2 x ... (60 times).
+Possible packings: 1,152,921,504,606,846,976 (a 19-digit number).
+A computer checking a billion a second would need 36 years to try them all.
+
+The search keeps 200 candidate packings. Each round it scores them, keeps the
+better ones, mixes two good packings into a new one and makes small random
+tweaks. A packing that does not fit ranks below every packing that does.
+In the progress lines below, "best" is the score of the best packing so far.
+
+start | seed 1 | 200 per round | maximize | stops at: 150 rounds without gain, or round 1,000
+round 0/1,000 | 0% of budget | 200 scored | best 1520 (found this round)
+round 50/1,000 | 5% of budget | 10,150 scored | best 2045 (found in round 41, 9 rounds ago) | improved by 25 in last 10 rounds
+round 100/1,000 | 10% of budget | 20,100 scored | best 2070 (found in round 99, 1 round ago) | improved by 5 in last 10 rounds
+round 150/1,000 | 15% of budget | 30,050 scored | best 2085 (found in round 145, 5 rounds ago) | improved by 15 in last 10 rounds
+round 200/1,000 | 20% of budget | 40,000 scored | best 2085 (found in round 145, 55 rounds ago) | no gain in last 10 rounds
+round 250/1,000 | 25% of budget | 49,950 scored | best 2085 (found in round 145, 105 rounds ago) | no gain in last 10 rounds
+stopped: best stopped improving | round 295 | 58,905 scored | best 2085 (found in round 145, 150 rounds ago) | seed 1
+
+Best packing found: score 2085, 398 of 400 litres, 47 things, after scoring 58,905 packings.
+It looked at 58,905 of them: about one in every 19,572,557,586,059.
+Check: a shortcut that works only for this exact puzzle proves the best possible score is 2085. The search found it.
+
+In the car (litres, then score):
+  tent                  35 L #######...  100
+  first-aid kit          3 L #.........  100
+  sleeping bags         40 L ########..   90
+  rain jackets          10 L ##........   85
+  hiking boots          14 L ###.......   80
+  water can             20 L ####......   75
+  sleeping mats         24 L #####.....   70
+  camping stove          8 L ##........   70
+  warm fleeces          16 L ###.......   70
+  dog food              12 L ##........   70
+  tyre repair kit        8 L ##........   65
+  gas canisters          4 L #.........   60
+  torches                2 L #.........   60
+  snack box             15 L ###.......   60
+  travel cot            25 L #####.....   60
+  sun cream              1 L #.........   55
+  bug spray              1 L #.........   50
+  tablet and chargers    2 L #.........   50
+  pots and pans         10 L ##........   45
+  power bank             1 L #.........   45
+  coffee maker           6 L #.........   45
+  beach towels          12 L ##........   40
+  camera                 3 L #.........   40
+  lantern                5 L #.........   40
+  swimwear               3 L #.........   35
+  hammock                4 L #.........   35
+  toolbox               12 L ##........   35
+  wellies               12 L ##........   35
+  picnic blanket         6 L #.........   30
+  snorkel sets           6 L #.........   30
+  washing-up kit         3 L #.........   30
+  breakfast cereal       8 L ##........   30
+  bike helmets          10 L ##........   30
+  fishing rods          10 L ##........   25
+  books                  5 L #.........   25
+  binoculars             2 L #.........   25
+  wine                   9 L ##........   25
+  umbrella               3 L #.........   25
+  board games            6 L #.........   20
+  rubbish bags           1 L #.........   20
+  axe                    3 L #.........   20
+  marshmallows           2 L #.........   20
+  football               5 L #.........   15
+  kite                   4 L #.........   15
+  yoga mat               5 L #.........   15
+  frisbee                1 L #.........   10
+  road atlas             1 L #.........   10
+Left at home: bag of spare clothes, cool box, inflatable kayak, dog bed, guitar, camping chairs, barbecue grill, pillows, folding table, charcoal, kayak paddles, baby bath, laundry bag.
+
+You could use this for any 'pick the best set within a limit' problem:
+- which projects to fund from a fixed budget
+- which features fit in the next release, given the team's days
+- which parcels to load into a truck with a weight limit
+- which ads to run in a fixed amount of airtime
+- which servers or jobs to keep within a power or memory cap
+fingerprint bac88c512069dff0 over 296 rounds

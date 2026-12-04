@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560">
+<style>:root{--surface:#191919;--text:#efefef;--text-2:#9c9c9c;--grid:#383838;--muted:#5a5a5a;--s1:#338ced;--s2:#e76624;--s1-soft:#0e3d7e;}.bg{fill:var(--surface)}.t{fill:var(--text)}.t2{fill:var(--text-2)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--text-2);stroke-width:1}.line{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round}.route{fill:none;stroke:var(--s1);stroke-width:0.6;stroke-linejoin:round}.dot{fill:var(--s1)}.dot2{fill:var(--s2)}.spot{fill:var(--text-2)}.s1{fill:var(--s1)}.s2{fill:var(--s2)}.muted{fill:var(--muted)}.soft{fill:var(--s1-soft)}.hit{fill:transparent}.hit:hover+.dot,.hit:hover{stroke:var(--text);stroke-width:1}text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+<rect class="bg" width="100%" height="100%"/>
+<text class="t2" font-size="13" x="46" y="16">morning</text><text class="t2" font-size="13" x="152.7" y="16">midday</text><text class="t2" font-size="13" x="259.3" y="16">evening</text>
+<text class="t" font-size="13" x="0" y="51">Mon</text>
+<g><title>Mon morning: Chloe + Ana*</title><rect class="soft" x="41" y="27" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="48" y="51">Chloe + Ana*</text></g>
+<g><title>Mon midday: Hana + Ema*</title><rect class="soft" x="147.7" y="27" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="154.7" y="51">Hana + Ema*</text></g>
+<g><title>Mon evening: Finn + Ema*</title><rect class="soft" x="254.3" y="27" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="261.3" y="51">Finn + Ema*</text></g>
+<text class="t" font-size="13" x="0" y="91">Tue</text>
+<g><title>Tue morning: Ana* + Ben</title><rect class="soft" x="41" y="67" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="48" y="91">Ana* + Ben</text></g>
+<g><title>Tue midday: Dev* + Ben</title><rect class="soft" x="147.7" y="67" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="154.7" y="91">Dev* + Ben</text></g>
+<g><title>Tue evening: Finn + Dev*</title><rect class="soft" x="254.3" y="67" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="261.3" y="91">Finn + Dev*</text></g>
+<text class="t" font-size="13" x="0" y="131">Wed</text>
+<g><title>Wed morning: Ben + Ema*</title><rect class="soft" x="41" y="107" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="48" y="131">Ben + Ema*</text></g>
+<g><title>Wed midday: Ema* + Ben</title><rect class="soft" x="147.7" y="107" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="154.7" y="131">Ema* + Ben</text></g>
+<g><title>Wed evening: Hana + Ana*</title><rect class="soft" x="254.3" y="107" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="261.3" y="131">Hana + Ana*</text></g>
+<text class="t" font-size="13" x="0" y="171">Thu</text>
+<g><title>Thu morning: Gus* + Ben</title><rect class="soft" x="41" y="147" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="48" y="171">Gus* + Ben</text></g>
+<g><title>Thu midday: Gus* + Chloe</title><rect class="soft" x="147.7" y="147" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="154.7" y="171">Gus* + Chloe</text></g>
+<g><title>Thu evening: Finn + Ana*</title><rect class="soft" x="254.3" y="147" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="261.3" y="171">Finn + Ana*</text></g>
+<text class="t" font-size="13" x="0" y="211">Fri</text>
+<g><title>Fri morning: Gus* + Chloe</title><rect class="soft" x="41" y="187" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="48" y="211">Gus* + Chloe</text></g>
+<g><title>Fri midday: Ana* + Gus*</title><rect class="soft" x="147.7" y="187" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="154.7" y="211">Ana* + Gus*</text></g>
+<g><title>Fri evening: Ema* + Finn</title><rect class="soft" x="254.3" y="187" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="261.3" y="211">Ema* + Finn</text></g>
+<text class="t" font-size="13" x="0" y="251">Sat</text>
+<g><title>Sat morning: Chloe + Gus*</title><rect class="soft" x="41" y="227" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="48" y="251">Chloe + Gus*</text></g>
+<g><title>Sat midday: Hana + Ana*</title><rect class="soft" x="147.7" y="227" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="154.7" y="251">Hana + Ana*</text></g>
+<g><title>Sat evening: Hana + Dev*</title><rect class="soft" x="254.3" y="227" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="261.3" y="251">Hana + Dev*</text></g>
+<text class="t" font-size="13" x="0" y="291">Sun</text>
+<g><title>Sun morning: Chloe + Ema*</title><rect class="soft" x="41" y="267" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="48" y="291">Chloe + Ema*</text></g>
+<g><title>Sun midday: Dev* + Ben</title><rect class="soft" x="147.7" y="267" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="154.7" y="291">Dev* + Ben</text></g>
+<g><title>Sun evening: Hana + Dev*</title><rect class="soft" x="254.3" y="267" width="104.7" height="38" rx="4" opacity="0.6"/><text class="t" font-size="13" x="261.3" y="291">Hana + Dev*</text></g>
+<text class="t2" font-size="12" x="0" y="322">* has keys</text>
+<g transform="translate(0 340)"><line class="grid" x1="64" x2="384" y1="176" y2="176"/><text class="t2" font-size="13" text-anchor="end" x="58" y="176" dy="4">0</text>
+<line class="grid" x1="64" x2="384" y1="148.7" y2="148.7"/><text class="t2" font-size="13" text-anchor="end" x="58" y="148.7" dy="4">2</text>
+<line class="grid" x1="64" x2="384" y1="121.3" y2="121.3"/><text class="t2" font-size="13" text-anchor="end" x="58" y="121.3" dy="4">4</text>
+<line class="grid" x1="64" x2="384" y1="94" y2="94"/><text class="t2" font-size="13" text-anchor="end" x="58" y="94" dy="4">6</text>
+<line class="grid" x1="64" x2="384" y1="66.7" y2="66.7"/><text class="t2" font-size="13" text-anchor="end" x="58" y="66.7" dy="4">8</text>
+<line class="grid" x1="64" x2="384" y1="39.3" y2="39.3"/><text class="t2" font-size="13" text-anchor="end" x="58" y="39.3" dy="4">10</text>
+<line class="grid" x1="64" x2="384" y1="12" y2="12"/><text class="t2" font-size="13" text-anchor="end" x="58" y="12" dy="4">12</text>
+<line class="axis" x1="64" x2="64" y1="176" y2="180"/><text class="t2" font-size="13" text-anchor="middle" x="64" y="194">0</text>
+<line class="axis" x1="125.5" x2="125.5" y1="176" y2="180"/><text class="t2" font-size="13" text-anchor="middle" x="125.5" y="194">5</text>
+<line class="axis" x1="187.1" x2="187.1" y1="176" y2="180"/><text class="t2" font-size="13" text-anchor="middle" x="187.1" y="194">10</text>
+<line class="axis" x1="248.6" x2="248.6" y1="176" y2="180"/><text class="t2" font-size="13" text-anchor="middle" x="248.6" y="194">15</text>
+<line class="axis" x1="310.2" x2="310.2" y1="176" y2="180"/><text class="t2" font-size="13" text-anchor="middle" x="310.2" y="194">20</text>
+<line class="axis" x1="371.7" x2="371.7" y1="176" y2="180"/><text class="t2" font-size="13" text-anchor="middle" x="371.7" y="194">25</text>
+<line class="axis" x1="64" x2="384" y1="176" y2="176"/>
+<text class="t2" font-size="13" text-anchor="middle" x="224" y="216">round</text>
+<text class="t2" font-size="13" text-anchor="middle" transform="translate(14 94) rotate(-90)">broken must-rules</text>
+<path class="line" d="M64 25.7H76.3V53H88.6V53H100.9V94H113.2V94H125.5V94H137.8V107.7H150.2V148.7H162.5V148.7H174.8V148.7H187.1V148.7H199.4V148.7H211.7V148.7H224V148.7H236.3V148.7H248.6V148.7H260.9V176H273.2V176H285.5V176H297.8V176H310.2V176H322.5V176H334.8V176H347.1V176H359.4V176H371.7V176H384V176"/>
+<g><circle class="hit" r="8" cx="64" cy="25.7"><title>round 0: 11 broken must-rules</title></circle><circle class="dot" r="4" cx="64" cy="25.7" pointer-events="none"/></g>
+<g><circle class="hit" r="8" cx="76.3" cy="53"><title>round 1: 9 broken must-rules</title></circle></g>
+<g><circle class="hit" r="8" cx="100.9" cy="94"><title>round 3: 6 broken must-rules</title></circle></g>
+<g><circle class="hit" r="8" cx="137.8" cy="107.7"><title>round 6: 5 broken must-rules</title></circle></g>
+<g><circle class="hit" r="8" cx="150.2" cy="148.7"><title>round 7: 2 broken must-rules</title></circle></g>
+<g><circle class="hit" r="8" cx="260.9" cy="176"><title>round 16: 0 broken must-rules</title></circle></g>
+<g><circle class="hit" r="8" cx="384" cy="176"><title>round 26: 0 broken must-rules</title></circle><circle class="dot" r="4" cx="384" cy="176" pointer-events="none"/></g>
+</g>
+</svg>

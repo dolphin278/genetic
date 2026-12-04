@@ -1,0 +1,16 @@
+== for people: a line every 40 rounds ==
+start | seed 11 | 100 per round | maximize | stops at: 1m00s, or round 300, or 60 rounds without gain
+round 0/300 | 0% of budget | 100 scored | best 27145 (found this round) | 200 scored/s | 500ms, ~59.5s left
+round 40/300 | 33% of budget | 4,060 scored | best 39061 (found in round 39, 1 round ago) | improved by 422 in last 10 rounds | 200 scored/s | 20.3s, ~39.7s left
+round 80/300 | 66% of budget | 8,020 scored | best 40145 (found this round) | improved by 210 in last 10 rounds | 200 scored/s | 40.1s, ~19.9s left
+round 120/300 | 99% of budget | 11,980 scored | best 40166 (found in round 99, 21 rounds ago) | no gain in last 10 rounds | 200 scored/s | 59.9s, ~100ms left
+stopped: time limit reached | round 121 | 12,079 scored | best 40166 (found in round 99, 22 rounds ago) | 200 scored/s | 1m00s | seed 11
+
+== for programs: JSON Lines of the same run, every 120 rounds ==
+{"v":1,"type":"start","seed":"11","sense":"maximize","populationSize":100,"generation":0,"evaluations":0,"until":[{"kind":"time","ms":60000},{"kind":"generations","n":300},{"kind":"stagnation","generations":60,"epsilon":0}],"elapsedMs":0}
+{"v":1,"type":"step","generation":0,"evaluations":100,"best":27145,"violation":0,"improvedAt":0,"sinceImprovement":0,"recentGain":null,"progress":0.008333333333333333,"elapsedMs":500,"evalsPerSec":200,"etaMs":59500}
+{"v":1,"type":"step","generation":120,"evaluations":11980,"best":40166,"violation":0,"improvedAt":99,"sinceImprovement":21,"recentGain":0,"progress":0.9983333333333333,"elapsedMs":59900,"evalsPerSec":200,"etaMs":100}
+{"v":1,"type":"end","stopReason":"time","generation":121,"evaluations":12079,"best":40166,"violation":0,"improvedAt":99,"sinceImprovement":22,"seed":"11","elapsedMs":60395,"evalsPerSec":200}
+
+loaded value 40166 of a possible 40906, 0 kg over the limit
+fingerprint fa6064048b477c29 over 244 rounds
