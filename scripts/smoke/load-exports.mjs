@@ -1,7 +1,8 @@
 // Loads every subpath the installed `genetic` package exports through both
 // `import` and `require` (require of ES modules is unflagged from Node
 // 22.12, the engines floor) and checks that both give the same non-empty set
-// of exported names. A broken or missing condition for either loader fails.
+// of exported names (keys, for JSON). A broken or missing condition for
+// either loader fails.
 // Plain JavaScript, so it runs on Node 22.12 without type stripping.
 // Usage: copy it into a project that has the packed tarball installed and run
 // `node load-exports.mjs` there (the ci.yml `exports` job does).
@@ -18,8 +19,14 @@ let failed = 0;
 for (const sub of subpaths) {
   const spec = "genetic" + sub.slice(1);
   try {
-    const esm = Object.keys(await import(spec)).sort();
-    const cjs = Object.keys(require(spec)).sort();
+    // A JSON subpath (./package.json) needs the import attribute; its
+    // namespace holds the object as `default`.
+    const esm = Object.keys(
+      sub.endsWith(".json")
+        ? (await import(spec, { with: { type: "json" } })).default
+        : await import(spec),
+    ).toSorted();
+    const cjs = Object.keys(require(spec)).toSorted();
     if (esm.length === 0) throw new Error("import gave no exports");
     if (esm.join(",") !== cjs.join(","))
       throw new Error(`import and require differ: ${esm.join(",")} | ${cjs.join(",")}`);
