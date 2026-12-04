@@ -110,8 +110,10 @@ on every target and compares the output with the `.out` byte for byte
 1. Write a program with a fixed seed that prints scalars with `String(x)`.
    Rounded output can hide a difference in the last bit, so also print a hash
    of the full 64 bits of the numbers that matter (this repository's examples
-   end with a `fingerprint` line: FNV-1a over every round's best-so-far
-   fitness and the final population, from
+   end with a `fingerprint` line: 64-bit FNV-1a over a byte stream, each
+   number as the 8 little-endian bytes of its double, covering every member's
+   fitness and violation in every generation and the final population's
+   genomes; `src/tests/fixtures/DetMathHash.ts` hashes the same way), from
    [`examples/visual/fingerprint.ts`](https://github.com/dolphin278/genetic/blob/master/examples/visual/fingerprint.ts)).
 2. Run it once and commit its output as the expected file.
 3. In CI, run it on each runtime you ship and `diff -u` the output against the

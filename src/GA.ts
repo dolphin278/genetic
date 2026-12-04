@@ -133,30 +133,34 @@ export interface Ga<G, K extends Kind = Kind> {
   readonly [kKind]: K;
 }
 
-/** A genome with its fitness (user sense) and violation. */
-export interface Scored<G> {
-  readonly genome: G;
+/** A fitness (user sense) and violation, without the genome. */
+export interface Score {
   /** As returned by `fitness`; NaN/±Infinity only if it was invalid under `nonFinite: "worst"`. */
   readonly fitness: number;
   readonly violation: number;
 }
 
-/** What one `tell` produced. */
-export interface Step<G> {
+/** A genome with its fitness (user sense) and violation. */
+export interface Scored<G> extends Score {
+  readonly genome: G;
+}
+
+/**
+ * A `Step` without genomes: what an observer that fits every genome type
+ * reads (`Progress.reporter`). Its hooks then leave the genome type of
+ * `GA.hooks` to the other sets or to the run call.
+ */
+export interface StepSummary {
   /** 0 = initial population evaluated; n = n breeding generations done. */
   readonly generation: number;
   /** Cumulative fitness values told. */
   readonly evaluations: number;
   /** By the injected clock, since `make`. */
   readonly elapsedMs: number;
-  /** Best of the current population; the genome is ENGINE-OWNED and recycled two generations later. */
-  readonly best: Scored<G>;
-  /**
-   * Best ever (feasibility first); the genome is the caller's clone, never
-   * written by the engine. The engine keeps its own copy, so mutating this
-   * one changes only what later steps report as `bestEver`, never the run.
-   */
-  readonly bestEver: Scored<G>;
+  /** Best of the current population. */
+  readonly best: Score;
+  /** Best ever (feasibility first). */
+  readonly bestEver: Score;
   /** `bestEver` changed in this step. */
   readonly improved: boolean;
   /** Over valid (feasible, finite) members, user sense; NaN if none. Population stdev. */
@@ -169,16 +173,34 @@ export interface Step<G> {
   readonly invalid: number;
 }
 
-/** How a `run`/`steps`/`runAsync` call ended. */
-export interface Outcome<G> {
-  /** The final best-ever, genome cloned for the caller. */
+/** What one `tell` produced. */
+export interface Step<G> extends StepSummary {
+  /** Best of the current population; the genome is ENGINE-OWNED and recycled two generations later. */
   readonly best: Scored<G>;
+  /**
+   * Best ever (feasibility first); the genome is the caller's clone, never
+   * written by the engine. The engine keeps its own copy, so mutating this
+   * one changes only what later steps report as `bestEver`, never the run.
+   */
+  readonly bestEver: Scored<G>;
+}
+
+/** An `Outcome` without the genome (see `StepSummary`). */
+export interface OutcomeSummary {
+  /** The final best-ever. */
+  readonly best: Score;
   readonly stopReason: StopReason;
   readonly generation: number;
   readonly evaluations: number;
   readonly elapsedMs: number;
   /** Replay handle: the same config with this seed reproduces the run. */
   readonly seed: bigint;
+}
+
+/** How a `run`/`steps`/`runAsync` call ended. */
+export interface Outcome<G> extends OutcomeSummary {
+  /** The final best-ever, genome cloned for the caller. */
+  readonly best: Scored<G>;
 }
 
 /** What a `run`/`runAsync` call starts from, passed to `RunHooks.onStart`. */
@@ -1289,18 +1311,16 @@ function stops(r: void | "stop"): boolean {
 
 /**
  * Combines hook sets into one: each combined hook calls the hooks of every
- * set that has one, in argument order. The genome type comes from where the
- * result goes when that fixes it (inline hooks in `GA.run(ga, until,
- * GA.hooks(Progress.reporter(), { onStep: (s) => ... }))` see `ga`'s genome,
- * not the reporter's `unknown`); otherwise from typed sets
- * (`GA.hooks(Progress.reporter(), myHooks)` is a `RunHooks` of `myHooks`'s
- * genome). The combined `onStep` returns `"stop"` when any of them did (all
+ * set that has one, in argument order. The genome type comes from the typed
+ * sets (`GA.hooks(Progress.reporter(), myHooks)` is a `RunHooks` of
+ * `myHooks`'s genome) or else from where the result goes (inline hooks in
+ * `GA.run(ga, until, GA.hooks(Progress.reporter(), { onStep: (s) => ... }))`
+ * see `ga`'s genome): the reporter reads only `StepSummary`/`OutcomeSummary`,
+ * which name no genome, so it never pins the type. The combined `onStep` returns `"stop"` when any of them did (all
  * of them still see the step). A throw propagates at once, skipping the
  * later sets. Signals are not combined: pass `signal` next to the result.
  * Allocates one record of four closures.
  */
-export function hooks<G>(...sets: readonly RunHooks<NoInfer<G>>[]): RunHooks<G>;
-export function hooks<G>(...sets: readonly RunHooks<G>[]): RunHooks<G>;
 export function hooks<G>(...sets: readonly RunHooks<G>[]): RunHooks<G> {
   return {
     onStart: (start: RunStart): void => {
@@ -1495,9 +1515,8 @@ function noop(): void {}
  */
 function link(outer: AbortSignal | undefined, inner: AbortController): () => void {
   if (outer === undefined) return noop;
-  if (outer.aborted) {
-    const reason: unknown = outer.reason;
-    inner.abort(reason);
+  if (abortedNow(outer)) {
+    forwardAbort(outer, inner);
     return noop;
   }
   const forward = (): void => {
@@ -1506,6 +1525,16 @@ function link(outer: AbortSignal | undefined, inner: AbortController): () => voi
   };
   outer.addEventListener("abort", forward);
   return () => outer.removeEventListener("abort", forward);
+}
+
+// Out of `link` for the reason given at signalOf: member access on an AbortSignal is dynamic in scriptc.
+function abortedNow(signal: AbortSignal): boolean {
+  return signal.aborted;
+}
+
+function forwardAbort(outer: AbortSignal, inner: AbortController): void {
+  const reason: unknown = outer.reason;
+  inner.abort(reason);
 }
 
 function aborted<G>(st: State<G>, seen: AbortSeen): Outcome<G> {

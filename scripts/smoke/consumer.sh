@@ -5,6 +5,8 @@
 # package, diffing every output against its golden `.out`.
 # Usage: scripts/smoke/consumer.sh   (exit 0 = all pass). Needs network for npm.
 # Env: KEEP=1 keeps the temp project and prints its path.
+#      TARBALL=/abs/path.tgz tests that file instead of running `npm pack`
+#      (publish.yml passes the tarball it uploads and publishes).
 set -eu -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -12,7 +14,14 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/genetic-consumer.XXXXXX")"
 if [ "${KEEP:-}" = 1 ]; then echo "consumer project: $TMP"; else trap 'rm -rf "$TMP"' EXIT; fi
 
 cd "$ROOT"
-tarball="$(npm pack --silent --pack-destination "$TMP" | tail -n 1)"
+if [ -n "${TARBALL:-}" ]; then
+  case "$TARBALL" in /*) ;; *) echo "consumer: TARBALL must be an absolute path, got $TARBALL" >&2; exit 2 ;; esac
+  [ -f "$TARBALL" ] || { echo "consumer: TARBALL $TARBALL does not exist" >&2; exit 2; }
+  cp "$TARBALL" "$TMP/"
+  tarball="$(basename "$TARBALL")"
+else
+  tarball="$(npm pack --silent --pack-destination "$TMP" | tail -n 1)"
+fi
 SCRIPTC_VERSION="$(node -p 'require("./package.json").devDependencies.scriptc')"
 TS_VERSION="$(node -p 'require("./node_modules/typescript/package.json").version')"
 TYPES_NODE_VERSION="$(node -p 'require("./node_modules/@types/node/package.json").version')"

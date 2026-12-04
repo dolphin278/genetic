@@ -39,7 +39,7 @@
  * ```
  */
 
-import type { Outcome, RunStart, Step } from "./GA.ts";
+import type { OutcomeSummary, RunStart, StepSummary } from "./GA.ts";
 import type { Stop, StopReason } from "./Stop.ts";
 import { unreachable } from "./internal/Unreachable.ts";
 
@@ -72,8 +72,8 @@ export interface Options {
 /** The hooks `reporter` returns; assignable to `GA.RunHooks<G>` for every G. */
 export interface Reporter {
   readonly onStart: (start: RunStart) => void;
-  readonly onStep: (step: Step<unknown>) => void;
-  readonly onEnd: (outcome: Outcome<unknown>) => void;
+  readonly onStep: (step: StepSummary) => void;
+  readonly onEnd: (outcome: OutcomeSummary) => void;
   readonly onError: (error: unknown) => void;
 }
 
@@ -169,10 +169,10 @@ export function reporter(options?: Options | undefined): Reporter {
     onStart: (start: RunStart): void => {
       begin(st, start);
     },
-    onStep: (step: Step<unknown>): void => {
+    onStep: (step: StepSummary): void => {
       advance(st, step);
     },
-    onEnd: (outcome: Outcome<unknown>): void => {
+    onEnd: (outcome: OutcomeSummary): void => {
       finish(st, outcome);
     },
     onError: (error: unknown): void => {
@@ -222,7 +222,7 @@ function begin(st: State, start: RunStart): void {
   st.frac0 = budgetFraction(st, finished, start.evaluations, start.elapsedMs);
 }
 
-function advance(st: State, step: Step<unknown>): void {
+function advance(st: State, step: StepSummary): void {
   if (step.improved) st.improvedAt = step.generation;
   const slot = st.steps % (WINDOW + 1);
   st.ringFit[slot] = step.bestEver.fitness;
@@ -242,7 +242,7 @@ function advance(st: State, step: Step<unknown>): void {
   st.write(st.text ? stepText(st, step) : stepJson(st, step));
 }
 
-function finish(st: State, out: Outcome<unknown>): void {
+function finish(st: State, out: OutcomeSummary): void {
   st.write(st.text ? endText(st, out) : endJson(st, out));
 }
 
@@ -352,7 +352,7 @@ function roundBudget(st: State): number {
 /** Trim levels for a narrow terminal, cumulative; see `stepLine`. */
 const TRIM_LEVELS = 6;
 
-function stepText(st: State, step: Step<unknown>): string {
+function stepText(st: State, step: StepSummary): string {
   let line = stepLine(st, step, 0);
   for (let level = 1; line.length > st.width && level < TRIM_LEVELS; level++) {
     line = stepLine(st, step, level);
@@ -366,7 +366,7 @@ function stepText(st: State, step: Step<unknown>): string {
  * speed, 3 the find round (the "N rounds ago" stays), 4 the recent gain,
  * 5 the scored count and the budget percent. Round, best and time stay.
  */
-function stepLine(st: State, step: Step<unknown>, level: number): string {
+function stepLine(st: State, step: StepSummary, level: number): string {
   const gen = step.generation;
   const rounds = roundBudget(st);
   let line = `round ${group(gen)}`;
@@ -412,14 +412,14 @@ function bestText(
   return short ? `${s} (${agoText})` : `${s} (found in round ${group(at)}, ${agoText})`;
 }
 
-function endText(st: State, out: Outcome<unknown>): string {
+function endText(st: State, out: OutcomeSummary): string {
   let line = endLine(st, out, 0);
   for (let level = 1; line.length > st.width && level < 4; level++) line = endLine(st, out, level);
   return `${line}\n`;
 }
 
 /** The end line; each `level` drops one more part: 1 the speed, 2 the find round, 3 the scored count. */
-function endLine(st: State, out: Outcome<unknown>, level: number): string {
+function endLine(st: State, out: OutcomeSummary, level: number): string {
   const gen = out.generation;
   let line = `stopped: ${reasonText(out.stopReason)} | round ${group(gen)}`;
   if (level < 3) line += ` | ${group(out.evaluations)} scored`;
@@ -506,7 +506,7 @@ function bestJson(st: State, fitness: number, violation: number, gen: number): s
   return `"best":${num(fitness)},"violation":${num(violation)},"improvedAt":${at >= 0 ? num(at) : "null"},"sinceImprovement":${at >= 0 ? num(gen - at) : "null"}`;
 }
 
-function stepJson(st: State, step: Step<unknown>): string {
+function stepJson(st: State, step: StepSummary): string {
   const gen = step.generation;
   const frac = budgetFraction(st, gen, step.evaluations, step.elapsedMs);
   let line = `{"v":1,"type":"step","generation":${num(gen)},"evaluations":${num(step.evaluations)},${bestJson(st, step.bestEver.fitness, step.bestEver.violation, gen)},"recentGain":${num(recentGain(st))},"progress":${num(frac)}`;
@@ -529,7 +529,7 @@ function errorJson(st: State, message: string): string {
   return `${line}}\n`;
 }
 
-function endJson(st: State, out: Outcome<unknown>): string {
+function endJson(st: State, out: OutcomeSummary): string {
   let line = `{"v":1,"type":"end","stopReason":"${out.stopReason}","generation":${num(out.generation)},"evaluations":${num(out.evaluations)},${bestJson(st, out.best.fitness, out.best.violation, out.generation)},"seed":"${String(out.seed)}"`;
   if (st.timing) {
     line += `,"elapsedMs":${num(out.elapsedMs)},"evalsPerSec":${num(speed(st, out.evaluations, out.elapsedMs))}`;

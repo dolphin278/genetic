@@ -54,14 +54,14 @@ export function numberType(value: number, path: string): ConfigError | undefined
 }
 
 /**
- * Whether `value` is array-like: an object with a numeric `length` (an
- * array or a typed array). Representations check a JavaScript genome or
- * bounds container with it before reading `length`, so `null` or a number
- * gets a ConfigError instead of a `TypeError`.
+ * Whether `value` is an array or a typed array (`ArrayBuffer.isView`; a
+ * DataView passes too and then fails the caller's length check).
+ * Representations check a JavaScript genome or bounds container with it
+ * before reading `length`, so `null` or a number gets a ConfigError instead
+ * of a `TypeError`. No `in` test: scriptc cannot compile one on an array.
  */
 export function arrayLike(value: unknown): boolean {
-  if (typeof value !== "object" || value === null || !("length" in value)) return false;
-  return typeof value.length === "number";
+  return Array.isArray(value) || ArrayBuffer.isView(value);
 }
 
 /** `invalid-type` unless `value` is array-like (see `arrayLike`). */

@@ -342,6 +342,19 @@ describe("JavaScript input validation", () => {
     });
   }
 
+  it("an undefined initial entry (a JavaScript hole) is created, not validated (keeps that branch covered deterministically)", () => {
+    const ga = GA.makeManualExn({
+      ...base,
+      initial: loose<Uint8Array[]>([undefined, Uint8Array.of(1)]),
+    });
+    const batch = GA.ask(ga);
+    assert.deepEqual(
+      batch.map((g) => g.length),
+      [1, 1],
+    );
+    assert.equal(batch[1]![0], 1);
+  });
+
   it("RealVector bounds that are not arrays are a ConfigError naming the field (catches a TypeError on a missing lower)", () => {
     for (const [config, path] of [
       [{ upper: [1] }, "lower"],
