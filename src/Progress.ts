@@ -15,9 +15,8 @@
  * Design tradeoffs: time fields come from the engine clock (`Config.clock`),
  * so an injected clock gives deterministic speed and ETA; `timing: false`
  * drops them for byte-stable logs. ETA counts only round, scoring and time
- * budgets; a scoring budget ends at the last whole round within it
- * (`Stop.evaluations`), which is where 100% points. No in-place redraw: a line too wide for the terminal drops parts
- * instead. Best-effort: after an EPIPE the default writer goes quiet instead
+ * budgets, a scoring one to the last whole round within it. No in-place
+ * redraw: a line too wide for the terminal drops parts instead. Best-effort: after an EPIPE the default writer goes quiet instead
  * of crashing the program.
  *
  * Prior art: tqdm, DEAP `Logbook`, pymoo `Display`, cargo progress lines.

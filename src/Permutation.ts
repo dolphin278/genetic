@@ -3,7 +3,11 @@
  *
  * When to use: sequencing and routing (TSP, scheduling, assignment), where a
  * genome is an order of n items. `make({ size })` gives a
- * `Representation<Int32Array>` the GA engine accepts as is.
+ * `Representation<Int32Array>` the GA engine accepts as is. No fixed first
+ * item: to start a route at a depot, rotate in `fitness` (`s =
+ * g.indexOf(depot)`, visit `g[(s + k) % n]`) or evolve the other n - 1 stops
+ * and add the depot at both ends. Tour length ignores rotation; arrival times
+ * and deadlines do not.
  *
  * Internal design: `make` validates once, picks one closure per operator
  * kind and allocates its scratch (`used: Uint8Array(n)`, `pos:

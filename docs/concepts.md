@@ -122,6 +122,26 @@ constructors would reject, is a `RangeError` (a run with no stop condition
 would never end). A resumed run whose generation, evaluation or target stop
 already holds returns at once without breeding.
 
+## Noisy scores
+
+The engine scores each answer once and believes that number. If the same
+answer can score differently from call to call (a simulation with its own
+randomness, a measured time, a flaky service), a lucky score wins:
+
+- `Outcome.best` and `Step.bestEver` are the single highest (or lowest)
+  score ever seen, so with noise they lean towards luck.
+- Elitism copies the best members into the next generation without scoring
+  them again, so a lucky score can stay on top for many rounds and keep
+  `Stop.stagnation` from firing, or fire `Stop.target` early.
+
+What helps: make the score repeatable where you can (seed your simulator
+from a fixed seed, so one answer always gets one score); otherwise average a
+few measurements inside `fitness` (each call still counts as one evaluation,
+so budget for the extra work); prefer `Stop.generations`,
+`Stop.evaluations` or `Stop.time` to `Stop.target`; and after the run,
+score the final population (`GA.population(ga)`) again several times and
+pick by the average rather than trusting `Outcome.best` alone.
+
 ## Who owns which genome
 
 The engine recycles genome memory, so some genomes you can see are borrowed.

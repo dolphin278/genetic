@@ -40,9 +40,30 @@ Changes since `1.0.0-alpha.0`, from the 1.0 API and engine review.
   with a `{"type":"error",...}` record instead of an `end` record with
   `"stopReason":"error"`, so `stopReason` is always a `Stop.StopReason`.
 - TypeScript 5.4 or later (`GA.hooks` uses `NoInfer`).
+- `Stop.evaluations(n)` is a budget the run never exceeds: it stops before
+  a round whose scoring would pass `n` (a 5,000 budget with 50 per round
+  used to end at 5,048; it now ends at 4,999). Generation 0 always runs, so
+  `n` below `populationSize` ends after it. Progress counts the budget to the
+  last whole round within it, so its percent and ETA reach 100% and 0.
 
 ### Added
 
+- CommonJS consumers: every export subpath has a `require` condition with
+  CommonJS declarations (`src/<Module>.d.cts`) over the same ES module
+  build, and `typesVersions` routes `moduleResolution` `node10` to them.
+  TypeScript in a `"type": "commonjs"` project type-checks under `commonjs`,
+  `node16` and `nodenext` (TypeScript 5.4 and later). A GA handle made in a
+  `.cts` file and used in an `.mts` file is a type error (the opaque brands
+  are declared once per format).
+- The package ships `examples/` (programs, goldens and their helpers), so
+  the docs' example links resolve inside `node_modules/genetic`; Node needs
+  them copied out of `node_modules` to run them (docs/examples.md).
+- Docs: a real-vector tuning quickstart in the README, noisy scores
+  (docs/concepts.md), a Ctrl-C cancellation recipe and why scoring calls
+  can exceed `evaluations` after an abort (docs/async.md), Progress's JSON
+  Lines when stderr is piped, a `"type": "commonjs"` folder, a weak answer
+  after stagnation, pinning a depot in `Permutation`, and the integer
+  rounding of `Problems.distanceMatrix`.
 - `GA.hooks(...sets)` combines hook sets (for example
   `Progress.reporter()` and your own `onStep`).
 - Optional `Representation.validate(genome)`, implemented by the three
@@ -70,6 +91,8 @@ Changes since `1.0.0-alpha.0`, from the 1.0 API and engine review.
 - Permutation `swap`, `insert`, `inversion` and `scramble` draw the second
   position from the other n - 1 positions, so a mutation always changes the
   genome.
+- `Stop.evaluations` (above) ends a run up to one round earlier than
+  before; `examples/knapsack.out` is regenerated.
 - `Random.stream` adds the odd constant `0x9E3779B97F4A7C15` before the
   outer mix, so `stream(s, 0, 0)` no longer equals `make(s)`. Every seeded
   run changes; the `examples/*.out` goldens and story pictures are
@@ -86,7 +109,8 @@ A rewrite. The 0.3 API is removed; see [MIGRATION.md](./MIGRATION.md).
 
 - `Task`, its options, callbacks and events are removed. The engine is
   `genetic/GA` (`make`/`makeExn`, `run`, `steps`, `ask`/`tell`, `runAsync`).
-- ESM only, Node.js 22 or later, no root export: import `genetic/<Module>`.
+- An ES module package (CommonJS loads it with `require` on Node.js 22.12
+  or later), Node.js 22 or later, no root export: import `genetic/<Module>`.
 - `sense` and `populationSize` are required.
 - The library no longer writes `score` onto solutions.
 

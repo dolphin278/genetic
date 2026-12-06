@@ -47,7 +47,10 @@ on npm, an empty folder needs one line:
 npm init -y && npm pkg set type=module && npm install genetic
 ```
 
-(`type=module` because the package uses `import`, not `require`.)
+(`type=module` lets the `.ts` files in this folder use `import`; without it
+Node reads them as CommonJS and stops with "Cannot use import statement
+outside a module". Naming a file `.mts` works too, and so does `require`:
+[runtimes.md](./runtimes.md#commonjs).)
 
 **Run a snippet.** Save each program below in that folder as `run.ts` and run
 it with `node run.ts` (Node.js 22.18 or later runs TypeScript files as they
@@ -331,6 +334,12 @@ seed, on the same genetic version, reproduces the run exactly ([determinism.md](
   last instead.
 - Your fitness or operator threw: the error reaches you unchanged, and the
   engine is left as it was before that generation.
+- The run ended on `"stagnation"` with an answer that looks weak. Stagnation
+  means the best stopped improving, not that it is the best there is: the
+  crowd can settle around a good-but-not-best answer. Try a bigger
+  `populationSize`, a longer stagnation window (`Stop.stagnation(200)`
+  instead of `50`), or several seeds (`seed: 1n`, `2n`, ...) keeping the best
+  outcome. genetic does not retry for you.
 
 Next: see what else the same recipe solves in the
 [examples gallery](./examples.md), or choose how to write down your own

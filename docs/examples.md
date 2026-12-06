@@ -26,22 +26,32 @@ Skip those notes on a first read.
 
 ## Running them
 
-The programs live in the repository, not in the npm package. You need Node.js
-22.18 or later, or Bun. 1.0 is not on npm yet and the repository's default
-branch still holds 0.3.1, so clone the `v1-rewrite` branch:
+The programs ship with the package, in `node_modules/genetic/examples/`
+(with `stories/`, and the `visual/` helpers they import). You need Node.js
+22.18 or later, or Bun. 1.0 is not on npm yet (`npm install genetic` still
+gives 0.3.1): the [README's "Try it"](../README.md#try-it) builds it from the
+`v1-rewrite` branch into a new project. There, Bun runs the programs in
+place:
 
 ```sh
-git clone -b v1-rewrite https://github.com/dolphin278/genetic.git
-cd genetic
-npm install
-npm run build
-node examples/stories/delivery.ts
+bun node_modules/genetic/examples/stories/delivery.ts
 ```
 
-`npm install` fetches the build, lint and test tools too (about 600 MB, most
-of it the compilers the test suite checks against); the programs themselves
-need only `npm run build`, which turns the library's TypeScript into the
-JavaScript they import.
+Node.js refuses to run TypeScript from inside `node_modules`
+(`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`), so copy them out first,
+into a folder of your project marked as ES modules:
+
+```sh
+cp -R node_modules/genetic/examples genetic-examples
+echo '{ "type": "module" }' > genetic-examples/package.json
+node genetic-examples/stories/delivery.ts
+```
+
+They import `genetic/<Module>`, so they find the installed package from
+there. A clone of the repository works too: `git clone -b v1-rewrite
+https://github.com/dolphin278/genetic.git && cd genetic && npm install &&
+npm run build && node examples/stories/delivery.ts` (that `npm install`
+also fetches the build and test tools, about 600 MB).
 
 Each program reports its progress as it searches, in one of two places.
 Packing, delivery and shifts print their progress lines in the normal output
@@ -332,9 +342,10 @@ Save it as `seating.ts` in a folder set up as in the
 (stdout); the live progress report goes to the error stream (stderr), so
 `node seating.ts > plan.txt` saves only the plan. With stderr sent to a file,
 the report is one JSON record per line; [progress.md](./progress.md) explains
-its fields. In the repository the same program is
-[`examples/seating.ts`](https://github.com/dolphin278/genetic/blob/master/examples/seating.ts), plus a fingerprint line
-for the repository's own tests.
+its fields. The package ships the same program as
+[`examples/seating.ts`](https://github.com/dolphin278/genetic/blob/master/examples/seating.ts)
+(`node_modules/genetic/examples/seating.ts`), plus a fingerprint line for the
+repository's own tests.
 
 <!-- @run -->
 
@@ -444,6 +455,6 @@ far and the time left ([progress.md](./progress.md);
 
 ## Feature examples
 
-The programs in [`examples/`](https://github.com/dolphin278/genetic/blob/master/examples) each show one part of the API, and
+The programs in [`examples/`](https://github.com/dolphin278/genetic/blob/master/examples) (shipped in `node_modules/genetic/examples/`; run them as [above](#running-them)) each show one part of the API, and
 use the technical terms. They report their progress on stderr too, with
 plain `Progress.reporter()`, so their printed output stays the same. The [README](../README.md#examples) lists them.

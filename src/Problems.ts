@@ -297,8 +297,13 @@ export const berlin52: Tsp = berlin52Instance();
 
 /**
  * TSPLIB EUC_2D distances: `d[i·n + j] = Math.round(√((x_i−x_j)² + (y_i−y_j)²))`,
- * n×n row-major, symmetric, zero diagonal. Throws `RangeError` unless `n` is an
- * integer >= 1 and `x`, `y` both have length n. O(n²); allocates the matrix.
+ * n×n row-major, symmetric, zero diagonal. Every distance is rounded to the
+ * nearest integer (the TSPLIB rule, which berlin52's optimum 7542 assumes), so
+ * points a fraction apart get 0 or 1: for your own coordinates, build the
+ * matrix without rounding and pass it to `tourLength`, which takes any matrix:
+ * `d[i * n + j] = Math.sqrt(dx * dx + dy * dy)` for every i, j into a
+ * `new Float64Array(n * n)`. Throws `RangeError` unless `n` is an integer >= 1
+ * and `x`, `y` both have length n. O(n²); allocates the matrix.
  */
 export function distanceMatrix(t: Tsp): Float64Array {
   const { n, x, y } = t;

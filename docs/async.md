@@ -94,6 +94,59 @@ Violation (constraints) is not passed through the async path in 1.0: set
 Pass the `signal` you receive on to `fetch` or your own work, so aborted calls
 actually stop.
 
+### Stop with Ctrl-C and keep the best so far
+
+Wire the abort signal to `SIGINT` and catch the one case that has no answer
+yet: an abort before generation 0 was scored rejects instead of resolving.
+Here a timer stands in for the Ctrl-C:
+
+<!-- @run -->
+
+```ts
+import * as Async from "genetic/Async";
+import * as BitString from "genetic/BitString";
+import * as GA from "genetic/GA";
+import * as Stop from "genetic/Stop";
+
+let calls = 0;
+async function score(bits: Uint8Array, signal: AbortSignal): Promise<number> {
+  calls++;
+  await new Promise((resolve) => setTimeout(resolve, 2)); // a slow service
+  signal.throwIfAborted();
+  return BitString.count(bits);
+}
+
+const ga = GA.makeAsyncExn({
+  representation: BitString.makeExn({ length: 64 }),
+  evaluate: Async.limit(score, 8),
+  sense: "maximize",
+  populationSize: 40,
+  seed: 9n,
+});
+const controller = new AbortController();
+const onSigint = (): void => controller.abort(new Error("interrupted"));
+process.once("SIGINT", onSigint); // Ctrl-C ends the search with the best so far
+const timer = setTimeout(() => controller.abort(new Error("time is up")), 100);
+try {
+  const out = await GA.runAsync(ga, [Stop.generations(100_000)], { signal: controller.signal });
+  console.log(out.stopReason, String(out.best.fitness), String(out.evaluations), String(calls));
+} catch (e) {
+  // Aborted before generation 0 was scored: there is no best answer to report.
+  if (controller.signal.aborted) console.log("stopped before the first round finished");
+  else throw e;
+} finally {
+  clearTimeout(timer);
+  process.off("SIGINT", onSigint);
+}
+```
+
+`calls` is usually larger than `out.evaluations`. `evaluations` counts the
+scores the engine accepted, and the generation an abort interrupts is
+dropped whole. Its calls that had already started ran (and were told to stop
+through their `signal`); `Async.limit` starts no new ones after the abort.
+So your scorer can see up to one generation (`populationSize` calls) more
+than `out.evaluations`: if each call costs money, count calls in the scorer.
+
 ## Ask/tell for remote or queued evaluation
 
 When evaluation happens in another process or on another machine, and

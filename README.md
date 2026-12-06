@@ -58,7 +58,7 @@ git clone -b v1-rewrite https://github.com/dolphin278/genetic.git
 cd genetic && npm install && npm pack && cd ..   # makes genetic-1.0.0-alpha.0.tgz
 mkdir ga-demo && cd ga-demo
 npm init -y
-npm pkg set type=module   # the package uses `import`, not `require`
+npm pkg set type=module   # lets .ts/.js files in this folder use `import`
 npm install ../genetic/genetic-1.0.0-alpha.0.tgz
 ```
 
@@ -166,8 +166,63 @@ What the names in the code mean, with their technical terms:
   else console.log("no answer obeys every rule yet: raise the round limit or populationSize");
   ```
 
-Next: [getting started](./docs/getting-started.md) walks through this
-program and what it reports.
+### Tune a few dials
+
+Most real problems are numbers rather than switches: settings of a
+simulator, a controller or a model, where you can score any setting but each
+score takes time. This program tunes five dials, each between -10 and 10,
+and never tries more than 2,000 settings. Save it as `tune.ts` next to
+`quickstart.ts`:
+
+<!-- @run -->
+
+```ts
+import * as GA from "genetic/GA";
+import * as RealVector from "genetic/RealVector";
+import * as Stop from "genetic/Stop";
+
+// A stand-in for your own program: five dials in, a quality number out,
+// higher is better. Replace it with a call to your simulator or test rig.
+function quality(dials: Float64Array): number {
+  let miss = 0;
+  for (let i = 0; i < dials.length; i++) {
+    const off = dials[i]! - (i + 1); // secretly best at 1, 2, 3, 4, 5
+    miss += off * off;
+  }
+  return -miss;
+}
+
+const ga = GA.makeExn({
+  representation: RealVector.makeExn(RealVector.box(5, -10, 10)), // 5 dials, each from -10 to 10
+  fitness: quality, // the score of one setting of the dials
+  sense: "maximize", // higher quality is better
+  populationSize: 40, // settings tried per round
+  seed: 3n, // same seed, same run
+});
+const out = GA.run(ga, [Stop.evaluations(2_000)]); // try at most 2,000 settings
+console.log("tried", out.evaluations, "settings");
+console.log("best dials", [...out.best.genome].map((x) => x.toFixed(2)).join(" "));
+console.log("quality", out.best.fitness.toFixed(4));
+```
+
+`node tune.ts` prints:
+
+```text
+tried 1990 settings
+best dials 1.00 1.94 2.97 3.99 4.93
+quality -0.0099
+```
+
+`Stop.evaluations(2_000)` is a budget: the run stops before a round that
+would take it past 2,000 scored settings, so it ends at 1,990 here (40 in
+the first round, then 39 new ones per round, since the best setting so far
+is kept without scoring it again). Put your own program in place of
+`quality`, keep the dials' ranges realistic, and give the run as many
+settings as you can afford. If the result changes a lot from one seed to
+another, raise `populationSize` or the budget.
+
+Next: [getting started](./docs/getting-started.md) walks through the
+switches program and what it reports.
 
 ## What can I solve with this?
 
@@ -262,16 +317,25 @@ defined in the [glossary](./docs/glossary.md).
 
 ## Requirements
 
-ESM only: load it with `import`, not `require` (`npm pkg set type=module`
-makes the folder's `.js`/`.ts` files ES modules; npm 11 writes
-`"type": "commonjs"`). TypeScript types included
-(TypeScript 5.4 or later), zero runtime dependencies. Node.js 22.12 or later
-(22.18 or later to run `.ts` files directly), or Bun 1.4.4 or later.
+One ES module build that loads with `import` or `require`
+(`require("genetic/GA")`: Node.js 22.12 or later and Bun load ES modules
+with `require`). TypeScript types included (TypeScript 5.4 or later), zero
+runtime dependencies. Node.js 22.12 or later (22.18 or later to run `.ts`
+files directly), or Bun 1.4.4 or later.
 
-TypeScript projects need `"moduleResolution"` set to `node16`, `nodenext` or
-`bundler` (older resolution ignores the package's `exports` map), and
-`@types/node` or the `dom` lib, which declare the `AbortSignal` type the API
-uses.
+`import` syntax in a file Node treats as CommonJS fails with "Cannot use
+import statement outside a module". npm 11's `npm init` writes
+`"type": "commonjs"`, so in a new folder either name the file `.mjs`/`.mts`,
+run `npm pkg set type=module`, or load genetic with `require`.
+
+TypeScript in a `"type": "commonjs"` project gets CommonJS declarations
+(`.d.cts`) under `"module"` `commonjs` (`moduleResolution` `node10`),
+`node16` or `nodenext`; an ES module project gets the ES ones under
+`node16`, `nodenext` or `bundler`. Keep one format per program for genetic's
+types: a GA handle created in a `.cts` file and passed to an `.mts` file is
+a different type to the compiler ([docs/runtimes.md](./docs/runtimes.md#commonjs)).
+Either way you need `@types/node` or the `dom` lib, which declare the
+`AbortSignal` type the API uses.
 
 Unions in outputs (`StopReason`, error `code`s, JSON Lines record types) may
 gain members in minor releases; give a `switch` over them a default branch.

@@ -1,6 +1,7 @@
 # Runtimes
 
-genetic is plain ESM JavaScript with `.d.ts` types. It runs on Node.js and
+genetic is plain ES module JavaScript with `.d.ts` types (and `.d.cts`
+types for CommonJS projects, [below](#commonjs)). It runs on Node.js and
 Bun, and the same program can be compiled into a native executable with
 `bun build --compile`, scriptc or Bun AOT. Every example prints the same
 bytes on all of them ([determinism.md](./determinism.md)).
@@ -39,6 +40,37 @@ node app.ts        # Node 22.18+ strips types natively; or compile with tsc firs
 
 Nothing else is needed. The package exports `genetic/<Module>` to
 `src/<Module>.js` with types from `src/<Module>.d.ts`.
+
+### CommonJS
+
+A CommonJS program loads the same ES module files with `require`:
+
+```js
+const GA = require("genetic/GA"); // Node.js 22.12+ or Bun
+```
+
+Node.js 20.19 and 22.12 or later do this unflagged; 22.0 to 22.11 do not
+(the engines floor is 22.12). `require("genetic")` fails: there is no root
+export, only `genetic/<Module>`.
+
+TypeScript in a `"type": "commonjs"` project (or a `.cts` file) reads
+`src/<Module>.d.cts`, the same declarations in CommonJS form, through the
+`require` condition of `exports` (`module` `node16` or `nodenext`) or
+`typesVersions` (`module` `commonjs` with `moduleResolution` `node10`;
+TypeScript 7 removed `node10`, so there `module` `commonjs` alone). Checked
+with TypeScript 5.4 and the latest release by `scripts/smoke/cjs-consumer.sh`.
+
+Keep genetic's types in one format per program. The opaque handles
+(`GA.Ga`, `Random.Rng`) are declared once in `.d.ts` and once in `.d.cts`,
+and the compiler treats the two as different types: a handle made in a
+`.cts` file and passed to `GA.run` in an `.mts` file fails with TS2739
+("missing the following properties ... [kGa], [kKind]"). Values that are
+plain data (`Stop`, `Outcome`, `Step`, configs) cross freely.
+
+A `.ts` file that uses `import` syntax in a `"type": "commonjs"` folder
+(npm 11's `npm init` default) stops with "Cannot use import statement
+outside a module" under Node. Name it `.mts`, run
+`npm pkg set type=module`, or write `require`.
 
 ## Bun
 

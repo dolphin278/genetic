@@ -11,7 +11,16 @@ npm install genetic
 ```
 
 - Zero runtime dependencies.
-- ESM only (`"type": "module"`); TypeScript `.d.ts` included (TypeScript >= 5.4).
+- One ES module build that loads with `import` or `require("genetic/GA")`
+  (Node.js >= 22.12, Bun). Types for both: `.d.ts`, and `.d.cts` for
+  CommonJS TypeScript (`module` `commonjs`/`node10`, `node16`, `nodenext`;
+  TypeScript >= 5.4). Keep one format per program: a `GA.Ga` made under one
+  is a different type under the other
+  ([runtimes.md](./docs/runtimes.md#commonjs)).
+- **A script with `import` syntax in a `"type": "commonjs"` folder** (npm 11's
+  `npm init` default) fails under Node with "Cannot use import statement
+  outside a module". Name it `.mjs`/`.mts`, run `npm pkg set type=module`, or
+  use `require("genetic/<Module>")`.
 - Node.js >= 22, Bun >= 1.4.4. The same code compiles natively with scriptc 0.5.0.
 - Named exports only, no default exports.
 - API style: build with `make(config)` (returns a `Result`) or `makeExn(config)`
@@ -19,7 +28,8 @@ npm install genetic
   `GA.run(ga, until)`.
 - Unions in outputs (`StopReason`, error `code`s, JSONL record `type`s) may
   gain members in minor releases: give a `switch` over them a default branch.
-- **There is no root export.** `import ... from "genetic"` does not resolve.
+- **There is no root export.** `import ... from "genetic"` and
+  `require("genetic")` do not resolve (`ERR_PACKAGE_PATH_NOT_EXPORTED`).
   Import a module subpath: `import * as GA from "genetic/GA"`.
 
 ## How to load docs
@@ -36,6 +46,13 @@ runtimes, async, progress, performance, benchmarks, learn), matching the
 installed version. `glossary.md` maps plain words (candidate answer, score,
 round) to the API's terms.
 
+The runnable programs the tables below link ship in
+`node_modules/genetic/examples/`. Bun runs them in place; Node refuses
+TypeScript under `node_modules`, so copy them out first:
+`cp -R node_modules/genetic/examples genetic-examples && echo '{ "type":
+"module" }' > genetic-examples/package.json && node
+genetic-examples/quickstart.ts` ([examples.md](./docs/examples.md#running-them)).
+
 ## Point your project at this package
 
 When working with `genetic`, read `node_modules/genetic/AGENTS.md` first. There is no root export — import `genetic/<Module>`. Your training data describes the 0.3 callback API; the installed docs are the source of truth.
@@ -49,35 +66,37 @@ Add that paragraph to your app's `AGENTS.md`. In a monorepo, resolve
 
 ### Run a genetic algorithm
 
-| Goal                                                                   | Module        | Key exports                                                  |
-| ---------------------------------------------------------------------- | ------------- | ------------------------------------------------------------ |
-| Optimise with a synchronous fitness function                           | `GA`          | `makeExn`, `run`, `Outcome`                                  |
-| Log or stop from my own loop                                           | `GA`          | `steps` (a generator of `Step`)                              |
-| See progress of a long run (round, best, stall, speed, ETA, stop)      | `Progress`    | `reporter(options)` as `GA.run(ga, until, options)`          |
-| Evaluate fitness somewhere else (queue, server, batch)                 | `GA`          | `makeManualExn`, `ask`, `fitnessBuffer`, `tell`              |
-| Evaluate fitness with I/O (fetch, a database, a subprocess)            | `GA`, `Async` | `makeAsyncExn`, `runAsync`, `Async.limit`                    |
-| Stop after N generations, N evaluations, a target, a plateau or a time | `Stop`        | `generations`, `evaluations`, `target`, `stagnation`, `time` |
-| Add a constraint                                                       | `GA`          | `Config.violation` (>= 0, 0 = feasible)                      |
-| Inspect the current population                                         | `GA`          | `population`, `generation`, `seed`                           |
-| Change parent selection                                                | `Selection`   | `tournament` (default 2), `truncation`, `rank`, `roulette`   |
+| Goal                                                                   | Module               | Key exports                                                                                                              | Example                                                                                                                     |
+| ---------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Optimise with a synchronous fitness function                           | `GA`                 | `makeExn`, `run`, `Outcome`                                                                                              | [quickstart.ts](./examples/quickstart.ts)                                                                                   |
+| Log or stop from my own loop                                           | `GA`                 | `steps` (a generator of `Step`)                                                                                          | [three-styles.ts](./examples/three-styles.ts)                                                                               |
+| See progress of a long run (round, best, stall, speed, ETA, stop)      | `Progress`           | `reporter(options)` as `GA.run(ga, until, options)`                                                                      | [progress.ts](./examples/progress.ts)                                                                                       |
+| Evaluate fitness somewhere else (queue, server, batch)                 | `GA`                 | `makeManualExn`, `ask`, `fitnessBuffer`, `tell`                                                                          | [three-styles.ts](./examples/three-styles.ts), [async.md](./docs/async.md#asktell-for-remote-or-queued-evaluation)          |
+| Evaluate fitness with I/O (fetch, a database, a subprocess)            | `GA`, `Async`        | `makeAsyncExn`, `runAsync`, `Async.limit`; `violation` stays synchronous (it runs in the engine, not through `evaluate`) | [async-fitness.ts](./examples/async-fitness.ts), [Ctrl-C recipe](./docs/async.md#stop-with-ctrl-c-and-keep-the-best-so-far) |
+| Stop after N generations, N evaluations, a target, a plateau or a time | `Stop`               | `generations`, `evaluations` (a budget never exceeded), `target`, `stagnation`, `time`                                   | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
+| Add a constraint                                                       | `GA`                 | `Config.violation` (>= 0, 0 = feasible)                                                                                  | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
+| Inspect the current population                                         | `GA`                 | `population`, `generation`, `seed`                                                                                       | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
+| Change parent selection                                                | `Selection`          | `tournament` (default 2), `truncation`, `rank`, `roulette`                                                               | [custom-genome.ts](./examples/custom-genome.ts)                                                                             |
+| Tune a few numbers with a budget of scorings                           | `RealVector`, `Stop` | `box`, `Stop.evaluations(n)`                                                                                             | [README "Tune a few dials"](./README.md#tune-a-few-dials), [rastrigin.ts](./examples/rastrigin.ts)                          |
+| Split things into groups (tables, teams, rooms)                        | `Permutation`        | read the order in chunks of the group size                                                                               | [Make it yours](./docs/examples.md#make-it-yours) = [seating.ts](./examples/seating.ts)                                     |
 
 ### Choose a genome
 
-| Your solution is…                             | Module           | Genome type            | Key exports                                                 |
-| --------------------------------------------- | ---------------- | ---------------------- | ----------------------------------------------------------- |
-| a fixed-length list of yes/no choices         | `BitString`      | `Uint8Array` of 0/1    | `makeExn({ length })`, `count`, `parse`, `format`           |
-| a fixed-length list of real numbers in bounds | `RealVector`     | `Float64Array`         | `makeExn({ lower, upper })`, `box(dimension, lower, upper)` |
-| an ordering of n items (routes, schedules)    | `Permutation`    | `Int32Array` of 0..n-1 | `makeExn({ size })`, `isPermutation`                        |
-| anything else (a string, a tree, a record)    | `Representation` | your type `G`          | implement `Representation<G>`, test it with `check`         |
+| Your solution is…                             | Module           | Genome type            | Key exports                                                                                                  | Example                                                                                      |
+| --------------------------------------------- | ---------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| a fixed-length list of yes/no choices         | `BitString`      | `Uint8Array` of 0/1    | `makeExn({ length })`, `count`, `parse`, `format`                                                            | [knapsack.ts](./examples/knapsack.ts)                                                        |
+| a fixed-length list of real numbers in bounds | `RealVector`     | `Float64Array`         | `makeExn({ lower, upper })`, `box(dimension, lower, upper)`                                                  | [rastrigin.ts](./examples/rastrigin.ts)                                                      |
+| an ordering of n items (routes, schedules)    | `Permutation`    | `Int32Array` of 0..n-1 | `makeExn({ size })`, `isPermutation`; no fixed first item: pin a depot in `fitness` (see `Permutation.d.ts`) | [tsp-berlin52.ts](./examples/tsp-berlin52.ts), [delivery.ts](./examples/stories/delivery.ts) |
+| anything else (a string, a tree, a record)    | `Representation` | your type `G`          | implement `Representation<G>`, test it with `check`                                                          | [custom-genome.ts](./examples/custom-genome.ts)                                              |
 
 ### Utilities
 
-| Goal                                         | Module     | Key exports                                                         |
-| -------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| Draw random numbers inside a custom operator | `Random`   | `float`, `int`, `chance`, `gaussian`, `shuffle`                     |
-| Make a seed or an independent stream         | `Random`   | `entropySeed`, `make`, `stream`, `split`                            |
-| Handle a config error without exceptions     | `Result`   | `Result`, `ConfigError`, `orThrow`                                  |
-| Test against standard problems               | `Problems` | `oneMax`, `rastrigin`, `knapsackInstance`, `berlin52`, `tourLength` |
+| Goal                                         | Module     | Key exports                                                                                                                                                      | Example                                         |
+| -------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Draw random numbers inside a custom operator | `Random`   | `float`, `int`, `chance`, `gaussian`, `shuffle`                                                                                                                  | [custom-genome.ts](./examples/custom-genome.ts) |
+| Make a seed or an independent stream         | `Random`   | `entropySeed`, `make`, `stream`, `split`                                                                                                                         | —                                               |
+| Handle a config error without exceptions     | `Result`   | `Result`, `ConfigError`, `orThrow`                                                                                                                               | —                                               |
+| Test against standard problems               | `Problems` | `oneMax`, `rastrigin`, `knapsackInstance`, `berlin52`, `tourLength`; `distanceMatrix` rounds to integers (TSPLIB), so build your own matrix for real coordinates | [tsp-berlin52.ts](./examples/tsp-berlin52.ts)   |
 
 ## Correct imports
 
@@ -103,8 +122,8 @@ const out = GA.run(ga, [Stop.generations(500)]);
 console.log(String(out.best.fitness), String(out.seed));
 ```
 
-Wrong: `import { GA } from "genetic"` (no root export), `require("genetic")`
-(ESM only), `new Task(...)` (0.3 API, removed).
+Wrong: `import { GA } from "genetic"` and `require("genetic")` (no root
+export; `require("genetic/GA")` works), `new Task(...)` (0.3 API, removed).
 
 ## Key constraints for code generation
 
@@ -142,6 +161,16 @@ Wrong: `import { GA } from "genetic"` (no root export), `require("genetic")`
     an async engine is a type error.
 11. **Stop early from a hook with `"stop"`.** `onStep` returns `"stop"` (or
     nothing); combine hook sets with `GA.hooks(a, b)`.
+12. **A `"stagnation"` stop can end on a weak answer.** It means the best
+    stopped improving, not that it is the best. If the result looks poor, try
+    a bigger `populationSize`, a longer `Stop.stagnation` window, or several
+    seeds and keep the best outcome; the library does not retry for you.
+13. **`Stop.evaluations(n)` is a hard budget.** The run stops before a round
+    that would pass `n` scorings; generation 0 (`populationSize` scorings)
+    always runs.
+14. **`Progress.reporter()` prints JSON Lines when stderr is not a terminal**,
+    including `2>&1 | tail`. Pass `{ format: "text" }` for human lines
+    through a pipe.
 
 ## Editing this repository
 

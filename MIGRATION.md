@@ -9,18 +9,20 @@ Seeds and options from 0.3 will **not** reproduce 0.3 numbers. 0.3 used
 
 ## 1. Install and runtime
 
-|               | 0.3.1                          | 1.0                                          |
-| ------------- | ------------------------------ | -------------------------------------------- |
-| module format | CommonJS, `require("genetic")` | ESM only, `import * as GA from "genetic/GA"` |
-| entry point   | root `Task` export             | no root export; one subpath per module       |
-| Node.js       | `engines: ^0.6.8`              | 22.12 or later; Bun 1.4.4 or later           |
-| types         | none                           | `.d.ts` shipped                              |
-| dependencies  | `async ~0.1`                   | none                                         |
-| native build  | —                              | scriptc, `bun build --compile`               |
+|               | 0.3.1                          | 1.0                                                                      |
+| ------------- | ------------------------------ | ------------------------------------------------------------------------ |
+| module format | CommonJS, `require("genetic")` | ES module, `import * as GA from "genetic/GA"` or `require("genetic/GA")` |
+| entry point   | root `Task` export             | no root export; one subpath per module                                   |
+| Node.js       | `engines: ^0.6.8`              | 22.12 or later; Bun 1.4.4 or later                                       |
+| types         | none                           | `.d.ts` shipped (`.d.cts` for CommonJS)                                  |
+| dependencies  | `async ~0.1`                   | none                                                                     |
+| native build  | —                              | scriptc, `bun build --compile`                                           |
 
 If your project is CommonJS, `require("genetic/GA")` works: Node.js 22.12 or
-later and Bun load ES modules with `require`. `await import("genetic/GA")`
-works too.
+later and Bun load ES modules with `require`, and TypeScript reads the
+CommonJS declarations (`.d.cts`) for it
+([docs/runtimes.md](./docs/runtimes.md#commonjs)). `await import("genetic/GA")`
+works too. `require("genetic")` does not: there is no root export.
 
 ## 2. Entry point
 
