@@ -1,6 +1,6 @@
 # genetic
 
-> Seeded, typed genetic algorithms for Node.js >= 22 and Bun that also compile to native code with scriptc. Zero runtime dependencies. One ES module build that loads with `import` or `require("genetic/GA")` (Node.js >= 22.12, Bun); `.d.ts` types, plus `.d.cts` for CommonJS TypeScript.
+> Seeded, typed genetic algorithms for Node.js >= 22.12 and Bun that also compile to native code with scriptc. Zero runtime dependencies. One ES module build that loads with `import` or `require("genetic/GA")` (Node.js >= 22.12, Bun); `.d.ts` types, plus `.d.cts` for CommonJS TypeScript.
 > Install: `npm install genetic`
 > There is no root export: `import ... from "genetic"` and `require("genetic")` fail. Import a module subpath:
 > `import * as GA from "genetic/GA"`

@@ -44,8 +44,41 @@
   "sideEffects": false,
   "typesVersions": {
     "*": {
-      "*": [
-        "src/*.d.cts"
+      "Async": [
+        "src/Async.d.cts"
+      ],
+      "BitString": [
+        "src/BitString.d.cts"
+      ],
+      "GA": [
+        "src/GA.d.cts"
+      ],
+      "Permutation": [
+        "src/Permutation.d.cts"
+      ],
+      "Problems": [
+        "src/Problems.d.cts"
+      ],
+      "Progress": [
+        "src/Progress.d.cts"
+      ],
+      "Random": [
+        "src/Random.d.cts"
+      ],
+      "RealVector": [
+        "src/RealVector.d.cts"
+      ],
+      "Representation": [
+        "src/Representation.d.cts"
+      ],
+      "Result": [
+        "src/Result.d.cts"
+      ],
+      "Selection": [
+        "src/Selection.d.cts"
+      ],
+      "Stop": [
+        "src/Stop.d.cts"
       ]
     }
   },
