@@ -63,7 +63,8 @@ with TypeScript 5.4 and the latest release by `scripts/smoke/cjs-consumer.sh`.
 Keep genetic's types in one format per program. The opaque handles
 (`GA.Ga`, `Random.Rng`) are declared once in `.d.ts` and once in `.d.cts`,
 and the compiler treats the two as different types: a handle made in a
-`.cts` file and passed to `GA.run` in an `.mts` file fails with TS2739
+`.cts` file and passed to `GA.run` in an `.mts` file fails with TS2345
+(TypeScript 5.x) or TS2739 (7.x)
 ("missing the following properties ... [kGa], [kKind]"). Values that are
 plain data (`Stop`, `Outcome`, `Step`, configs) cross freely.
 

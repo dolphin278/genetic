@@ -48,10 +48,14 @@ round) to the API's terms.
 
 The runnable programs the tables below link ship in
 `node_modules/genetic/examples/`. Bun runs them in place; Node refuses
-TypeScript under `node_modules`, so copy them out first:
-`cp -R node_modules/genetic/examples genetic-examples && echo '{ "type":
-"module" }' > genetic-examples/package.json && node
-genetic-examples/quickstart.ts` ([examples.md](./docs/examples.md#running-them)).
+TypeScript under `node_modules`, so copy them out first
+([examples.md](./docs/examples.md#running-them)):
+
+```sh
+cp -R node_modules/genetic/examples genetic-examples
+echo '{ "type": "module" }' > genetic-examples/package.json
+node genetic-examples/quickstart.ts
+```
 
 ## Point your project at this package
 

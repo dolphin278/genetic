@@ -41,10 +41,11 @@ Changes since `1.0.0-alpha.0`, from the 1.0 API and engine review.
   `"stopReason":"error"`, so `stopReason` is always a `Stop.StopReason`.
 - TypeScript 5.4 or later (`GA.hooks` uses `NoInfer`).
 - `Stop.evaluations(n)` is a budget the run never exceeds: it stops before
-  a round whose scoring would pass `n` (a 5,000 budget with 50 per round
-  used to end at 5,048; it now ends at 4,999). Generation 0 always runs, so
-  `n` below `populationSize` ends after it. Progress counts the budget to the
-  last whole round within it, so its percent and ETA reach 100% and 0.
+  a round whose scoring would pass `n` (a 5,000 budget with `populationSize` 50
+  (49 new scorings per round) used to end at 5,048; it now ends at 4,999). Generation 0 always runs, so
+  `n` below `populationSize` ends after it. From the second round on, Progress
+  counts the budget to the last whole round within it, so its percent and
+  ETA reach 100% and 0 where the run stops.
 
 ### Added
 

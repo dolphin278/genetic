@@ -116,10 +116,11 @@ if node node_modules/typescript/bin/tsc --strict --target es2022 --types node \
   want="best 16 stop generations"
   for run in "dist/main.js|$want" "dist/esm.mjs|esm $want" "plain.js|require $want"; do
     f="${run%%|*}"
-    if got="$(node "$f" 2>&1)" && [ "$got" = "${run#*|}" ]; then
+    # stdout only: Node 22.12-22.x warns on stderr when it requires an ES module.
+    if got="$(node "$f" 2>"$TMP/run.stderr")" && [ "$got" = "${run#*|}" ]; then
       echo "ok   cjs node $f"
     else
-      echo "FAIL cjs node $f: got '$got', want '${run#*|}'"; rc=1
+      echo "FAIL cjs node $f: got '$got', want '${run#*|}'"; tail -n 5 "$TMP/run.stderr"; rc=1
     fi
   done
 else
