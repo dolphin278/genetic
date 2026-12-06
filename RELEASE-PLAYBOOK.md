@@ -10,8 +10,7 @@ command, then stop and ask the maintainer. Do not push a tag on your own:
 only admins can create `v*` tags, and the `publish` job waits for the
 maintainer's approval in the `npm-publish` environment.
 
-Releases are cut from `master`. The 1.0 line lives on `v1-rewrite` until PR
-#12 merges it into `master`; no release is tagged before that merge.
+Releases are cut from `master`.
 
 ## Prerequisites
 

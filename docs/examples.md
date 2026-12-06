@@ -28,10 +28,9 @@ Skip those notes on a first read.
 
 The programs ship with the package, in `node_modules/genetic/examples/`
 (with `stories/`, and the `visual/` helpers they import). You need Node.js
-22.18 or later, or Bun. 1.0 is not on npm yet (`npm install genetic` still
-gives 0.3.1): the [README's "Try it"](../README.md#try-it) builds it from the
-`v1-rewrite` branch into a new project. There, Bun runs the programs in
-place:
+22.18 or later, or Bun. Install genetic into a project (`npm install genetic`;
+the [README's "Try it"](../README.md#try-it) starts from an empty folder).
+There, Bun runs the programs in place:
 
 ```sh
 bun node_modules/genetic/examples/stories/delivery.ts
@@ -48,7 +47,7 @@ node genetic-examples/stories/delivery.ts
 ```
 
 They import `genetic/<Module>`, so they find the installed package from
-there. A clone of the repository works too: `git clone -b v1-rewrite
+there. A clone of the repository works too: `git clone
 https://github.com/dolphin278/genetic.git && cd genetic && npm install &&
 npm run build && node examples/stories/delivery.ts` (that `npm install`
 also fetches the build and test tools, about 600 MB).

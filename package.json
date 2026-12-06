@@ -1,6 +1,6 @@
 {
   "name": "genetic",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0",
   "description": "Seeded, typed genetic algorithms for Node.js and Bun that also compile to native code with scriptc.",
   "keywords": [
     "bun",

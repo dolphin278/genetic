@@ -37,11 +37,7 @@ there. It still has 2<sup>100</sup>, about 1.3 × 10<sup>30</sup>, possible
 settings, far too many to try. (In the literature this toy problem is called
 [OneMax](./glossary.md#benchmark-problem).)
 
-**Set up a folder.** 1.0 is not on npm yet: today `npm install genetic`
-installs 0.3.1, an older library whose API is different. Until 1.0 ships,
-follow the [README's "Try it"](../README.md#try-it): it builds 1.0 from the
-`v1-rewrite` branch and installs it into a new `ga-demo` folder. Once 1.0 is
-on npm, an empty folder needs one line:
+**Set up a folder.** An empty folder needs one line:
 
 ```sh
 npm init -y && npm pkg set type=module && npm install genetic

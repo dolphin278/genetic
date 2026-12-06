@@ -19,11 +19,6 @@ random routes (the best was 126 km) and found a 43 km loop after measuring
 208,600 routes, in about a quarter of a second on a laptop.
 [See how](./docs/examples.md#plan-a-delivery-round).
 
-> **1.0 is not on npm yet.** `npm install genetic` still installs 0.3.1, an
-> older library with a different API, and the code on this page does not run
-> against it. Until 1.0 is published, install it from the `v1-rewrite` branch
-> as [Try it](#try-it) shows.
-
 New to this? Plain-language [glossary](./docs/glossary.md) ·
 [what to read next](./docs/learn.md) · upgrading from 0.3? Read
 [MIGRATION.md](./MIGRATION.md).
@@ -50,23 +45,16 @@ from how living things evolve.
 ## Try it
 
 You need Node.js 22.18 or later (it runs TypeScript files as they are), or
-Bun. Until 1.0 is on npm, build the package from the `v1-rewrite` branch, then
-install it into a new folder:
+Bun. Install genetic into a new folder:
 
 ```sh
-git clone -b v1-rewrite https://github.com/dolphin278/genetic.git
-cd genetic && npm install && npm pack && cd ..   # makes genetic-1.0.0-alpha.0.tgz
 mkdir ga-demo && cd ga-demo
 npm init -y
 npm pkg set type=module   # lets .ts/.js files in this folder use `import`
-npm install ../genetic/genetic-1.0.0-alpha.0.tgz
+npm install genetic
 ```
 
-Once 1.0 is on npm, these lines become `npm init -y && npm pkg set
-type=module && npm install genetic` in an empty folder.
-
-The first `npm install` also fetches the build and test tools (about 600 MB);
-your `ga-demo` project gets only genetic itself, which has no dependencies.
+genetic has no dependencies.
 
 Here is a toy problem whose answer you already know, so you can watch the
 search find it: 100 on/off switches, and the score is how many are on. There
