@@ -80,6 +80,7 @@ On a branch from `master`:
    npm run test:stat
    scripts/smoke/run.sh all
    scripts/smoke/consumer.sh
+   scripts/smoke/cjs-consumer.sh
    npm run pack-check
    ```
 
@@ -116,8 +117,9 @@ version reached npm). If it did, see [A bad release](#a-bad-release).
 `publish.yml` has two jobs. `build` (no OIDC token) checks the tag is
 `v` + the package.json version and is on `master`, then runs `npm ci`,
 `npm run verify` and the golden smoke on node, bun and scriptc,
-then packs once and runs `scripts/smoke/consumer.sh` on that tarball
-(`TARBALL=<path>`) and uploads that same file.
+then packs once and runs `scripts/smoke/consumer.sh` and
+`scripts/smoke/cjs-consumer.sh` on that tarball (`TARBALL=<path>`) and
+uploads that same file.
 `publish` waits for the maintainer's approval in the `npm-publish`
 environment, then publishes that tarball with `npm publish --provenance
 --access public --ignore-scripts --tag <latest|next>`: `next` when the

@@ -30,57 +30,119 @@
     "docs/*.md",
     "src/*.js",
     "src/*.d.ts",
+    "src/*.d.cts",
     "src/internal/*.js",
-    "src/internal/*.d.ts"
+    "src/internal/*.d.ts",
+    "src/internal/*.d.cts",
+    "examples/*.ts",
+    "examples/*.out",
+    "examples/stories/*.ts",
+    "examples/stories/*.out",
+    "examples/visual/*.ts"
   ],
   "type": "module",
   "sideEffects": false,
+  "typesVersions": {
+    "*": {
+      "*": [
+        "src/*.d.cts"
+      ]
+    }
+  },
   "exports": {
     "./Async": {
+      "require": {
+        "types": "./src/Async.d.cts",
+        "default": "./src/Async.js"
+      },
       "types": "./src/Async.d.ts",
       "default": "./src/Async.js"
     },
     "./BitString": {
+      "require": {
+        "types": "./src/BitString.d.cts",
+        "default": "./src/BitString.js"
+      },
       "types": "./src/BitString.d.ts",
       "default": "./src/BitString.js"
     },
     "./GA": {
+      "require": {
+        "types": "./src/GA.d.cts",
+        "default": "./src/GA.js"
+      },
       "types": "./src/GA.d.ts",
       "default": "./src/GA.js"
     },
     "./Permutation": {
+      "require": {
+        "types": "./src/Permutation.d.cts",
+        "default": "./src/Permutation.js"
+      },
       "types": "./src/Permutation.d.ts",
       "default": "./src/Permutation.js"
     },
     "./Problems": {
+      "require": {
+        "types": "./src/Problems.d.cts",
+        "default": "./src/Problems.js"
+      },
       "types": "./src/Problems.d.ts",
       "default": "./src/Problems.js"
     },
     "./Progress": {
+      "require": {
+        "types": "./src/Progress.d.cts",
+        "default": "./src/Progress.js"
+      },
       "types": "./src/Progress.d.ts",
       "default": "./src/Progress.js"
     },
     "./Random": {
+      "require": {
+        "types": "./src/Random.d.cts",
+        "default": "./src/Random.js"
+      },
       "types": "./src/Random.d.ts",
       "default": "./src/Random.js"
     },
     "./RealVector": {
+      "require": {
+        "types": "./src/RealVector.d.cts",
+        "default": "./src/RealVector.js"
+      },
       "types": "./src/RealVector.d.ts",
       "default": "./src/RealVector.js"
     },
     "./Representation": {
+      "require": {
+        "types": "./src/Representation.d.cts",
+        "default": "./src/Representation.js"
+      },
       "types": "./src/Representation.d.ts",
       "default": "./src/Representation.js"
     },
     "./Result": {
+      "require": {
+        "types": "./src/Result.d.cts",
+        "default": "./src/Result.js"
+      },
       "types": "./src/Result.d.ts",
       "default": "./src/Result.js"
     },
     "./Selection": {
+      "require": {
+        "types": "./src/Selection.d.cts",
+        "default": "./src/Selection.js"
+      },
       "types": "./src/Selection.d.ts",
       "default": "./src/Selection.js"
     },
     "./Stop": {
+      "require": {
+        "types": "./src/Stop.d.cts",
+        "default": "./src/Stop.js"
+      },
       "types": "./src/Stop.d.ts",
       "default": "./src/Stop.js"
     },
@@ -90,8 +152,8 @@
     "access": "public"
   },
   "scripts": {
-    "clean": "tsc --build --clean",
-    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "tsc --build --clean && node scripts/build-cts.mjs --clean",
+    "build": "npm run clean && tsc -p tsconfig.json && node scripts/build-cts.mjs",
     "build:test": "tsc -p tsconfig.test.json",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.consumer-strict.json && tsc --noEmit -p tsconfig.scripts.json",
     "test": "npm run build:test && node --test --test-timeout=60000 \"src/tests/*.test.js\"",

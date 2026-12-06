@@ -151,6 +151,7 @@ npm run test:fuzz
 npm run test:stat          # if you touched Random, an operator, Selection or internal/
 scripts/smoke/run.sh all   # goldens on node, bun, bun-compile, scriptc
 scripts/smoke/consumer.sh  # if you touched package.json, exports or src/ layout
+scripts/smoke/cjs-consumer.sh  # same trigger: the "type": "commonjs" consumer
 ```
 
 Toolchain pins: scriptc 0.5.0 from npm (a devDependency; never a globally

@@ -167,6 +167,18 @@ jobs:
       - run: npm ci
       - run: scripts/smoke/consumer.sh
 
+  cjs-consumer:
+    # A "type": "commonjs" project: CommonJS declarations (.d.cts) under
+    # node10/node16/nodenext with TypeScript 5.4 and latest, ESM still on .d.ts.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: scripts/smoke/cjs-consumer.sh
+
   bun-aot:
     # Non-blocking until a stable Bun documents --aot (spec §11).
     continue-on-error: true

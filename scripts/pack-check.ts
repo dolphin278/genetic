@@ -2,12 +2,20 @@
  * pack-check — asserts the npm tarball's file list (spec §11 quality).
  *
  * Runs `npm pack --dry-run --json` (which builds through `prepack`) and checks:
- *   - every public module ships src/<M>.js and src/<M>.d.ts;
- *   - every internal module ships src/internal/<M>.js and .d.ts (imported by
- *     the public modules), which package.json `exports` does not list;
- *   - nothing from src/tests, src/benchmarks, examples, scripts or bench ships;
- *   - no .ts sources ship (scriptc 0.5.0 cannot compile a package whose .ts
- *     modules import each other, probe P3), except .d.ts;
+ *   - every public module ships src/<M>.js, src/<M>.d.ts and src/<M>.d.cts;
+ *   - every internal module ships src/internal/<M>.js, .d.ts and .d.cts
+ *     (imported by the public modules), which package.json `exports` does
+ *     not list;
+ *   - every `exports` subpath but package.json has a `require` condition whose
+ *     `types` is the shipped .d.cts of its `types` and whose `default` is the
+ *     same .js, and `typesVersions` maps every subpath to src/*.d.cts (node10);
+ *   - every examples/ program ships (.ts, its .out golden, examples/visual/
+ *     helpers), so the docs' example citations resolve inside node_modules;
+ *   - nothing from src/tests, src/benchmarks, scripts or bench ships;
+ *   - no .ts sources ship under src/ (scriptc 0.5.0 cannot compile a package
+ *     whose .ts modules import each other, probe P3), except declarations;
+ *   - every relative link in a shipped .md/.txt, and every examples/ path it
+ *     names (code span or GitHub URL), exists in the tarball;
  *   - LICENSE, README.md and package.json ship, and AGENTS.md, llms.txt and
  *     MIGRATION.md ship whenever they exist in the repository;
  *   - every docs/*.md ships (AGENTS.md sends agents to node_modules/genetic/docs/);
@@ -62,24 +70,94 @@ const need = (p: string): void => {
 for (const m of await modules("src")) {
   need(`src/${m}.js`);
   need(`src/${m}.d.ts`);
+  need(`src/${m}.d.cts`);
 }
 for (const m of await modules("src/internal")) {
   need(`src/internal/${m}.js`);
   need(`src/internal/${m}.d.ts`);
+  need(`src/internal/${m}.d.cts`);
+}
+for (const dir of ["examples", "examples/stories", "examples/visual"]) {
+  for (const f of await readdir(join(ROOT, dir))) {
+    if (f.endsWith(".ts") || f.endsWith(".out")) need(`${dir}/${f}`);
+  }
 }
 for (const p of ["LICENSE", "README.md", "package.json"]) need(p);
 for (const p of ["AGENTS.md", "llms.txt", "MIGRATION.md"]) if (await exists(p)) need(p);
 for (const f of await readdir(join(ROOT, "docs"))) if (f.endsWith(".md")) need(`docs/${f}`);
 for (const p of files) {
-  if (/^(src\/(tests|benchmarks)\/|examples\/|scripts\/|bench\/)/.test(p))
+  if (/^(src\/(tests|benchmarks)\/|scripts\/|bench\/)/.test(p))
     problems.push(`must not ship: ${p}`);
-  if (p.endsWith(".ts") && !p.endsWith(".d.ts"))
+  if (p.startsWith("src/") && p.endsWith(".ts") && !p.endsWith(".d.ts"))
     problems.push(`must not ship TypeScript source (probe P3): ${p}`);
 }
 
-const pkg: unknown = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
+const pkgText = await readFile(join(ROOT, "package.json"), "utf8");
+const pkg: unknown = JSON.parse(pkgText);
 const version =
   typeof pkg === "object" && pkg !== null && "version" in pkg ? String(pkg.version) : "";
+
+// The `require` condition: CommonJS declarations for the same ES module build.
+const manifest = pkg as {
+  exports?: Record<string, unknown>;
+  typesVersions?: Record<string, Record<string, unknown>>;
+}; // cast-ok: package.json shape, every field read below is checked
+const shipped = (p: unknown): string | undefined =>
+  typeof p === "string" && p.startsWith("./") && files.has(p.slice(2)) ? p : undefined;
+for (const [sub, target] of Object.entries(manifest.exports ?? {})) {
+  if (sub === "./package.json") continue;
+  const t = target as {
+    require?: { types?: unknown; default?: unknown };
+    types?: unknown;
+    default?: unknown;
+  }; // cast-ok: checked field by field
+  const types = shipped(t.types);
+  const js = shipped(t.default);
+  if (types === undefined || js === undefined) {
+    problems.push(`exports["${sub}"]: types/default must name shipped files`);
+    continue;
+  }
+  if (
+    t.require?.types !== types.replace(/\.d\.ts$/, ".d.cts") ||
+    shipped(t.require.types) === undefined
+  )
+    problems.push(
+      `exports["${sub}"].require.types must be the shipped ${types.replace(/\.d\.ts$/, ".d.cts")}`,
+    );
+  if (t.require?.default !== js)
+    problems.push(`exports["${sub}"].require.default must be ${js} (one ES module build)`);
+  if (Object.keys(t)[0] !== "require")
+    problems.push(`exports["${sub}"]: "require" must come first (conditions match in order)`);
+}
+const tv = manifest.typesVersions?.["*"]?.["*"];
+if (!Array.isArray(tv) || tv.length !== 1 || tv[0] !== "src/*.d.cts")
+  problems.push(`typesVersions must be { "*": { "*": ["src/*.d.cts"] } } (node10 resolution)`);
+
+// Citations: a relative link, or an examples/ path a reader is sent to, must
+// open inside node_modules/genetic, not only on GitHub.
+const shippedDocs = [...files].filter((p) => /\.(md|txt)$/.test(p) && !p.startsWith("examples/"));
+const globMatch = (pattern: string): boolean => {
+  if (pattern.endsWith("/")) return [...files].some((f) => f.startsWith(pattern));
+  if (!pattern.includes("*")) return files.has(pattern);
+  const re = new RegExp(`^${pattern.replace(/[.]/g, "\\.").replace(/\*/g, "[^/]*")}$`);
+  return [...files].some((f) => re.test(f));
+};
+for (const doc of shippedDocs) {
+  const text = await readFile(join(ROOT, doc), "utf8");
+  const base = doc.includes("/") ? doc.slice(0, doc.lastIndexOf("/") + 1) : "";
+  for (const m of text.matchAll(/\]\((\.{1,2}\/[^)#\s]+)(#[^)]*)?\)/g)) {
+    const target = new URL(m[1]!, `file:///${base}`).pathname.slice(1);
+    if (!globMatch(target)) problems.push(`${doc}: link ${m[1]} is not in the tarball`);
+  }
+  const cited = [
+    ...text.matchAll(/`(examples\/[^`\s]*)`/g),
+    ...text.matchAll(/github\.com\/dolphin278\/genetic\/blob\/[^/]+\/(examples(?:\/[^)\s"`]*)?)/g),
+  ];
+  for (const m of cited) {
+    const path = m[1]!.endsWith("/") || m[1]!.includes(".") ? m[1]! : `${m[1]!}/`;
+    if (!globMatch(path)) problems.push(`${doc}: cites ${m[1]}, which is not in the tarball`);
+  }
+}
 const prerelease = version.includes("-");
 const NOTICE = "not on npm yet";
 const says = async (doc: string): Promise<boolean> =>

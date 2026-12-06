@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Consumer check (spec §11 "consumer", probe P3): installs the packed tarball
-# into a fresh project, type-checks every example against it under the strict
-# consumer flags, runs each on node and builds each with scriptc from the installed
-# package, diffing every output against its golden `.out`.
+# into a fresh project, copies the shipped examples out of it, type-checks
+# every example against it under the strict consumer flags, runs each on node
+# and builds each with scriptc from the installed package, diffing every
+# output against its golden `.out`.
 # Usage: scripts/smoke/consumer.sh   (exit 0 = all pass). Needs network for npm.
 # Env: KEEP=1 keeps the temp project and prints its path.
 #      TARBALL=/abs/path.tgz tests that file instead of running `npm pack`
@@ -31,10 +32,10 @@ cat >package.json <<JSON
 { "name": "genetic-consumer", "private": true, "type": "module" }
 JSON
 npm install --silent --no-audit --no-fund "./$tarball" "typescript@$TS_VERSION" "@types/node@$TYPES_NODE_VERSION" "scriptc@$SCRIPTC_VERSION" >/dev/null
-mkdir -p examples/visual examples/stories
-cp "$ROOT"/examples/*.ts "$ROOT"/examples/*.out examples/
-cp "$ROOT"/examples/stories/*.ts "$ROOT"/examples/stories/*.out examples/stories/
-cp "$ROOT"/examples/visual/*.ts examples/visual/
+# The examples come from the installed package, copied out the way the docs
+# tell a reader to (Node refuses to strip types under node_modules), so a
+# program or helper missing from the tarball fails here.
+cp -R node_modules/genetic/examples examples
 cat >tsconfig.json <<'JSON'
 {
   "compilerOptions": {

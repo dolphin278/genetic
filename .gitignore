@@ -7,3 +7,4 @@ src/**/*.d.ts
 scripts/smoke/out/
 bench/results/*.tmp
 .DS_Store
+src/**/*.d.cts

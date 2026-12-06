@@ -12,6 +12,7 @@ runtimes table (spec §10, Bun AOT status row).
 | all blocking targets       | `scripts/smoke/run.sh all`                                                           | —                                 |
 | Bun AOT (canary)           | `BUN_AOT=<canary bun> scripts/smoke/run.sh bun-aot`                                  | no (`bun-aot`, continue-on-error) |
 | packed-tarball consumer    | `scripts/smoke/consumer.sh`                                                          | yes (`consumer`)                  |
+| CommonJS consumer          | `scripts/smoke/cjs-consumer.sh`                                                      | yes (`cjs-consumer`)              |
 | regenerate a golden        | `UPDATE=1 scripts/smoke/run.sh node <file.ts>`, then read the diff before committing | —                                 |
 
 Every `examples/*.ts`, `examples/stories/*.ts` and `scripts/smoke/probes/p*.ts`

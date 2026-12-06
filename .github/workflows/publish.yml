@@ -56,6 +56,9 @@ jobs:
       - run: scripts/smoke/consumer.sh
         env:
           TARBALL: ${{ steps.pack.outputs.tarball }}
+      - run: scripts/smoke/cjs-consumer.sh
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarball
