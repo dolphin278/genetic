@@ -1,3 +1,10 @@
-node_modules
-.idea
-npm-debug.log
+node_modules/
+coverage/
+*.tsbuildinfo
+*.tgz
+src/**/*.js
+src/**/*.d.ts
+scripts/smoke/out/
+bench/results/*.tmp
+.DS_Store
+src/**/*.d.cts

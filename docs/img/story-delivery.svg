@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" width="400" height="288">
+<style>:root{--surface:#ffffff;--text:#191919;--text-2:#666666;--grid:#e3e3e3;--muted:#c4c4c4;--s1:#257de0;--s2:#f47230;--s1-soft:#cce3fd;}.bg{fill:var(--surface)}.t{fill:var(--text)}.t2{fill:var(--text-2)}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--text-2);stroke-width:1}.line{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round}.route{fill:none;stroke:var(--s1);stroke-width:0.6;stroke-linejoin:round}.dot{fill:var(--s1)}.dot2{fill:var(--s2)}.spot{fill:var(--text-2)}.s1{fill:var(--s1)}.s2{fill:var(--s2)}.muted{fill:var(--muted)}.soft{fill:var(--s1-soft)}.hit{fill:transparent}.hit:hover+.dot,.hit:hover{stroke:var(--text);stroke-width:1}text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+<rect class="bg" width="100%" height="100%"/>
+<text class="t" font-size="14" x="5" y="17">Round 0: 126 km</text>
+<rect class="soft" x="5" y="24" width="190" height="114" rx="6" opacity="0.35"/>
+<path class="line" d="M29.7 63.9L128.5 75.3L71.5 92.4L113.3 65.8L111.4 96.2L73.4 105.7L183.6 115.2L37.3 115.2L33.5 44.9L10.7 31.6L94.3 120.9L168.4 84.8L126.6 60.1L107.6 119L119 41.1L170.3 107.6L168.4 31.6L157 35.4L151.3 109.5L56.3 132.3L52.5 73.4L43 63.9L81 63.9L126.6 101.9L185.5 46.8L160.8 60.1L138 90.5L98.1 58.2L86.7 84.8L58.2 120.9L96.2 100L24 84.8L107.6 43L98.1 79.1L73.4 39.2L94.3 37.3L31.6 128.5L54.4 90.5L52.5 46.8L8.8 56.3L29.7 63.9"/>
+<g><circle class="dot2" r="2.8" cx="29.7" cy="63.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="128.5" cy="75.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="71.5" cy="92.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="113.3" cy="65.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="111.4" cy="96.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="73.4" cy="105.7" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="183.6" cy="115.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="37.3" cy="115.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="33.5" cy="44.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="10.7" cy="31.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="94.3" cy="120.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="168.4" cy="84.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="126.6" cy="60.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="107.6" cy="119" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="119" cy="41.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="170.3" cy="107.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="168.4" cy="31.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="157" cy="35.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="151.3" cy="109.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="56.3" cy="132.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="52.5" cy="73.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="43" cy="63.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="81" cy="63.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="126.6" cy="101.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="185.5" cy="46.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="160.8" cy="60.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="138" cy="90.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="98.1" cy="58.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="86.7" cy="84.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="58.2" cy="120.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="96.2" cy="100" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="24" cy="84.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="107.6" cy="43" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="98.1" cy="79.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="73.4" cy="39.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="94.3" cy="37.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="31.6" cy="128.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="54.4" cy="90.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="52.5" cy="46.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="8.8" cy="56.3" pointer-events="none"/></g>
+<text class="t" font-size="14" x="205" y="17">Round 50: 73.1 km</text>
+<rect class="soft" x="205" y="24" width="190" height="114" rx="6" opacity="0.35"/>
+<path class="line" d="M229.7 63.9L233.5 44.9L273.4 39.2L294.3 37.3L296.2 100L351.3 109.5L368.4 84.8L370.3 107.6L338 90.5L326.6 101.9L298.1 79.1L307.6 119L271.5 92.4L258.2 120.9L256.3 132.3L294.3 120.9L383.6 115.2L328.5 75.3L326.6 60.1L360.8 60.1L385.5 46.8L357 35.4L368.4 31.6L313.3 65.8L319 41.1L307.6 43L311.4 96.2L273.4 105.7L237.3 115.2L231.6 128.5L254.4 90.5L252.5 73.4L243 63.9L224 84.8L208.8 56.3L210.7 31.6L252.5 46.8L286.7 84.8L298.1 58.2L281 63.9L229.7 63.9"/>
+<g><circle class="dot2" r="2.8" cx="229.7" cy="63.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="233.5" cy="44.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="273.4" cy="39.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="294.3" cy="37.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="296.2" cy="100" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="351.3" cy="109.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="368.4" cy="84.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="370.3" cy="107.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="338" cy="90.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="326.6" cy="101.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="298.1" cy="79.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="307.6" cy="119" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="271.5" cy="92.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="258.2" cy="120.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="256.3" cy="132.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="294.3" cy="120.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="383.6" cy="115.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="328.5" cy="75.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="326.6" cy="60.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="360.8" cy="60.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="385.5" cy="46.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="357" cy="35.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="368.4" cy="31.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="313.3" cy="65.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="319" cy="41.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="307.6" cy="43" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="311.4" cy="96.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="273.4" cy="105.7" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="237.3" cy="115.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="231.6" cy="128.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="254.4" cy="90.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="252.5" cy="73.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="243" cy="63.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="224" cy="84.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="208.8" cy="56.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="210.7" cy="31.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="252.5" cy="46.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="286.7" cy="84.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="298.1" cy="58.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="281" cy="63.9" pointer-events="none"/></g>
+<text class="t" font-size="14" x="5" y="161">Round 200: 53.7 km</text>
+<rect class="soft" x="5" y="168" width="190" height="114" rx="6" opacity="0.35"/>
+<path class="line" d="M29.7 207.9L43 207.9L52.5 217.4L86.7 228.8L98.1 223.1L73.4 183.2L94.3 181.3L81 207.9L98.1 202.2L107.6 187L119 185.1L126.6 204.1L157 179.4L185.5 190.8L168.4 175.6L160.8 204.1L151.3 253.5L170.3 251.6L183.6 259.2L168.4 228.8L113.3 209.8L128.5 219.3L138 234.5L111.4 240.2L126.6 245.9L107.6 263L96.2 244L94.3 264.9L73.4 249.7L56.3 276.3L58.2 264.9L31.6 272.5L37.3 259.2L71.5 236.4L54.4 234.5L24 228.8L8.8 200.3L10.7 175.6L33.5 188.9L52.5 190.8L29.7 207.9"/>
+<g><circle class="dot2" r="2.8" cx="29.7" cy="207.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="43" cy="207.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="52.5" cy="217.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="86.7" cy="228.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="98.1" cy="223.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="73.4" cy="183.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="94.3" cy="181.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="81" cy="207.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="98.1" cy="202.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="107.6" cy="187" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="119" cy="185.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="126.6" cy="204.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="157" cy="179.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="185.5" cy="190.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="168.4" cy="175.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="160.8" cy="204.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="151.3" cy="253.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="170.3" cy="251.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="183.6" cy="259.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="168.4" cy="228.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="113.3" cy="209.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="128.5" cy="219.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="138" cy="234.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="111.4" cy="240.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="126.6" cy="245.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="107.6" cy="263" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="96.2" cy="244" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="94.3" cy="264.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="73.4" cy="249.7" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="56.3" cy="276.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="58.2" cy="264.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="31.6" cy="272.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="37.3" cy="259.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="71.5" cy="236.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="54.4" cy="234.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="24" cy="228.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="8.8" cy="200.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="10.7" cy="175.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="33.5" cy="188.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="52.5" cy="190.8" pointer-events="none"/></g>
+<text class="t" font-size="14" x="205" y="161">Final, round 1042: 43 km</text>
+<rect class="soft" x="205" y="168" width="190" height="114" rx="6" opacity="0.35"/>
+<path class="line" d="M229.7 207.9L224 228.8L208.8 200.3L210.7 175.6L233.5 188.9L252.5 190.8L273.4 183.2L281 207.9L298.1 202.2L294.3 181.3L307.6 187L319 185.1L357 179.4L368.4 175.6L385.5 190.8L360.8 204.1L368.4 228.8L383.6 259.2L370.3 251.6L351.3 253.5L326.6 245.9L338 234.5L328.5 219.3L326.6 204.1L313.3 209.8L298.1 223.1L311.4 240.2L307.6 263L294.3 264.9L296.2 244L286.7 228.8L271.5 236.4L273.4 249.7L258.2 264.9L256.3 276.3L231.6 272.5L237.3 259.2L254.4 234.5L252.5 217.4L243 207.9L229.7 207.9"/>
+<g><circle class="dot2" r="2.8" cx="229.7" cy="207.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="224" cy="228.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="208.8" cy="200.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="210.7" cy="175.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="233.5" cy="188.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="252.5" cy="190.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="273.4" cy="183.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="281" cy="207.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="298.1" cy="202.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="294.3" cy="181.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="307.6" cy="187" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="319" cy="185.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="357" cy="179.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="368.4" cy="175.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="385.5" cy="190.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="360.8" cy="204.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="368.4" cy="228.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="383.6" cy="259.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="370.3" cy="251.6" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="351.3" cy="253.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="326.6" cy="245.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="338" cy="234.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="328.5" cy="219.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="326.6" cy="204.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="313.3" cy="209.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="298.1" cy="223.1" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="311.4" cy="240.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="307.6" cy="263" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="294.3" cy="264.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="296.2" cy="244" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="286.7" cy="228.8" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="271.5" cy="236.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="273.4" cy="249.7" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="258.2" cy="264.9" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="256.3" cy="276.3" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="231.6" cy="272.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="237.3" cy="259.2" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="254.4" cy="234.5" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="252.5" cy="217.4" pointer-events="none"/></g>
+<g><circle class="spot" r="1.7" cx="243" cy="207.9" pointer-events="none"/></g>
+</svg>

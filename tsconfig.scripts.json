@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["scripts/**/*.ts", "bench/*.ts"],
+  "exclude": ["scripts/smoke/out/**"],
+  "compilerOptions": {
+    "composite": false,
+    "incremental": false,
+    "declaration": false,
+    "noEmit": true,
+    "rootDir": "."
+  }
+}

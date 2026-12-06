@@ -1,0 +1,12 @@
+{
+  "name": "genetic-bench-compare",
+  "private": true,
+  "description": "B4 equal-work comparison (spec section 9). Pinned versions; install with `npm ci --ignore-scripts` in this directory.",
+  "type": "module",
+  "dependencies": {
+    "ga-island": "3.1.1",
+    "genetic": "0.3.1",
+    "genetic-js": "0.1.14",
+    "geneticalgorithm": "1.0.2"
+  }
+}

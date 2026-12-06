@@ -1,0 +1,90 @@
+# Publish on a v* tag (spec §11, HC §9) through npm Trusted Publisher (OIDC):
+# no npm token is stored; provenance is attached.
+# `build` checks and packs without an OIDC token. `publish` holds the token,
+# runs no repository code, and waits for the `npm-publish` environment's
+# required reviewer.
+name: publish
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.guard.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version-file: .bun-version }
+      - id: guard
+        name: tag is v + package.json version and is on master
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          V="$(node -p 'require("./package.json").version')"
+          if [ "$TAG" != "v$V" ]; then echo "::error::tag $TAG is not v$V (package.json)"; exit 1; fi
+          if ! git merge-base --is-ancestor HEAD origin/master; then
+            echo "::error::$TAG is not an ancestor of origin/master"; exit 1
+          fi
+          echo "version=$V" >>"$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npm run verify
+      - run: scripts/smoke/run.sh node
+      - run: scripts/smoke/run.sh bun
+      - run: scripts/smoke/run.sh scriptc
+      # Pack once: the consumer check tests the same file that is uploaded and
+      # published (a second `npm pack` would rebuild and could differ).
+      - id: pack
+        env:
+          V: ${{ steps.guard.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --pack-destination "$RUNNER_TEMP/pack"
+          T="$RUNNER_TEMP/pack/genetic-$V.tgz"
+          test -f "$T"
+          sha256sum "$T"
+          echo "tarball=$T" >>"$GITHUB_OUTPUT"
+      - run: scripts/smoke/consumer.sh
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+      - run: scripts/smoke/cjs-consumer.sh
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball
+          path: ${{ steps.pack.outputs.tarball }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # The npm bundled with Node 26 publishes through OIDC; no registry-url,
+      # so no .npmrc token placeholder is written.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: tarball }
+      - env:
+          V: ${{ needs.build.outputs.version }}
+        run: |
+          # npm 11 refuses a pre-release without --tag; a pre-release goes to next.
+          case "$V" in *-*) TAG=next ;; *) TAG=latest ;; esac
+          npm --version
+          sha256sum "./genetic-$V.tgz" # the same digest the build job printed
+          npm publish "./genetic-$V.tgz" --provenance --access public --ignore-scripts --tag "$TAG"
