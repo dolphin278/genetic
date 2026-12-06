@@ -34,7 +34,11 @@ import { stopProblem } from "./internal/StopCheck.ts";
 export type Stop =
   /** Fires when generation >= n. */
   | { readonly kind: "generations"; readonly n: number }
-  /** Fires when evaluations >= n (may overshoot by less than one batch). */
+  /**
+   * A scoring budget never exceeded: fires when the next round's scoring
+   * would take evaluations past n. Generation 0 (N scorings) always runs, so
+   * n < populationSize ends after generation 0 with N evaluations.
+   */
   | { readonly kind: "evaluations"; readonly n: number }
   /** Fires when the feasible best-ever reaches `fitness`: >= when maximizing, <= when minimizing. */
   | { readonly kind: "target"; readonly fitness: number }
@@ -61,7 +65,13 @@ export function generations(n: number): StopOf<"generations"> {
   return checked({ kind: "generations", n });
 }
 
-/** Stop when evaluations >= n. Throws `RangeError` unless n is an integer >= 1. */
+/**
+ * Stop before the round whose scoring would take evaluations past n, so a
+ * run ends with evaluations <= n (and as close as whole rounds allow: each
+ * round after generation 0 scores N - elitism genomes, or N under `plus`).
+ * Generation 0 always runs: with n < populationSize the run ends after it,
+ * at N evaluations. Throws `RangeError` unless n is an integer >= 1.
+ */
 export function evaluations(n: number): StopOf<"evaluations"> {
   return checked({ kind: "evaluations", n });
 }

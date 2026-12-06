@@ -103,10 +103,17 @@ condition fires, checked in list order. The one that fired is
 | condition                     | fires when                                                                        |
 | ----------------------------- | --------------------------------------------------------------------------------- |
 | `Stop.generations(n)`         | `generation >= n`                                                                 |
-| `Stop.evaluations(n)`         | `evaluations >= n` (may overshoot by less than one batch)                         |
+| `Stop.evaluations(n)`         | the next round would take `evaluations` past `n` (a budget, never exceeded)       |
 | `Stop.target(f)`              | a feasible best-ever reaches `f` (`>=` when maximising, `<=` when minimising)     |
 | `Stop.stagnation(g, epsilon)` | best-ever has not improved by more than `epsilon` (default 0) for `g` generations |
 | `Stop.time(ms)`               | `ms` milliseconds have passed by the config `clock`                               |
+
+`Stop.evaluations(n)` is a hard budget: the run stops before a round whose
+scoring would pass `n`, so it ends with at most `n` evaluations (fewer when
+the rounds do not divide the budget; each round after generation 0 scores
+`populationSize - elitism` answers, or `populationSize` under `plus`).
+Generation 0 always runs, so a budget below `populationSize` ends after it
+with `populationSize` evaluations.
 
 Two more reasons exist: `"hook"` (your `onStep` returned `"stop"`) and
 `"aborted"` (the `signal` given to `run` or `runAsync` fired). The drivers

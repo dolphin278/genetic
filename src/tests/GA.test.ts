@@ -384,7 +384,7 @@ describe("GA stops and hooks (G10)", () => {
     assert.equal(reason([Stop.generations(0)]).generation, 0);
     const e = reason([Stop.evaluations(25)]);
     assert.equal(e.stopReason, "evaluations");
-    assert.equal(e.evaluations, 28); // 10 + 9 + 9: overshoots by < one batch
+    assert.equal(e.evaluations, 19); // 10 + 9; a third round (+9 = 28) would pass 25
     const t = reason([Stop.target(2.5), Stop.generations(500)]);
     assert.equal(t.stopReason, "target");
     assert.ok(t.best.fitness >= 2.5);
@@ -649,6 +649,50 @@ describe("GA review regressions", () => {
         { code: "invalid-violation", index: at, value: -1 },
       ]);
     }
+  });
+
+  it("Stop.evaluations is a budget never exceeded, tight to whole rounds, in run, steps, runAsync, resumed and manual-advanced runs, both replacements (catches overshoot by one round)", async () => {
+    // The scorings an engine spent are counted by the fitness itself, so the
+    // check covers the engine's own counter and the calls it really made.
+    const shapes: { over: Partial<GA.SyncConfig<G>>; lambda: number }[] = [
+      { over: {}, lambda: 9 }, // generational, elitism 1
+      { over: { elitism: 0 }, lambda: 10 },
+      { over: { elitism: 4 }, lambda: 6 },
+      { over: { replacement: "plus" }, lambda: 10 },
+    ];
+    for (const { over, lambda } of shapes) {
+      for (const n of [1, 9, 10, 11, 19, 25, 50, 57, 100]) {
+        const expected = n <= 10 ? 10 : 10 + Math.floor((n - 10) / lambda) * lambda;
+        const label = `${JSON.stringify(over)} n=${n}`;
+        let calls = 0;
+        const counting = (g: G): number => (calls++, TinyRep.sum(g));
+        const o = GA.run(GA.makeExn(config({ ...over, fitness: counting })), [Stop.evaluations(n)]);
+        assert.equal(o.stopReason, "evaluations", label);
+        assert.equal(o.evaluations, expected, label);
+        assert.equal(calls, expected, label);
+        const it2 = GA.steps(GA.makeExn(config(over)), [Stop.evaluations(n)]);
+        let r = it2.next();
+        while (r.done !== true) r = it2.next();
+        assert.equal(r.value.evaluations, expected, `steps ${label}`);
+        const a = await GA.runAsync(asyncGa(over), [Stop.evaluations(n)]);
+        assert.equal(a.evaluations, expected, `runAsync ${label}`);
+        // Resumed: a first run spends part of the budget, a second run the rest.
+        const ga = GA.makeExn(config(over));
+        GA.run(ga, [Stop.generations(1)]);
+        const resumed = GA.run(ga, [Stop.evaluations(n)]);
+        const spent = 10 + lambda;
+        const resumedExpected = spent + Math.max(0, Math.floor((n - spent) / lambda)) * lambda;
+        assert.equal(resumed.evaluations, resumedExpected, `resumed ${label}`);
+        assert.ok(resumed.evaluations <= Math.max(n, spent), `resumed ${label}`);
+      }
+    }
+    // A sync engine advanced by hand with ask/tell, then handed to run.
+    const ga = GA.makeExn(config());
+    const batch = GA.ask(ga);
+    const f = GA.fitnessBuffer(ga);
+    for (let i = 0; i < batch.length; i++) f[i] = TinyRep.sum(batch[i]!);
+    assert.equal(GA.tell(ga, f)[0], true);
+    assert.equal(GA.run(ga, [Stop.evaluations(27)]).evaluations, 19);
   });
 
   it("Stop boundaries fire at equality: evaluations == n, elapsedMs == ms, maximize and minimize target == best (catches > for >=, < for <=)", () => {

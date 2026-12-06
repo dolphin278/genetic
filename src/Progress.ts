@@ -15,7 +15,8 @@
  * Design tradeoffs: time fields come from the engine clock (`Config.clock`),
  * so an injected clock gives deterministic speed and ETA; `timing: false`
  * drops them for byte-stable logs. ETA counts only round, scoring and time
- * budgets. No in-place redraw: a line too wide for the terminal drops parts
+ * budgets; a scoring budget ends at the last whole round within it
+ * (`Stop.evaluations`), which is where 100% points. No in-place redraw: a line too wide for the terminal drops parts
  * instead. Best-effort: after an EPIPE the default writer goes quiet instead
  * of crashing the program.
  *
@@ -95,6 +96,10 @@ interface State {
   evals0: number;
   ms0: number;
   frac0: number;
+  /** Last finished round when the call started (-1 = none), for recomputing frac0. */
+  finished0: number;
+  /** Scorings per round after generation 0, from consecutive steps; 0 = not seen yet. */
+  batch: number;
   /** Generation whose step set a new best-ever; -1 = not seen in this call. */
   improvedAt: number;
   steps: number;
@@ -154,6 +159,8 @@ export function reporter(options?: Options | undefined): Reporter {
     evals0: 0,
     ms0: 0,
     frac0: 0,
+    finished0: -1,
+    batch: 0,
     improvedAt: -1,
     steps: 0,
     seed: "",
@@ -216,10 +223,11 @@ function begin(st: State, start: RunStart): void {
   st.lastEvals = -1;
   st.seed = String(start.seed);
   st.lastStepMs = start.elapsedMs;
+  st.batch = 0;
   st.write(st.text ? startText(start) : startJson(st, start));
   // A fresh engine has finished no round (generation 0, no scorings yet).
-  const finished = start.evaluations === 0 ? -1 : start.generation;
-  st.frac0 = budgetFraction(st, finished, start.evaluations, start.elapsedMs);
+  st.finished0 = start.evaluations === 0 ? -1 : start.generation;
+  st.frac0 = budgetFraction(st, st.finished0, start.evaluations, start.elapsedMs);
 }
 
 function advance(st: State, step: StepSummary): void {
@@ -228,6 +236,19 @@ function advance(st: State, step: StepSummary): void {
   st.ringFit[slot] = step.bestEver.fitness;
   st.ringViol[slot] = step.bestEver.violation;
   const first = st.steps === 0;
+  // Every round after generation 0 scores the same count (N - elitism, or N
+  // under plus); a scoring budget ends at the last whole round within it.
+  // Measured between consecutive rounds only (a fresh call's first step is
+  // generation 0, and a reporter without onStart has no baseline).
+  const prevEvals = first ? st.evals0 : st.lastEvals;
+  const prevGen = first ? st.gen0 : st.lastGen;
+  if (step.generation > 0 && step.generation === prevGen + 1 && prevEvals > 0) {
+    const batch = step.evaluations - prevEvals;
+    if (batch > 0 && batch !== st.batch) {
+      st.batch = batch;
+      st.frac0 = budgetFraction(st, st.finished0, st.evals0, st.ms0);
+    }
+  }
   st.steps += 1;
   st.lastGen = step.generation;
   st.lastEvals = step.evaluations;
@@ -271,9 +292,15 @@ function budgetFraction(st: State, gen: number, evals: number, ms: number): numb
         // Stop.generations(n) runs rounds 0..n: n + 1 of them, `done` finished.
         x = done / (s.n + 1);
         break;
-      case "evaluations":
-        x = evals / s.n;
+      case "evaluations": {
+        // Stop.evaluations never passes n: the run ends at the last whole
+        // round within it, so that is where 100% (and the ETA) points.
+        const b = st.batch;
+        const reach =
+          b > 0 && evals > 0 && evals < s.n ? evals + Math.floor((s.n - evals) / b) * b : s.n;
+        x = evals / reach;
         break;
+      }
       case "time":
         if (!st.timing) continue;
         x = ms / s.ms;

@@ -324,10 +324,46 @@ describe("Progress figures", () => {
     assert.equal(end["seed"], "11");
     assert.equal(end["sinceImprovement"], Number(end["generation"]) - Number(end["improvedAt"]));
     // Terminal rate from the test clock: onStart read 10 ms with 0 scorings,
-    // the outcome reads 250 ms after 208 scorings -> 208 / 0.24 s.
-    assert.equal(out.evaluations, 208);
-    assert.equal(end["elapsedMs"], 250);
-    assert.equal(end["evalsPerSec"], (208 * 1000) / (250 - 10));
+    // the outcome reads 240 ms after 199 scorings -> 199 / 0.23 s.
+    assert.equal(out.evaluations, 199); // 10 + 21 * 9: a 22nd round would pass 200
+    assert.equal(end["elapsedMs"], 240);
+    assert.equal(end["evalsPerSec"], (199 * 1000) / (240 - 10));
+    // The last step is the end of the budget: 100%, nothing left to forecast.
+    const last = steps.at(-1)!;
+    assert.equal(last["evaluations"], 199);
+    assert.equal(last["progress"], 1);
+    assert.equal(last["etaMs"], 0);
+  });
+
+  it("a scoring budget forecasts to the last whole round within it, also for a resumed call (catches an ETA that never reaches 100%)", () => {
+    const { p, lines } = captured({ format: "jsonl", every: 1 });
+    // Resumed after round 2 with 28 scorings; rounds of 9 reach 55 of 60.
+    p.onStart({
+      until: [Stop.evaluations(60)],
+      seed: 1n,
+      sense: "maximize",
+      populationSize: 10,
+      generation: 2,
+      evaluations: 28,
+      elapsedMs: 0,
+    });
+    const at = (generation: number, evaluations: number, elapsedMs: number): void =>
+      p.onStep({ ...fakeStep(generation, 1), evaluations, elapsedMs });
+    at(3, 37, 100);
+    at(4, 46, 200);
+    at(5, 46, 250); // a repeated count (no new round size) changes nothing
+    at(6, 55, 300);
+    const recs = lines.slice(1).map(json);
+    // 9 of the 27 reachable scorings took 100 ms -> 200 ms left (not 255 from 60).
+    assert.equal(recs[0]!["progress"], 37 / 55);
+    assert.equal(recs[0]!["etaMs"], 200);
+    assert.equal(recs[1]!["etaMs"], 100);
+    assert.equal(recs[3]!["progress"], 1);
+    assert.equal(recs[3]!["etaMs"], 0);
+    // A budget below the population: generation 0 still runs, 10 of 5 caps at 100%.
+    const small = captured({ format: "jsonl", every: 1, until: [Stop.evaluations(5)] });
+    small.p.onStep(fakeStep(0, 1));
+    assert.equal(json(small.lines[0]!)["progress"], 1);
   });
 
   it("budget fraction takes the nearest of rounds, scorings and time and caps at 100% (catches ETA from the wrong budget)", () => {
@@ -356,13 +392,14 @@ describe("Progress figures", () => {
   });
 
   it("one round ago is singular and a reporter without onStart reports no find round (catches garbled text)", () => {
+    // 19 of the 28 scorings the run can reach: a third round would pass 30.
     const p = captured({ format: "text", every: 1, timing: false, until: [Stop.evaluations(30)] });
     const ga = engine({ fitness: () => 1 }); // never improves after round 0
     const iter = GA.steps(ga, [Stop.generations(2)]);
     for (let r = iter.next(); !r.done; r = iter.next()) p.p.onStep(r.value);
     assert.match(
       p.lines[1]!,
-      /^round 1 \| 63% of budget \| 19 scored \| best 1 \(found in round 0, 1 round ago\)\n$/,
+      /^round 1 \| 67% of budget \| 19 scored \| best 1 \(found in round 0, 1 round ago\)\n$/,
     );
     // A fresh reporter fed a resumed engine's step never saw the improvement.
     const q = captured({ format: "jsonl", timing: false, every: 1 });

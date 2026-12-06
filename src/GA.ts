@@ -1083,7 +1083,9 @@ function met<G>(st: State<G>, s: Stop, best: Scored<G>): boolean {
     case "generations":
       return st.gen >= s.n;
     case "evaluations":
-      return st.evals >= s.n;
+      // A budget: stop before the round whose scoring would pass n. After a
+      // tell every round scores `lambda` genomes (N - elitism, or N under plus).
+      return st.evals + st.lambda > s.n;
     case "target":
       // bestScore < Infinity: an invalid best-ever (all members so far
       // non-finite under nonFinite "worst") never satisfies a target.

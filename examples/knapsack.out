@@ -1,6 +1,6 @@
 capacity 25119 optimum 40906
 first feasible member at generation 0
-final population feasible 79/100
+final population feasible 87/100
 best value 40794 excess 0 = 99.73% of optimum
-stop evaluations after 50095 evaluations
-fingerprint 5cfc0ffbb91fbab4 over 506 rounds
+stop evaluations after 49996 evaluations
+fingerprint 87b131bfe23f1178 over 505 rounds

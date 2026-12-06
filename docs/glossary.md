@@ -726,7 +726,8 @@ or after three weekends, whichever comes first."
 `Outcome.stopReason` names it:
 
 - `Stop.generations(n)`: after `n` rounds.
-- `Stop.evaluations(n)`: after about `n` scorings.
+- `Stop.evaluations(n)`: before the round that would pass `n` scorings, so
+  the run never scores more than `n` (generation 0 always runs).
 - `Stop.target(f)`: when a feasible answer reaches score `f`.
 - `Stop.stagnation(g)`: see [stagnation](#stagnation).
 - `Stop.time(ms)`: after `ms` milliseconds by the config `clock`.
