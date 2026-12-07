@@ -35,7 +35,7 @@ export type Stop =
   /** Fires when generation >= n. */
   | { readonly kind: "generations"; readonly n: number }
   /**
-   * A scoring budget never exceeded: fires when the next round's scoring
+   * A scoring budget (generation 0 always runs, even past it): fires when the next round's scoring
    * would take evaluations past n. Generation 0 (N scorings) always runs, so
    * n < populationSize ends after generation 0 with N evaluations.
    */

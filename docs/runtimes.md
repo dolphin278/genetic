@@ -50,7 +50,9 @@ const GA = require("genetic/GA"); // Node.js 22.12+ or Bun
 ```
 
 Node.js 20.19 and 22.12 or later do this unflagged; 22.0 to 22.11 do not
-(the engines floor is 22.12). `require("genetic")` fails: there is no root
+(the engines floor is 22.12). Some of these versions, 22.12.0 among them,
+print an `ExperimentalWarning` to stderr on that `require`, ahead of any
+Progress JSON Lines; `node --no-warnings=ExperimentalWarning` silences it. `require("genetic")` fails: there is no root
 export, only `genetic/<Module>`.
 
 TypeScript in a `"type": "commonjs"` project (or a `.cts` file) reads

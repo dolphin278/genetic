@@ -21,7 +21,7 @@ npm install genetic
   `npm init` default) fails under Node with "Cannot use import statement
   outside a module". Name it `.mjs`/`.mts`, run `npm pkg set type=module`, or
   use `require("genetic/<Module>")`.
-- Node.js >= 22, Bun >= 1.4.4. The same code compiles natively with scriptc 0.5.0.
+- Node.js >= 22.12, Bun >= 1.4.4. The same code compiles natively with scriptc 0.5.0.
 - Named exports only, no default exports.
 - API style: build with `make(config)` (returns a `Result`) or `makeExn(config)`
   (throws `RangeError`), then call free functions on the handle:
@@ -77,7 +77,7 @@ Add that paragraph to your app's `AGENTS.md`. In a monorepo, resolve
 | See progress of a long run (round, best, stall, speed, ETA, stop)      | `Progress`           | `reporter(options)` as `GA.run(ga, until, options)`                                                                      | [progress.ts](./examples/progress.ts)                                                                                       |
 | Evaluate fitness somewhere else (queue, server, batch)                 | `GA`                 | `makeManualExn`, `ask`, `fitnessBuffer`, `tell`                                                                          | [three-styles.ts](./examples/three-styles.ts), [async.md](./docs/async.md#asktell-for-remote-or-queued-evaluation)          |
 | Evaluate fitness with I/O (fetch, a database, a subprocess)            | `GA`, `Async`        | `makeAsyncExn`, `runAsync`, `Async.limit`; `violation` stays synchronous (it runs in the engine, not through `evaluate`) | [async-fitness.ts](./examples/async-fitness.ts), [Ctrl-C recipe](./docs/async.md#stop-with-ctrl-c-and-keep-the-best-so-far) |
-| Stop after N generations, N evaluations, a target, a plateau or a time | `Stop`               | `generations`, `evaluations` (a budget never exceeded), `target`, `stagnation`, `time`                                   | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
+| Stop after N generations, N evaluations, a target, a plateau or a time | `Stop`               | `generations`, `evaluations` (a budget; round 0 always runs), `target`, `stagnation`, `time`                             | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
 | Add a constraint                                                       | `GA`                 | `Config.violation` (>= 0, 0 = feasible)                                                                                  | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
 | Inspect the current population                                         | `GA`                 | `population`, `generation`, `seed`                                                                                       | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
 | Change parent selection                                                | `Selection`          | `tournament` (default 2), `truncation`, `rank`, `roulette`                                                               | [custom-genome.ts](./examples/custom-genome.ts)                                                                             |

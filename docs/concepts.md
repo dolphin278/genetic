@@ -103,7 +103,7 @@ condition fires, checked in list order. The one that fired is
 | condition                     | fires when                                                                        |
 | ----------------------------- | --------------------------------------------------------------------------------- |
 | `Stop.generations(n)`         | `generation >= n`                                                                 |
-| `Stop.evaluations(n)`         | the next round would take `evaluations` past `n` (a budget, never exceeded)       |
+| `Stop.evaluations(n)`         | the next round would take `evaluations` past `n` (a budget; round 0 always runs)  |
 | `Stop.target(f)`              | a feasible best-ever reaches `f` (`>=` when maximising, `<=` when minimising)     |
 | `Stop.stagnation(g, epsilon)` | best-ever has not improved by more than `epsilon` (default 0) for `g` generations |
 | `Stop.time(ms)`               | `ms` milliseconds have passed by the config `clock`                               |

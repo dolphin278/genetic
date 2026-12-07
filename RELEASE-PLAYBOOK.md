@@ -10,8 +10,7 @@ command, then stop and ask the maintainer. Do not push a tag on your own:
 only admins can create `v*` tags, and the `publish` job waits for the
 maintainer's approval in the `npm-publish` environment.
 
-Releases are cut from `master`. The 1.0 line lives on `v1-rewrite` until PR
-#12 merges it into `master`; no release is tagged before that merge.
+Releases are cut from `master`.
 
 ## Prerequisites
 
@@ -165,13 +164,13 @@ passes, and the import prints `function`.
   (the first line of `examples/quickstart.out`):
 
   ````sh
-  TMP=$(mktemp -d) && cd "$TMP" && npm init -y >/dev/null && npm pkg set type=module
+  TMP=$(mktemp -d) && cd "$TMP" && npm init -y >/dev/null
   npm install "genetic@${VERSION}"
   # The README's first @run program, and the ```text block after it.
   README=node_modules/genetic/README.md
-  awk '/^<!-- @run/{r=1} r&&/^```ts$/{c=1;next} c&&/^```$/{exit} c' "$README" >quickstart.ts
+  awk '/^<!-- @run/{r=1} r&&/^```ts$/{c=1;next} c&&/^```$/{exit} c' "$README" >quickstart.mts
   EXPECTED=$(awk '/^<!-- @run/{r=1} r&&/^```text$/{c=1;next} c&&/^```$/{exit} c' "$README")
-  ACTUAL=$(node quickstart.ts 2>/dev/null)
+  ACTUAL=$(node quickstart.mts 2>/dev/null)
   [ -n "$EXPECTED" ] && [ "$ACTUAL" = "$EXPECTED" ] && echo "quickstart ok: $ACTUAL" || echo "MISMATCH: got '$ACTUAL', README says '$EXPECTED'"
   ````
 

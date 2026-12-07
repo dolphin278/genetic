@@ -8,7 +8,7 @@
  *     not list;
  *   - every `exports` subpath but package.json has a `require` condition whose
  *     `types` is the shipped .d.cts of its `types` and whose `default` is the
- *     same .js, and `typesVersions` maps every subpath to src/*.d.cts (node10);
+ *     same .js, and `typesVersions` maps exactly those subpaths to src/*.d.cts (node10);
  *   - every examples/ program ships (.ts, its .out golden, examples/visual/
  *     helpers), so the docs' example citations resolve inside node_modules;
  *   - nothing from src/tests, src/benchmarks, scripts or bench ships;
@@ -129,9 +129,14 @@ for (const [sub, target] of Object.entries(manifest.exports ?? {})) {
   if (Object.keys(t)[0] !== "require")
     problems.push(`exports["${sub}"]: "require" must come first (conditions match in order)`);
 }
-const tv = manifest.typesVersions?.["*"]?.["*"];
-if (!Array.isArray(tv) || tv.length !== 1 || tv[0] !== "src/*.d.cts")
-  problems.push(`typesVersions must be { "*": { "*": ["src/*.d.cts"] } } (node10 resolution)`);
+// node10 resolution reads typesVersions: exactly the public subpaths, so an
+// internal path does not type-check and then fail at runtime.
+const publicNames = Object.keys(manifest.exports ?? {})
+  .filter((sub) => sub !== "./package.json")
+  .map((sub) => sub.slice(2));
+const wanted = Object.fromEntries(publicNames.map((n) => [n, [`src/${n}.d.cts`]]));
+if (JSON.stringify(manifest.typesVersions?.["*"]) !== JSON.stringify(wanted))
+  problems.push(`typesVersions["*"] must map exactly the export subpaths to src/<name>.d.cts`);
 
 // Citations: a relative link, or an examples/ path a reader is sent to, must
 // open inside node_modules/genetic, not only on GitHub.
