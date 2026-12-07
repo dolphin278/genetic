@@ -313,6 +313,12 @@ console.log("- the strategy of a game bot, scored by games won");
 
 // ------------------------------------------- optional picture files (flags)
 
+// The picture is 416 units wide; its text is sized to read at 12 px or more on
+// a phone, and titles one unit larger.
+const PICTURE_W = 416;
+const FONT = String(V.legibleFontSize(PICTURE_W));
+const TITLE_FONT = String(V.legibleFontSize(PICTURE_W) + 1);
+
 interface Series {
   readonly label: string;
   readonly cls: string;
@@ -326,7 +332,7 @@ function lineChart(
   limit: number,
   series: readonly Series[],
 ): string {
-  const width = 400; // fonts are 13 units: about 11 px on a 375 px phone
+  const width = 400;
   const height = 220;
   const left = 56;
   const right = 16;
@@ -338,7 +344,9 @@ function lineChart(
   const sx = (t: number): number => left + (t / SECONDS) * w;
   const sy = (y: number): number => top + h / 2 - (y / yMax) * (h / 2);
   let s =
-    '<text class="t" font-size="14" font-weight="600" x="0" y="16">' +
+    '<text class="t" font-size="' +
+    TITLE_FONT +
+    '" font-weight="600" x="0" y="16">' +
     V.esc(title) +
     "</text>\n" +
     '<rect class="soft" x="' +
@@ -361,7 +369,9 @@ function lineChart(
       '" y2="' +
       V.n1(sy(y)) +
       '"/>' +
-      '<text class="t2" font-size="13" text-anchor="end" x="' +
+      '<text class="t2" font-size="' +
+      FONT +
+      '" text-anchor="end" x="' +
       String(left - 6) +
       '" y="' +
       V.n1(sy(y)) +
@@ -371,7 +381,9 @@ function lineChart(
   }
   for (let t = 0; t <= SECONDS; t += 5) {
     s +=
-      '<text class="t2" font-size="13" text-anchor="middle" x="' +
+      '<text class="t2" font-size="' +
+      FONT +
+      '" text-anchor="middle" x="' +
       V.n1(sx(t)) +
       '" y="' +
       String(top + h + 18) +
@@ -380,12 +392,16 @@ function lineChart(
       "</text>\n";
   }
   s +=
-    '<text class="t2" font-size="13" text-anchor="middle" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="middle" x="' +
     V.n1(left + w / 2) +
     '" y="' +
     String(height - 4) +
     '">seconds</text>\n' +
-    '<text class="t2" font-size="13" text-anchor="middle" transform="translate(14 ' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="middle" transform="translate(14 ' +
     V.n1(top + h / 2) +
     ') rotate(-90)">' +
     V.esc(yLabel) +
@@ -429,7 +445,9 @@ function legend(items: readonly { readonly cls: string; readonly label: string }
       '" y="' +
       String(y + 4) +
       '" width="14" height="4"/>' +
-      '<text class="t2" font-size="13" x="' +
+      '<text class="t2" font-size="' +
+      FONT +
+      '" x="' +
       String(x + 20) +
       '" y="' +
       String(y + 10) +
@@ -483,7 +501,9 @@ function poleDiagram(): string {
     " " +
     String(trackY + 30) +
     '"/>\n' +
-    '<text class="t2" font-size="13" text-anchor="middle" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="middle" x="' +
     String(mid) +
     '" y="' +
     String(trackY + 46) +
@@ -497,12 +517,16 @@ function poleDiagram(): string {
     '" y2="' +
     String(trackY) +
     '"/>\n' +
-    '<text class="t2" font-size="13" text-anchor="start" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="start" x="' +
     V.n1(sx(-TRACK_M)) +
     '" y="' +
     String(trackY - 6) +
     '">end</text>' +
-    '<text class="t2" font-size="13" text-anchor="end" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="end" x="' +
     V.n1(sx(TRACK_M)) +
     '" y="' +
     String(trackY - 6) +
@@ -522,7 +546,9 @@ function poleDiagram(): string {
     '" x2="' +
     tip(fall) +
     '"/>\n' +
-    '<text class="t2" font-size="13" text-anchor="start" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="start" x="' +
     V.n1(mid + len * sin(fall) + 8) +
     '" y="' +
     V.n1(hingeY - len * cos(fall) + 4) +
@@ -545,12 +571,16 @@ function poleDiagram(): string {
     '" cy="' +
     String(hingeY) +
     '"/>\n' +
-    '<text class="t2" font-size="13" text-anchor="end" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="end" x="' +
     String(mid - 40) +
     '" y="' +
     String(hingeY + 14) +
     '">push left</text>' +
-    '<text class="t2" font-size="13" text-anchor="start" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="start" x="' +
     String(mid + 40) +
     '" y="' +
     String(hingeY + 14) +
@@ -568,18 +598,21 @@ for (let g = 0; g < perRound.length; g++) {
 const roundChart = V.stepChart(roundPoints, {
   width: 400,
   height: 200,
+  fontSize: V.legibleFontSize(PICTURE_W),
   xLabel: "round",
   yLabel: "score (out of " + String(MAX_SCORE) + ")",
   tip: (p) => "round " + String(p.x) + ": score " + fmt(p.y),
 });
 
 const svg = V.svgFile(
-  416,
+  PICTURE_W,
   684,
   '<g transform="translate(8 8)">' +
     diagram +
     "</g>\n" +
-    '<text class="t" font-size="14" font-weight="600" x="8" y="194">Best score so far, round by round</text>\n' +
+    '<text class="t" font-size="' +
+    TITLE_FONT +
+    '" font-weight="600" x="8" y="194">Best score so far, round by round</text>\n' +
     '<g transform="translate(8 202)">' +
     roundChart +
     "</g>\n" +

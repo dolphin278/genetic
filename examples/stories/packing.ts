@@ -245,18 +245,26 @@ console.log("- which servers or jobs to keep within a power or memory cap");
 
 function itemChart(): { readonly width: number; readonly height: number; readonly body: string } {
   const width = 360;
+  // Every label is sized to read at 12 px or more on a phone.
+  const font = String(Visual.legibleFontSize(width));
   const row = 18;
-  const labelW = 128;
-  const barW = 160;
+  const labelW = 136;
+  const barW = 150;
   const order = packed.concat(left);
-  const top = 30;
+  const top = 40;
   const height = top + order.length * row + 8;
   let s =
-    '<text class="t" font-size="13" x="0" y="14">Size in litres; score on the right</text>\n' +
-    '<rect class="s1" x="0" y="20" width="10" height="6" rx="1"/>' +
-    '<text class="t2" font-size="11" x="14" y="26">packed</text>' +
-    '<rect class="muted" x="64" y="20" width="10" height="6" rx="1"/>' +
-    '<text class="t2" font-size="11" x="78" y="26">left at home</text>\n';
+    '<text class="t" font-size="' +
+    font +
+    '" x="0" y="14">Size in litres; score on the right</text>\n' +
+    '<rect class="s1" x="0" y="25" width="10" height="7" rx="1"/>' +
+    '<text class="t2" font-size="' +
+    font +
+    '" x="14" y="33">packed</text>' +
+    '<rect class="muted" x="72" y="25" width="10" height="7" rx="1"/>' +
+    '<text class="t2" font-size="' +
+    font +
+    '" x="86" y="33">left at home</text>\n';
   for (let r = 0; r < order.length; r++) {
     const i = order[r]!;
     const t = THINGS[i]!;
@@ -283,7 +291,9 @@ function itemChart(): { readonly width: number; readonly height: number; readonl
       '"/>' +
       '<text class="' +
       (inCar ? "t" : "t2") +
-      '" font-size="12" x="' +
+      '" font-size="' +
+      font +
+      '" x="' +
       String(labelW - 6) +
       '" y="' +
       String(y + 13) +
@@ -299,7 +309,9 @@ function itemChart(): { readonly width: number; readonly height: number; readonl
       '" width="' +
       Visual.n1(w) +
       '" height="12" rx="2"/>' +
-      '<text class="t2" font-size="12" x="' +
+      '<text class="t2" font-size="' +
+      font +
+      '" x="' +
       Visual.n1(labelW + w + 6) +
       '" y="' +
       String(y + 13) +
@@ -308,7 +320,9 @@ function itemChart(): { readonly width: number; readonly height: number; readonl
       " L</text>" +
       '<text class="' +
       (inCar ? "t" : "t2") +
-      '" font-size="12" x="' +
+      '" font-size="' +
+      font +
+      '" x="' +
       String(width - 4) +
       '" y="' +
       String(y + 13) +

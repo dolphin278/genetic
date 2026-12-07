@@ -340,8 +340,12 @@ console.log("- planning which machine runs which job in which hour");
 // Pictures (only with --html or --svg)
 // ---------------------------------------------------------------------------
 
+// The picture is 400 units wide; its text is sized to read at 12 px or more on a phone.
+const PICTURE_W = 400;
+const FONT = String(Visual.legibleFontSize(PICTURE_W));
+
 function rotaSvg(): { readonly width: number; readonly height: number; readonly body: string } {
-  const width = 360;
+  const width = PICTURE_W;
   const left = 40;
   const top = 26;
   const colW = (width - left) / 3;
@@ -349,7 +353,9 @@ function rotaSvg(): { readonly width: number; readonly height: number; readonly 
   let s = "";
   for (let part = 0; part < 3; part++)
     s +=
-      '<text class="t2" font-size="13" x="' +
+      '<text class="t2" font-size="' +
+      FONT +
+      '" x="' +
       Visual.n1(left + part * colW + 6) +
       '" y="16">' +
       PARTS[part]! +
@@ -358,7 +364,13 @@ function rotaSvg(): { readonly width: number; readonly height: number; readonly 
   for (let d = 0; d < DAYS.length; d++) {
     const y = top + d * rowH;
     s +=
-      '<text class="t" font-size="13" x="0" y="' + String(y + 25) + '">' + DAYS[d]! + "</text>\n";
+      '<text class="t" font-size="' +
+      FONT +
+      '" x="0" y="' +
+      String(y + 25) +
+      '">' +
+      DAYS[d]! +
+      "</text>\n";
     for (let part = 0; part < 3; part++) {
       const sh = d * 3 + part;
       const x = left + part * colW;
@@ -374,7 +386,9 @@ function rotaSvg(): { readonly width: number; readonly height: number; readonly 
         '" height="' +
         String(rowH - 2) +
         '" rx="4" opacity="0.6"/>' +
-        '<text class="t" font-size="13" x="' +
+        '<text class="t" font-size="' +
+        FONT +
+        '" x="' +
         Visual.n1(x + 8) +
         '" y="' +
         String(y + 25) +
@@ -384,15 +398,18 @@ function rotaSvg(): { readonly width: number; readonly height: number; readonly 
     }
   }
   s +=
-    '<text class="t2" font-size="12" x="0" y="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" x="0" y="' +
     String(top + DAYS.length * rowH + 16) +
     '">* has keys</text>\n';
   return { width, height: top + DAYS.length * rowH + 24, body: s };
 }
 
 const chartOpts = (yLabel: string, unit: string): Visual.ChartOptions => ({
-  width: 400,
+  width: PICTURE_W,
   height: 220,
+  fontSize: Visual.legibleFontSize(PICTURE_W),
   xLabel: "round",
   yLabel,
   tip: (p) => "round " + String(p.x) + ": " + String(p.y) + " " + unit,
@@ -411,7 +428,7 @@ const brokenChart = Visual.stepChart(
   chartOpts("broken must-rules", "broken must-rules"),
 );
 const svg = Visual.svgFile(
-  400,
+  PICTURE_W,
   table.height + 230,
   table.body +
     '<g transform="translate(0 ' +

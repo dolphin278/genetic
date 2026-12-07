@@ -231,8 +231,23 @@ export function themed(svg: string, theme: "light" | "dark"): string {
 }
 
 /**
+ * The narrowest column a picture is shown in, in CSS px: a 375 px phone less
+ * 16 px of margin on each side (GitHub's README, and `htmlPage`).
+ */
+export const PHONE_COLUMN = 343;
+
+/**
+ * The smallest font size, in viewBox units, that still renders at 12 CSS px
+ * or more when a picture `width` units wide is shrunk to `PHONE_COLUMN`.
+ * Pictures at most `PHONE_COLUMN` wide are never shrunk, so 12 is enough.
+ */
+export function legibleFontSize(width: number): number {
+  return Math.ceil((12 * Math.max(width, PHONE_COLUMN)) / PHONE_COLUMN);
+}
+
+/**
  * An inline SVG for the HTML page: shrinks with the page, but never grows past
- * its viewBox width, so its 13-unit labels stay smaller than the page's text.
+ * its viewBox width, so its labels stay no larger than the page's text.
  */
 export function svgInline(width: number, height: number, label: string, body: string): string {
   return (
@@ -290,9 +305,15 @@ export interface Point {
 
 /** Options of `stepChart`. */
 export interface ChartOptions {
-  /** Viewbox size; fonts are 13 units, so keep width near 400 to stay legible on phones. */
+  /** Viewbox size. */
   readonly width: number;
   readonly height: number;
+  /**
+   * Font size of the labels, in viewBox units; default 13. Pass
+   * `legibleFontSize(w)` for the width `w` of the picture the chart is drawn
+   * in, so labels stay at least 12 px on a phone.
+   */
+  readonly fontSize?: number | undefined;
   readonly xLabel: string;
   readonly yLabel: string;
   /** Hover text of a marked point. */
@@ -329,6 +350,8 @@ export function stepChart(points: readonly Point[], o: ChartOptions): string {
   const bottom = 44;
   const w = o.width - left - right;
   const h = o.height - top - bottom;
+  const fontSize = o.fontSize ?? 13;
+  const label = '<text class="t2" font-size="' + String(fontSize) + '" text-anchor=';
   let x0 = points.length > 0 ? points[0]!.x : 0;
   let x1 = x0;
   let y0 = points.length > 0 ? points[0]!.y : 0;
@@ -339,10 +362,17 @@ export function stepChart(points: readonly Point[], o: ChartOptions): string {
     if (p.y < y0) y0 = p.y;
     if (p.y > y1) y1 = p.y;
   }
-  const ys = niceStep(y1 - y0 > 0 ? y1 - y0 : 1, 4);
-  y0 = Math.floor(y0 / ys) * ys;
-  y1 = Math.ceil(y1 / ys) * ys;
-  if (y1 === y0) y1 = y0 + ys;
+  const lo = y0;
+  const hi = y1;
+  // About 4 y ticks, fewer if their labels would sit closer than 1.75 lines.
+  let ys = 1;
+  for (let count = 4; count >= 1; count--) {
+    ys = niceStep(hi - lo > 0 ? hi - lo : 1, count);
+    y0 = Math.floor(lo / ys) * ys;
+    y1 = Math.ceil(hi / ys) * ys;
+    if (y1 === y0) y1 = y0 + ys;
+    if ((h * ys) / (y1 - y0) >= 1.75 * fontSize) break;
+  }
   if (x1 === x0) x1 = x0 + 1;
   const xs = niceStep(x1 - x0, 5);
   const sx = (x: number): number => left + ((x - x0) / (x1 - x0)) * w;
@@ -361,7 +391,8 @@ export function stepChart(points: readonly Point[], o: ChartOptions): string {
       '" y2="' +
       y +
       '"/>' +
-      '<text class="t2" font-size="13" text-anchor="end" x="' +
+      label +
+      '"end" x="' +
       String(left - 6) +
       '" y="' +
       y +
@@ -381,7 +412,8 @@ export function stepChart(points: readonly Point[], o: ChartOptions): string {
       '" y2="' +
       n1(top + h + 4) +
       '"/>' +
-      '<text class="t2" font-size="13" text-anchor="middle" x="' +
+      label +
+      '"middle" x="' +
       x +
       '" y="' +
       n1(top + h + 18) +
@@ -399,14 +431,16 @@ export function stepChart(points: readonly Point[], o: ChartOptions): string {
     '" y2="' +
     n1(top + h) +
     '"/>\n' +
-    '<text class="t2" font-size="13" text-anchor="middle" x="' +
+    label +
+    '"middle" x="' +
     n1(left + w / 2) +
     '" y="' +
     String(o.height - 4) +
     '">' +
     esc(o.xLabel) +
     "</text>\n" +
-    '<text class="t2" font-size="13" text-anchor="middle" transform="translate(14 ' +
+    label +
+    '"middle" transform="translate(14 ' +
     n1(top + h / 2) +
     ') rotate(-90)">' +
     esc(o.yLabel) +
