@@ -8,9 +8,12 @@ external skill to follow it.
 
 - [AGENTS.md](./AGENTS.md) and [llms.txt](./llms.txt) ship in the npm tarball
   and orient a **user** of the package. Keep them valid for an agent that only
-  has `node_modules/genetic`: never link this file, `CLAUDE.md`,
-  `RELEASE-PLAYBOOK.md` or `docs/` from them with a relative link (use the
-  GitHub URL for `docs/`).
+  has `node_modules/genetic`: `docs/*.md` ships, so link those pages with a
+  relative link (`./docs/async.md`). Never link a file the tarball lacks with a
+  relative link, such as this file, `CLAUDE.md`, `RELEASE-PLAYBOOK.md` or
+  `docs/img/` (use a GitHub URL for the images). `npm run pack-check` catches
+  this for inline Markdown links that start with `./` or `../`, not for bare
+  paths or HTML `src`/`srcset`.
 - The source of truth is `src/<Module>.ts`. The `.js` and `.d.ts` next to it
   are build output and are git-ignored.
 - `CLAUDE.md` is a Claude discovery file that points here. It holds no rules.
@@ -28,7 +31,7 @@ external skill to follow it.
 | `examples/*.ts` + `.out`     | runnable programs and their golden output                                 |
 | `bench/`                     | end-to-end and cross-library benchmarks, `docs/benchmarks.md` generator   |
 | `scripts/`                   | lint, snippet, pack and smoke scripts                                     |
-| `docs/`                      | guides; not shipped in the tarball                                        |
+| `docs/`                      | guides (`docs/*.md` ships in the tarball, `docs/img/` does not)           |
 
 ## The two invariants
 
