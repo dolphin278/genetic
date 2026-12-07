@@ -11,6 +11,20 @@ seed read this section to learn whether their run still reproduces.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-07
+
+No library code changes, and seeded runs compute the same results as 1.0.0.
+
+### Fixed
+
+- Text in the story pictures reads at 12 px or more on a 375 px phone. The
+  `--svg-light` and `--svg-dark` output of the story examples changes
+  accordingly.
+- The `float` uniformity test now fails when low mantissa bits are lost, and
+  `scripts/smoke/README.md` records an observed defect for every statistical
+  test.
+- `CONTRIBUTING-AGENTS.md` says correctly which of `docs/` the package ships.
+
 ## [1.0.0] - 2026-12-07
 
 A rewrite. The 0.3 API is removed; see
