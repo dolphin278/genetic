@@ -40,18 +40,14 @@ settings, far too many to try. (In the literature this toy problem is called
 **Set up a folder.** An empty folder needs one line:
 
 ```sh
-npm init -y && npm pkg set type=module && npm install genetic
+npm init -y && npm install genetic
 ```
 
-(`type=module` lets the `.ts` files in this folder use `import`; without it
-Node reads them as CommonJS and stops with "Cannot use import statement
-outside a module". Naming a file `.mts` works too, and so does `require`:
-[runtimes.md](./runtimes.md#commonjs).)
-
-**Run a snippet.** Save each program below in that folder as `run.ts` and run
-it with `node run.ts` (Node.js 22.18 or later runs TypeScript files as they
-are) or `bun run.ts`. A `!` after a value, as in `batch[i]!`, is TypeScript
-for "this is never undefined", so keep the `.ts` ending.
+**Run a snippet.** Save each program below in that folder as `run.mts` and run
+it with `node run.mts` (Node.js 22.18 or later runs TypeScript files as they
+are) or `bun run.mts`. A `!` after a value, as in `batch[i]!`, is TypeScript
+for "this is never undefined", so keep the `.mts` ending: `ts` is TypeScript, and the `m` lets the file use
+`import` ([why](./runtimes.md#commonjs)).
 
 ## 1. `run`: one call
 
@@ -200,7 +196,7 @@ To use the reporter and your own `onStep` together, combine them:
 `GA.run(ga, until, GA.hooks(Progress.reporter(), { onStep: (step) => { ... } }))`.
 
 With no options, `Progress.reporter()` writes to the error stream (stderr),
-which a terminal shows but `node run.ts > out.txt` does not capture, at most
+which a terminal shows but `node run.mts > out.txt` does not capture, at most
 once a second, and adds the speed and the time left. When stderr goes to a
 file or another program instead of a terminal, it writes one JSON record per
 line (JSON Lines) for programs to read. [progress.md](./progress.md)

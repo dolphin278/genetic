@@ -50,17 +50,17 @@ Bun. Install genetic into a new folder:
 ```sh
 mkdir ga-demo && cd ga-demo
 npm init -y
-npm pkg set type=module   # lets .ts/.js files in this folder use `import`
 npm install genetic
 ```
 
-genetic has no dependencies.
+genetic has no dependencies. The files below end in `.mts`, which lets them
+use `import` in a folder `npm init` has just made.
 
 Here is a toy problem whose answer you already know, so you can watch the
 search find it: 100 on/off switches, and the score is how many are on. There
 are 2<sup>100</sup> settings, about 1.3 × 10<sup>30</sup>; at a billion a
 second, checking them all would take about 2,900 times the age of the
-universe. Save this in the `ga-demo` folder as `quickstart.ts`:
+universe. Save this in the `ga-demo` folder as `quickstart.mts`:
 
 <!-- @run -->
 
@@ -81,7 +81,7 @@ const out = GA.run(ga, [Stop.target(100), Stop.generations(1_000)], Progress.rep
 console.log(out.stopReason, out.generation, out.best.fitness);
 ```
 
-Run it with `node quickstart.ts` or `bun quickstart.ts`. The last line says
+Run it with `node quickstart.mts` or `bun quickstart.mts`. The last line says
 why it stopped (the target score was reached), in which round, and the best
 score:
 
@@ -102,7 +102,7 @@ stopped: target reached | round 45 | 4,555 scored | best 100 (found this round) 
 It scored 4,555 settings out of 1.3 × 10<sup>30</sup>. To solve your own
 problem, change the two lines that say what an answer is and how to score it.
 The report goes to the terminal's error stream (stderr), not to the normal
-output (stdout), so `node quickstart.ts > result.txt` saves only your
+output (stdout), so `node quickstart.mts > result.txt` saves only your
 program's own lines. When stderr itself goes to a file or another program,
 the report switches to a machine-readable form, one record per line
 ([docs/progress.md](./docs/progress.md)).
@@ -159,8 +159,8 @@ What the names in the code mean, with their technical terms:
 Most real problems are numbers rather than switches: settings of a
 simulator, a controller or a model, where you can score any setting but each
 score takes time. This program tunes five dials, each between -10 and 10,
-and never tries more than 2,000 settings. Save it as `tune.ts` next to
-`quickstart.ts`:
+and never tries more than 2,000 settings. Save it as `tune.mts` next to
+`quickstart.mts`:
 
 <!-- @run -->
 
@@ -193,7 +193,7 @@ console.log("best dials", [...out.best.genome].map((x) => x.toFixed(2)).join(" "
 console.log("quality", out.best.fitness.toFixed(4));
 ```
 
-`node tune.ts` prints:
+`node tune.mts` prints:
 
 ```text
 tried 1990 settings
