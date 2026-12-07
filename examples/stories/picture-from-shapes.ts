@@ -254,7 +254,11 @@ const out = GA.run(ga, [Stop.generations(ROUNDS)], {
   },
 });
 F.addReals(fp, GA.population(ga));
-snapshots.push({ round: out.generation, genome: out.best.genome, diff: out.best.fitness });
+snapshots.push({
+  round: out.generation,
+  genome: out.best.genome,
+  diff: out.best.fitness,
+});
 const panels: Panel[] = [{ title: "the picture", img: target }];
 for (const s of snapshots) panels.push({ title: caption(s), img: rendered(s.genome) });
 printPanels(panels);
@@ -334,7 +338,7 @@ function circlesSvg(genome: Float64Array): string {
 }
 
 /** One image on white, clipped to its square, with a caption below; `id` must be unique per file. */
-function tile(x: number, title: string, inner: string, id: string): string {
+function tile(x: number, title: string, inner: string, id: string, fontSize = 14): string {
   const side = String(IMG);
   return (
     '<g transform="translate(' +
@@ -363,7 +367,9 @@ function tile(x: number, title: string, inner: string, id: string): string {
     '" height="' +
     String(IMG - 1) +
     '"/>' +
-    '<text class="t2" font-size="14" x="0" y="' +
+    '<text class="t2" font-size="' +
+    String(fontSize) +
+    '" x="0" y="' +
     String(IMG + 19) +
     '">' +
     V.esc(title) +
@@ -394,7 +400,14 @@ for (let i = 0; i < tiles.length; i++) {
     '<g transform="translate(0 ' +
     String(row * (TILE_H + GAP)) +
     ')">' +
-    tile(left + (i % PER_ROW) * (IMG + GAP), t.title, t.inner, "s" + String(i)) +
+    tile(
+      left + (i % PER_ROW) * (IMG + GAP),
+      t.title,
+      t.inner,
+      "s" + String(i),
+      // The whole strip shrinks to a phone column; the HTML tiles below do not.
+      V.legibleFontSize(ROW_W),
+    ) +
     "</g>\n";
 }
 const rows = Math.ceil(tiles.length / PER_ROW);

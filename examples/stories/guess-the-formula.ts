@@ -271,6 +271,9 @@ const sx = (t: number): number => LEFT + (t / PLOT_S) * pw;
 const sy = (v: number): number =>
   TOP + ph - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
 
+// Axis and note labels; the picture is W wide and must read on a phone.
+const FONT = String(V.legibleFontSize(W));
+
 /** Readings as dots, the best curve as a line (dashed past the last reading), its weight as a line. */
 function fitChart(): string {
   let s = "";
@@ -285,7 +288,9 @@ function fitChart(): string {
       '" y2="' +
       V.n1(sy(v)) +
       '"/>' +
-      '<text class="t2" font-size="13" text-anchor="end" x="' +
+      '<text class="t2" font-size="' +
+      FONT +
+      '" text-anchor="end" x="' +
       String(LEFT - 6) +
       '" y="' +
       V.n1(sy(v)) +
@@ -295,7 +300,9 @@ function fitChart(): string {
   }
   for (let t = 0; t <= PLOT_S; t++) {
     s +=
-      '<text class="t2" font-size="13" text-anchor="middle" x="' +
+      '<text class="t2" font-size="' +
+      FONT +
+      '" text-anchor="middle" x="' +
       V.n1(sx(t)) +
       '" y="' +
       String(TOP + ph + 18) +
@@ -304,12 +311,16 @@ function fitChart(): string {
       "</text>\n";
   }
   s +=
-    '<text class="t2" font-size="13" text-anchor="middle" x="' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="middle" x="' +
     V.n1(LEFT + pw / 2) +
     '" y="' +
     String(H - 4) +
     '">seconds</text>\n' +
-    '<text class="t2" font-size="13" text-anchor="middle" transform="translate(14 ' +
+    '<text class="t2" font-size="' +
+    FONT +
+    '" text-anchor="middle" transform="translate(14 ' +
     V.n1(TOP + ph / 2) +
     ') rotate(-90)">kg</text>\n';
   // Where the curve settles.
@@ -324,7 +335,9 @@ function fitChart(): string {
     '" y2="' +
     wy +
     '" style="stroke:var(--s2);stroke-width:1.5;stroke-dasharray:6 4"/>' +
-    '<text class="t" font-size="13" text-anchor="end" x="' +
+    '<text class="t" font-size="' +
+    FONT +
+    '" text-anchor="end" x="' +
     String(LEFT + pw) +
     '" y="' +
     wy +
