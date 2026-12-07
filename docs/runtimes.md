@@ -104,7 +104,7 @@ ships JavaScript, and scriptc 0.5.0 compiles most of it in its dynamic tier
 installed package; a source build keeps nearly everything in the static tier).
 OneMax, population 100, per population member per generation, from the
 benchmark run in [benchmarks.md](./benchmarks.md) (CSV
-`bench/results/2026-12-04-784bf1c-apple-m1-pro.csv`, Apple M1 Pro, medians
+`bench/results/2026-12-07-dd7bfa3-apple-m1-pro.csv`, Apple M1 Pro, medians
 of 10 paired rounds):
 
 | how it runs                                      | µs per individual per generation |
@@ -112,7 +112,7 @@ of 10 paired rounds):
 | Node 26, installed package                       | 10.3                             |
 | Bun 1.4.4, installed package                     | 5.6                              |
 | scriptc native, built from genetic's sources     | 14.6                             |
-| scriptc native, built from the installed package | 153.7 (15x Node)                 |
+| scriptc native, built from the installed package | 155.9 (15x Node)                 |
 
 Reproduce: `KEEP=1 scripts/smoke/consumer.sh` keeps the consumer project and
 prints its dynamic-tier count; the timed program is OneMax as above with

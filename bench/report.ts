@@ -39,12 +39,9 @@ interface Row {
 }
 
 /** The published full driver run (B2, B3, B5, and B4 unless replaced). */
-const PUBLISHED = "bench/results/2026-12-04-784bf1c-apple-m1-pro.csv";
-/**
- * The published B4 run, after the comparison was fixed to score every library
- * within the budget (`node bench/driver.ts --rounds 0 --skip-quality`).
- */
-const PUBLISHED_COMPARE = "bench/results/2026-12-04-8c2f368-apple-m1-pro.csv";
+const PUBLISHED = "bench/results/2026-12-07-dd7bfa3-apple-m1-pro.csv";
+/** The published B4 run; its own file when the comparison alone is rerun. */
+const PUBLISHED_COMPARE = PUBLISHED;
 
 /** A B4 row: the comparison itself, or the load readings of its processes. */
 const isCompare = (r: Row): boolean =>

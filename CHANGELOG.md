@@ -24,6 +24,7 @@ No library code changes, and seeded runs compute the same results as 1.0.0.
   `scripts/smoke/README.md` records an observed defect for every statistical
   test.
 - `CONTRIBUTING-AGENTS.md` says correctly which of `docs/` the package ships.
+- Benchmark figures are remeasured on an idle machine at this release.
 
 ## [1.0.0] - 2026-12-07
 
