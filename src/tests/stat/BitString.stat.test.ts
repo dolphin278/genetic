@@ -1,6 +1,6 @@
 // Statistical tests (spec §7 B4, B5). Fresh seed per run, alpha = 1e-6 per
 // assertion (a loop of k per-item tests splits it k ways), replay command in
-// the suite name. Mutant power checks: scripts/smoke/README.md (T2 rows).
+// the suite name. Mutant power checks: scripts/smoke/README.md.
 // MDE: "w99" is the Cohen's w detected with power 0.99 at alpha = 1e-6 by
 // a chi-square (normal approximation to the noncentral chi-square); for a z
 // test it is the shift in units of sigma/sqrt(N) (Z2 + 2.33).

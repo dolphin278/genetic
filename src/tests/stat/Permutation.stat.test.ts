@@ -1,5 +1,5 @@
 // Statistical tests (spec §7 P3). Fresh seed per run, alpha = 1e-6 per assertion,
-// replay command in the suite name. Mutant power checks: scripts/smoke/README.md (T2 rows).
+// replay command in the suite name. Mutant power checks: scripts/smoke/README.md.
 // MDE: each test is a goodness-of-fit chi-square over N = 300k draws; "w99" is
 // the Cohen's w (sqrt(sum (p1 - p0)^2 / p0)) detected with power 0.99 at
 // alpha = 1e-6 (normal approximation to the noncentral chi-square). One outcome

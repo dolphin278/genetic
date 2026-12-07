@@ -1,6 +1,5 @@
 // Statistical tests (spec §7 S3–S4). Fresh seed per run, alpha = 1e-6, replay
-// command in the test name. Mutant power checks are recorded in the T3 report:
-// each test fails against its named mutant.
+// command in the test name. Mutant power checks: scripts/smoke/README.md.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Random from "../../Random.ts";

@@ -1,5 +1,5 @@
 // Statistical tests (spec §7 V3). Fresh seed per run, alpha = 1e-6, replay
-// command in the suite name. Mutant power checks: scripts/smoke/README.md (T2 rows).
+// command in the suite name. Mutant power checks: scripts/smoke/README.md.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as Random from "../../Random.ts";

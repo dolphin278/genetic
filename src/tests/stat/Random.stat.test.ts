@@ -50,22 +50,29 @@ function phi(x: number): number {
 }
 
 describe(`Random statistics (${replay})`, () => {
-  // float: df 63, w99 0.011 (one bin ~9% off); int: df 9, w99 0.009 (one value ~3% off).
-  it("R5: float over 64 bins and int(r, 10) over 10 bins pass chi-square at 1e-6 (catches modulo bias / truncated mantissa)", () => {
+  // float, top and low 6 bits: df 63, w99 0.011 (one bin ~9% off); a mantissa short by one bit or
+  // more empties half the low bins or worse. int: df 9, w99 0.009 (one value ~3% off). Plain
+  // modulo over a 32-bit word is biased by ~1e-9 at n = 10, far below that: R5b catches it.
+  it("R5: float over 64 bins by its top and its low mantissa bits, and int(r, 10) over 10 bins, pass chi-square at 1e-6 (catches a truncated mantissa / modulo bias over a narrow word)", () => {
     const n = 1_000_000;
     const rng = Random.stream(seed, 0, 5);
     const fb = new Float64Array(64);
+    const lb = new Float64Array(64);
     const ib = new Float64Array(10);
     for (let i = 0; i < n; i++) {
-      fb[Math.floor(Random.float(rng) * 64)]! += 1;
+      const f = Random.float(rng);
+      fb[Math.floor(f * 64)]! += 1;
+      lb[(f * 2 ** 53) % 64]! += 1; // f·2^53 is an exact integer
       ib[Random.int(rng, 10)]! += 1;
     }
     const xf = chiSquare(fb, n / 64);
+    const xl = chiSquare(lb, n / 64);
     const xi = chiSquare(ib, n / 10);
     assert.ok(
       xf < chiSquareCritical(63),
       `float chi2 ${xf} >= ${chiSquareCritical(63)}; ${replay}`,
     );
+    assert.ok(xl < chiSquareCritical(63), `float low bits chi2 ${xl}; ${replay}`);
     assert.ok(xi < chiSquareCritical(9), `int chi2 ${xi} >= ${chiSquareCritical(9)}; ${replay}`);
   });
 
