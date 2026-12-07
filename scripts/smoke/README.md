@@ -1,8 +1,8 @@
 # Smoke probes and golden runner
 
 Who reads this: whoever changes a toolchain pin (scriptc, Bun, Node), the
-package `exports`, or `src/Random.ts` / `src/internal/*`, and the README
-runtimes table (spec §10, Bun AOT status row).
+package `exports`, `src/Random.ts`, `src/internal/*` or a statistical test,
+and the README runtimes table (spec §10, Bun AOT status row).
 
 ## Commands
 
@@ -88,19 +88,79 @@ string keys. Keep string keys.
 
 ## Mutation record for the statistical tests (spec §10.1)
 
-Each stat test in `src/tests/stat/Random.stat.test.ts` failed against its
-named mutant before landing (2026-12-04, `npm run test:stat`):
+Every test in `src/tests/stat/` was run against each mutant in its rows and
+failed (2026-12-07, Node v26.14.0, three fresh seeds per mutant,
+`node --test src/tests/stat/<Module>.stat.test.ts`; the unmutated files pass).
+When you add or change a stat test, break the code once and record the row here.
 
-| mutant                                                 | caught by                              |
-| ------------------------------------------------------ | -------------------------------------- |
-| `int` by plain modulo instead of rejection             | R5b (stat) and the rejection unit test |
-| `shuffle` draws j in [0, n) instead of [0, i]          | R7                                     |
-| `gaussian` without the `sqrt`, or without the factor 2 | R6                                     |
-| `stream` lane constant changed                         | Random unit tests (reference pin)      |
-| xoshiro `rotl(s3, 45)` → 44                            | reference vectors                      |
-| DetMath `cos` without the third Cody-Waite round       | D2 hash                                |
-| DetMath `LG3` / `C4` / `P3` changed by 1%              | D1 (ulp fuzz) and D2                   |
-| DetMath `exp` double rounding in the subnormal range   | D2 (after adding subnormal cases)      |
+### `Random.stat.test.ts`
+
+| mutant                                                                   | caught by                                |
+| ------------------------------------------------------------------------ | ---------------------------------------- |
+| `int` returns the top 8 bits of the output modulo n, no rejection        | R5, R5b, R8                              |
+| `float` keeps 52 bits (lowest mantissa bit always 0)                     | R5                                       |
+| `float` keeps 32 bits (`hi / 2^32`)                                      | R5, R8                                   |
+| `int` by plain modulo instead of rejection                               | R5b (R5 cannot see a ~1e-9 bias at n=10) |
+| `gaussian` without the `sqrt`, or without the factor 2                   | R6                                       |
+| `shuffle` draws j in [0, n) instead of [0, i]                            | R7                                       |
+| `int(r, 2^32)` returns the previous output's low word without a new draw | R8                                       |
+| `chance` compares with `p * 1.01`                                        | R9                                       |
+
+### `BitString.stat.test.ts`
+
+| mutant                                                                       | caught by                  |
+| ---------------------------------------------------------------------------- | -------------------------- |
+| the test's own `pooledChiSquare` keeps the trailing remainder as its own bin | pooledChiSquare            |
+| flip: the next skip is `2 + …` instead of `1 + …`                            | B4 at rates 0.02, 0.1, 0.5 |
+| flip: the first skip is `1 + …`, so gene 0 never flips                       | B4 at rates 0.02, 0.1, 0.5 |
+| uniform crossover uses `1 - bias`                                            | B5                         |
+| two-point cuts drawn from `int(rng, L)`, so the last gene never comes from b | two-point                  |
+
+### `Permutation.stat.test.ts`
+
+| mutant                                                            | caught by    |
+| ----------------------------------------------------------------- | ------------ |
+| inversion: no cut at the first position, or none at the last      | P3 inversion |
+| inversion: second cut `int(rng, n)`, so i = j can be drawn        | P3 inversion |
+| scramble: no cut at the first position, or none at the last       | P3 scramble  |
+| scramble: inner shuffle draws from the whole segment at each step | P3 scramble  |
+| swap: first position `int(rng, n - 1)`                            | P3 swap      |
+| insert: first position `int(rng, n - 1)`                          | P3 insert    |
+
+### `RealVector.stat.test.ts`
+
+| mutant                                                      | caught by           |
+| ----------------------------------------------------------- | ------------------- |
+| SBX spread exponent `1 / eta` instead of `1 / (eta + 1)`    | V3 SBX eta 2 and 15 |
+| polynomial mutation takes the branches on `u >= 0.5`        | V3 polynomial       |
+| Gaussian mutation step is `sigma * N(0, 1)`, without `span` | V3 gaussian         |
+
+### `Selection.stat.test.ts`
+
+| mutant                                                 | caught by   |
+| ------------------------------------------------------ | ----------- |
+| tournament draws from `int(rng, n - 1)`                | S3          |
+| tournament gives a tie to the lower row index          | S3          |
+| roulette weighs `abs(score) + δ`, the unwindowed score | S4 roulette |
+| roulette window δ = range/(n - 1) instead of range/n   | S4 roulette |
+| rank weights reversed (best position weighs least)     | S4 rank     |
+| rank returns the drawn position as the row index       | S4 rank     |
+| rank without tie groups (each position keeps its own)  | S4 rank     |
+| truncation size `floor(f·n)` instead of `ceil`         | truncation  |
+
+### Reference and DetMath tests (not statistical)
+
+Run on the same date and Node version over `Random.test.ts`, `DetMath.test.ts`
+and `fuzz/DetMath.fuzz.test.ts`.
+
+| mutant                                               | caught by                              |
+| ---------------------------------------------------- | -------------------------------------- |
+| `int` by plain modulo instead of rejection           | the `int` rejection unit test          |
+| `stream` lane constant changed                       | R2 in `Random.test.ts` (reference pin) |
+| xoshiro `rotl(s3, 45)` → 44                          | Random reference vectors               |
+| DetMath `cos` without the third Cody-Waite round     | D2 hash                                |
+| DetMath `LG3` / `C4` / `P3` changed by 1%            | D1 (ulp fuzz) and D2                   |
+| DetMath `exp` double rounding in the subnormal range | D2                                     |
 
 Equivalent (not killable): changing the last digit of `LG3`, which rounds to
 the same double.
