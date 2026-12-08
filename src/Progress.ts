@@ -131,13 +131,21 @@ interface State {
  * with your own hooks through `GA.hooks`. One reporter serves one call at
  * a time; `onStart` resets it, so it can follow a resumed engine. Throws
  * `RangeError` for a bad `format` or `every`, `TypeError` for a non-function
- * `write`. Cost per step without output: a few comparisons, no allocation;
+ * `write`; `onStart` throws `TypeError` on an `NSGA2` run, which needs
+ * `frontReporter`. Cost per step without output: a few comparisons, no allocation;
  * a reported line allocates its string.
  */
 export function reporter(options?: Options | undefined): Reporter {
   const st = stateFor(options, "reporter");
   return {
     onStart: (start: RunStart): void => {
+      // Untyped callers and casts reach here with the other engine's shape.
+      const sense: unknown = start.sense;
+      if (typeof sense === "object") {
+        throw new TypeError(
+          "Progress.reporter reports one objective: use Progress.frontReporter with NSGA2.run",
+        );
+      }
       const line = st.text ? startText(start) : startJson(st, start);
       begin(
         st,
@@ -629,7 +637,8 @@ interface Seen {
  * reporting the front's size, its `ideal` (the best value of each objective,
  * which no single genome need reach) and, while nothing is feasible, the
  * violation. Pass it as `NSGA2.run(engine, until, Progress.frontReporter())`
- * or combine it through `NSGA2.hooks`. Throws as `reporter` does. A quiet
+ * or combine it through `NSGA2.hooks`. Throws as `reporter` does, and its
+ * `onStart` throws `TypeError` on a `GA` or `CMAES` run. A quiet
  * step allocates nothing; a reported line allocates its string.
  */
 export function frontReporter(options?: Options | undefined): FrontReporter {
@@ -637,6 +646,12 @@ export function frontReporter(options?: Options | undefined): FrontReporter {
   const seen: Seen = { size: 0, ideal: [], violation: 0 };
   return {
     onStart: (start: NSGA2.RunStart): void => {
+      const sense: unknown = start.sense;
+      if (typeof sense === "string") {
+        throw new TypeError(
+          "Progress.frontReporter reports an NSGA2 front: use Progress.reporter with GA.run",
+        );
+      }
       const line = st.text ? frontStartText(start) : frontStartJson(st, start);
       begin(
         st,

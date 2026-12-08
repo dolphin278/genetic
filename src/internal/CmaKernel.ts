@@ -11,6 +11,10 @@
  * it; `update` uses the unmirrored step. `sample` keeps each z and y = BDz, so
  * C^(-1/2)·y is B·z and its squared norm |z|², with no second O(λn²) pass.
  * C = B·D²·Bᵀ is refactorised every max(1, floor(1/(10n(c1+cmu)))) updates.
+ * The sampled covariance is S·C·S with S = diag(scale): when the variances on
+ * C's diagonal differ by more than 1e8, a refactorisation first moves them into
+ * S (pycma's coordinate-wise conditioning relief), so badly scaled axes do not
+ * count against the axis ratio. A tilted ill-conditioned problem gets no help.
  *
  * Design tradeoffs: `DetMath` log/exp and `Math.sqrt` only, for identical
  * trajectories. The log step-size change is capped at 1 per round. Once a
@@ -19,7 +23,7 @@
  * overflow. No restarts.
  *
  * Prior art: Hansen & Ostermeier 2001; Jastrebski & Arnold 2006 (active
- * CMA); pycma (termination thresholds).
+ * CMA); pycma (termination thresholds, `sigma_vec` relief).
  *
  * @example
  * ```ts
@@ -36,8 +40,10 @@ import { symmetric } from "./Eigen.ts";
 /** Converged when the largest standard deviation, as a fraction of the box, leaves this range. */
 const MIN_STEP = 1e-12;
 const MAX_STEP = 1e12;
-/** Converged when the longest axis of the distribution exceeds the shortest by this factor. */
+/** Converged when the longest axis of C exceeds the shortest by this factor. */
 const MAX_AXIS_RATIO = 1e7;
+/** C's diagonal moves into `scale` when its largest entry exceeds its smallest by this factor. */
+const MAX_VARIANCE_RATIO = 1e8;
 /** Floor for an eigenvalue of C: rounding can make a tiny one zero or negative. */
 const MIN_EIGENVALUE = 1e-30;
 
@@ -67,14 +73,16 @@ export interface Cma {
   readonly hi: Float64Array;
   /** Mean, in box coordinates (may leave [0, 1]; candidates are mirrored in). */
   readonly mean: Float64Array;
-  /** Covariance; only the upper triangle is kept. */
+  /** Covariance in units of `scale`; only the upper triangle is kept. */
   readonly C: Float64Array;
+  /** Per-coordinate factor S: all 1 until the conditioning relief moves C's diagonal into it. */
+  readonly scale: Float64Array;
   /** Eigenvectors of C in columns, and the square roots of its eigenvalues. */
   readonly B: Float64Array;
   readonly D: Float64Array;
   readonly pc: Float64Array;
   readonly ps: Float64Array;
-  /** The last batch: z ~ N(0, I) and y = B·D·z, one row per candidate. */
+  /** The last batch: z ~ N(0, I) and y = B·D·z (before `scale`), one row per candidate. */
   readonly Z: Float64Array;
   readonly Y: Float64Array;
   /** Scratch of length n. */
@@ -162,6 +170,7 @@ export function make(
     hi: Float64Array.from(upper),
     mean: new Float64Array(n),
     C: identity(n),
+    scale: new Float64Array(n).fill(1),
     B: identity(n),
     D: new Float64Array(n).fill(1),
     pc: new Float64Array(n),
@@ -206,7 +215,7 @@ export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void 
     es.started = true;
     place(es, rng);
   }
-  const { n, lambda, mean, B, D, Z, Y, t, lo, hi } = es;
+  const { n, lambda, mean, B, D, Z, Y, t, lo, hi, scale } = es;
   const sigma = es.sigma;
   for (let k = 0; k < lambda; k++) {
     const row = k * n;
@@ -220,7 +229,7 @@ export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void 
       let y = 0;
       for (let j = 0; j < n; j++) y += B[i * n + j]! * t[j]!;
       Y[row + i] = y;
-      let u = mean[i]! + sigma * y;
+      let u = mean[i]! + sigma * (scale[i]! * y);
       // Mirror at 0 and 1 with period 2 (`%` is exact in IEEE).
       if (!(u >= 0 && u <= 1)) {
         u %= 2;
@@ -245,6 +254,7 @@ export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void 
 export function update(es: Cma, order: Int32Array, viol: Float64Array, score: Float64Array): void {
   if (es.converged) return;
   const { n, lambda, mu, weights, B, pc, ps, Y, Z, C, yw, zw, mean, cs, cc, c1, cmu, mueff } = es;
+  const scale = es.scale;
   const sigma = es.sigma;
   yw.fill(0);
   zw.fill(0);
@@ -256,7 +266,7 @@ export function update(es: Cma, order: Int32Array, viol: Float64Array, score: Fl
       zw[i] = zw[i]! + w * Z[row + i]!;
     }
   }
-  for (let i = 0; i < n; i++) mean[i] = mean[i]! + sigma * yw[i]!;
+  for (let i = 0; i < n; i++) mean[i] = mean[i]! + sigma * (scale[i]! * yw[i]!);
   // Eq. 43, with C^(-1/2)·yw = B·zw.
   const a = Math.sqrt(cs * (2 - cs) * mueff);
   let ps2 = 0;
@@ -300,9 +310,35 @@ export function update(es: Cma, order: Int32Array, viol: Float64Array, score: Fl
   es.converged = collapsed(es);
 }
 
-/** Recomputes B and D from C. */
+/**
+ * Rewrites S·C·S without changing it: once C's diagonal is badly spread, C
+ * becomes its correlation matrix, the spread moves into S, and the rank-one
+ * path follows into the new units. The step-size path is left as pycma leaves it.
+ */
+function relieve(es: Cma): void {
+  const { n, C, scale, pc, t } = es;
+  let min = C[0]!;
+  let max = C[0]!;
+  for (let i = 1; i < n; i++) {
+    min = Math.min(min, C[i * n + i]!);
+    max = Math.max(max, C[i * n + i]!);
+  }
+  if (!(max > MAX_VARIANCE_RATIO * min)) return;
+  for (let i = 0; i < n; i++) {
+    const f = Math.sqrt(Math.max(C[i * n + i]!, MIN_EIGENVALUE));
+    t[i] = f;
+    scale[i] = scale[i]! * f;
+    pc[i] = pc[i]! / f;
+  }
+  for (let i = 0; i < n; i++) {
+    for (let j = i; j < n; j++) C[i * n + j] = C[i * n + j]! / (t[i]! * t[j]!);
+  }
+}
+
+/** Relieves C's diagonal if needed, then recomputes B and D from C. */
 function factorise(es: Cma): void {
   const { n, C, B, D, t } = es;
+  relieve(es);
   for (let i = 0; i < n; i++) {
     for (let j = i; j < n; j++) {
       B[i * n + j] = C[i * n + j]!;
@@ -313,17 +349,22 @@ function factorise(es: Cma): void {
   for (let i = 0; i < n; i++) D[i] = Math.sqrt(Math.max(D[i]!, MIN_EIGENVALUE));
 }
 
-/** Whether the search can make no more progress (NaN anywhere in D or sigma counts). */
+/** Whether the search can make no more progress (NaN anywhere in D, C, S or sigma counts). */
 function collapsed(es: Cma): boolean {
-  const D = es.D;
+  const { n, C, D, scale } = es;
   let min = D[0]!;
   let max = D[0]!;
-  for (let i = 1; i < es.n; i++) {
+  let widest = 0;
+  for (let i = 0; i < n; i++) {
     min = Math.min(min, D[i]!);
     max = Math.max(max, D[i]!);
+    widest = Math.max(widest, scale[i]! * Math.sqrt(C[i * n + i]!));
   }
-  const step = es.sigma * max;
+  // The largest standard deviation of one coordinate, as a fraction of the box.
+  const step = es.sigma * widest;
   return (
-    !(step >= MIN_STEP && step < MAX_STEP) || max > MAX_AXIS_RATIO * min || es.flat >= es.flatLimit
+    !(step >= MIN_STEP && step < MAX_STEP) ||
+    !(max <= MAX_AXIS_RATIO * min) ||
+    es.flat >= es.flatLimit
   );
 }

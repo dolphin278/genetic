@@ -114,18 +114,52 @@ target 6520
   When the optimum lies on a bound this costs about as much as an interior
   optimum; libraries with a smooth boundary transform, such as pycma, can need
   fewer evaluations there.
+- **Badly scaled variables.** When one variable's spread dwarfs another's by
+  more than 1e4, the search moves those scales out of the covariance matrix, so
+  unequal units cost evaluations but do not end the run.
 - **When it stops by itself.** Once the search has collapsed (its steps are
-  below 1e-12 of the box or above 1e12, the longest axis is 1e7 times the
-  shortest, or whole rounds keep tying) the run ends with
+  below 1e-12 of the box or above 1e12, its longest axis is 1e7 times the
+  shortest after that rescaling, or whole rounds keep tying) the run ends with
   `stopReason: "converged"`. It does not restart. On a function with many local
   minima, try another seed and a larger `populationSize`
   ([`examples/cmaes.ts`](https://github.com/dolphin278/genetic/blob/master/examples/cmaes.ts)
-  shows the loop).
-- **Ask/tell.** Stop your loop when `GA.converged(es)` is true. Rounds asked
-  after that sample the final distribution, which no longer changes.
+  shows the loop). The rescaling works per variable only: on a problem whose
+  long and narrow axes are tilted against the variables, with a condition number
+  near 1e14 or more, a run can end as `"converged"` short of the optimum.
 - **Size.** At most 1000 dimensions; about 100 is the practical range, since
   each round costs `O(populationSize * d^2)` plus an `O(d^3)`
   eigendecomposition.
+
+### CMA-ES with ask/tell
+
+When your code does the scoring, build the engine with `makeManual` and loop
+until `GA.converged(es)` is true. `GA.tell` takes one number per candidate in a
+`Float64Array`. The best solution so far is `bestEver` on the step that `tell`
+returns. Rounds asked after the search converged sample the final distribution,
+which no longer changes.
+
+<!-- @run -->
+
+```ts
+import * as CMAES from "genetic/CMAES";
+import * as GA from "genetic/GA";
+import * as Problems from "genetic/Problems";
+import * as RealVector from "genetic/RealVector";
+
+const es = CMAES.makeManualExn({ ...RealVector.box(5, -5, 5), sense: "minimize", seed: 1n });
+let best = Infinity;
+while (!GA.converged(es) && GA.generation(es) < 2000) {
+  const batch = GA.ask(es); // engine-owned: clone a genome to keep it
+  const told = GA.tell(es, Float64Array.from(batch, Problems.sphere));
+  if (!told[0]) throw new Error(told[1].code);
+  best = told[1].bestEver.fitness;
+}
+console.log(String(GA.converged(es)), String(best < 1e-12));
+```
+
+```text
+true true
+```
 
 ## Permutation
 

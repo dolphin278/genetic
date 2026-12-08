@@ -3,6 +3,7 @@ import * as Arb from "@dolphin278/vjuga/Arbitrary";
 import * as Prop from "@dolphin278/vjuga/Property";
 import * as CMAES from "../../CMAES.ts";
 import * as GA from "../../GA.ts";
+import * as CmaKernel from "../../internal/CmaKernel.ts";
 import * as Random from "../../Random.ts";
 import * as Stop from "../../Stop.ts";
 import { fuzzRuns } from "../fixtures/Ulp.ts";
@@ -194,6 +195,56 @@ describe("CMAES properties", () => {
         return out.stopReason === (budget ? "generations" : "converged")
           ? budget || GA.converged(es)
           : false;
+      },
+      { numRuns: runs },
+    );
+  });
+
+  it("C5: whatever the spread of C's diagonal, an update that moves nothing keeps S C S and S pc (catches a relief that changes the distribution)", () => {
+    Prop.assert(
+      Arb.tuple(
+        Arb.array(Arb.tuple(Arb.integer(-12, 12), Arb.float(-1, 1)), {
+          minLength: 2,
+          maxLength: 4,
+        }),
+        Arb.float(0, 0.3),
+      ),
+      ([axes, rho]) => {
+        const n = axes.length;
+        const es = CmaKernel.make(
+          axes.map(() => 0),
+          axes.map(() => 1),
+          4,
+          0.3,
+          axes.map(() => 0.5),
+        );
+        const sd = axes.map(([e]) => 10 ** e);
+        for (let i = 0; i < n; i++) {
+          es.pc[i] = sd[i]! * axes[i]![1];
+          for (let j = i; j < n; j++) es.C[i * n + j] = (i === j ? 1 : rho) * sd[i]! * sd[j]!;
+        }
+        // No sample: Y and Z are zero, so C only decays and gains the rank-one term.
+        es.started = true;
+        const keep = 1 - es.c1 - es.cmu * es.weightSum;
+        const path = es.pc.map((p) => (1 - es.cc) * p);
+        const before = es.C.slice();
+        // Run the round on which the decomposition is due.
+        es.updates = es.every - 1;
+        CmaKernel.update(
+          es,
+          Int32Array.of(0, 1, 2, 3),
+          new Float64Array(4),
+          Float64Array.of(1, 2, 3, 4),
+        );
+        for (let i = 0; i < n; i++) {
+          if (!(Math.abs(es.pc[i]! * es.scale[i]! - path[i]!) <= 1e-12 * sd[i]!)) return false;
+          for (let j = i; j < n; j++) {
+            const expected = keep * before[i * n + j]! + es.c1 * path[i]! * path[j]!;
+            const actual = es.C[i * n + j]! * es.scale[i]! * es.scale[j]!;
+            if (!(Math.abs(actual - expected) <= 1e-12 * sd[i]! * sd[j]!)) return false;
+          }
+        }
+        return true;
       },
       { numRuns: runs },
     );

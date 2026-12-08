@@ -4,6 +4,8 @@
 and the events are gone, and no shim is provided (see the end of this file).
 Most of a port is your existing operators with the callbacks removed.
 
+Already on 1.0? Only [section 12](#12-from-10-to-11) applies.
+
 Seeds and options from 0.3 will **not** reproduce 0.3 numbers. 0.3 used
 `Math.random` and had selection bugs; 1.0 is seeded and fixes them.
 
@@ -310,3 +312,34 @@ would match neither version. It would also keep the parts that caused bugs
 callback style cannot be compiled by scriptc. Porting the five functions is
 shorter than learning a shim's differences. If you need 0.3 unchanged, pin it:
 `npm install genetic@0.3.1`.
+
+## 12. From 1.0 to 1.1
+
+Seeded `GA` runs compute the same results, and no function changed its
+signature. One type is wider: `Stop.StopReason` gained `"converged"`, which only
+a `genetic/CMAES` run ends with. A `switch` that lists every reason and ends in
+a `never` check no longer compiles until you add that case:
+
+```ts
+import type { StopReason } from "genetic/Stop";
+
+function reached(reason: StopReason): boolean {
+  switch (reason) {
+    case "target":
+      return true;
+    case "generations":
+    case "evaluations":
+    case "stagnation":
+    case "time":
+    case "hook":
+    case "aborted":
+    case "converged": // new in 1.1
+      return false;
+    default: {
+      const unhandled: never = reason;
+      return unhandled;
+    }
+  }
+}
+console.log(String(reached("target")));
+```

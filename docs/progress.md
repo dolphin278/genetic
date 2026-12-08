@@ -132,8 +132,10 @@ only. That is how the examples keep their committed `.out` files.
 
 A run over several goals (`genetic/NSGA2`,
 [Several goals at once](./multi-objective.md)) has no single best score, so it
-has its own reporter. `Progress.frontReporter` takes the same options and
-writes to the same places:
+has its own reporter. `Progress.reporter` is for `GA` and `CMAES` runs and
+`Progress.frontReporter` is for `NSGA2` runs; the wrong one is a type error, and
+in plain JavaScript its `onStart` throws a `TypeError` that names the right one.
+`frontReporter` takes the same options and writes to the same places:
 
 <!-- @run -->
 

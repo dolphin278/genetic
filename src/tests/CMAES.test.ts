@@ -205,6 +205,25 @@ describe("CMAES engine", () => {
     assert.equal(out.stopReason, "target");
   });
 
+  it("solves a separable ellipsoid of condition 1e14 (catches a badly scaled search ending as converged while it still improves)", () => {
+    const d = 10;
+    const ellipsoid = (x: Float64Array): number => {
+      let sum = 0;
+      for (let i = 0; i < d; i++) sum += 10 ** ((14 * i) / (d - 1)) * (x[i]! - 1) ** 2;
+      return sum;
+    };
+    for (let seed = 1n; seed <= 5n; seed++) {
+      const es = sync({
+        ...box(d),
+        start: Array.from({ length: d }, () => 0),
+        seed,
+        fitness: ellipsoid,
+      });
+      const out = GA.run(es, [Stop.target(1e-10), Stop.evaluations(40_000)]);
+      assert.equal(out.stopReason, "target", `seed ${seed}: ${out.best.fitness}`);
+    }
+  });
+
   it("follows a violation to the constrained optimum (catches violation not reaching the ranking)", () => {
     const es = sync({ violation: (x) => Math.max(0, 1 - x[0]! - x[1]!) });
     const out = GA.run(es, [Stop.generations(300)]);

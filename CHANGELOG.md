@@ -34,7 +34,8 @@ seed read this section to learn whether their run still reproduces.
   `StopReason` that lists every value and ends in a `never` check no longer
   compiles: add a `case "converged"` or a default branch. Only CMA-ES runs end
   with it. `Progress` prints `stopped: search converged` and writes
-  `"stopReason":"converged"` in JSON Lines.
+  `"stopReason":"converged"` in JSON Lines. Upgrading from 1.0 is
+  [section 12 of MIGRATION.md](./MIGRATION.md#12-from-10-to-11).
 
 ### Internal
 

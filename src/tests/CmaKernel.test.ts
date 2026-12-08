@@ -225,15 +225,31 @@ describe("CmaKernel convergence", () => {
     assert.equal(es.converged, true);
   });
 
-  it("an axis ratio above 1e7 converges, one below does not (catches a degenerate C going unnoticed)", () => {
+  it("an axis ratio above 1e7 along a tilted axis converges, one below does not (catches a degenerate C going unnoticed)", () => {
     for (const [variance, expected] of [
       [1e16, true],
       [1e12, false],
     ] as const) {
       const es = engine(undefined);
-      es.C[0] = variance;
+      // Variance `variance` along (1, 1) and 1 across it: equal diagonal, so no relief applies.
+      es.C[0] = (variance + 1) / 2;
+      es.C[1] = (variance - 1) / 2;
+      es.C[3] = (variance + 1) / 2;
       step(es);
       assert.equal(es.converged, expected, String(variance));
+    }
+  });
+
+  it("measures the step in box units, through scale (catches a relieved search judged by sigma and C alone)", () => {
+    for (const [sigma, scale, expected] of [
+      [1e-13, 100, false],
+      [0.3, 1e-14, true],
+    ] as const) {
+      const es = engine(undefined);
+      es.sigma = sigma;
+      es.scale.fill(scale);
+      step(es);
+      assert.equal(es.converged, expected, String(scale));
     }
   });
 
@@ -263,5 +279,65 @@ describe("CmaKernel convergence", () => {
     step(es);
     assert.equal(es.converged, true);
     assert.deepEqual([es.sigma, es.mean.join(), es.C.join(), es.updates], frozen);
+  });
+});
+
+/** Words that make every Gaussian of a 6 x 2 batch exactly 0 (the polar method with u = 0, v = 0.5). */
+function stillDraws(): bigint[] {
+  const zero = [ScriptedRng.float(0.5), ScriptedRng.float(0.75)];
+  return Array.from({ length: 12 }, () => zero).flat();
+}
+
+describe("CmaKernel conditioning relief", () => {
+  it("moves a badly spread diagonal into scale and leaves S C S, the path and B D^2 B^T consistent (catches a relief that changes the distribution)", () => {
+    const es = engine([0, 5]);
+    es.C.set([1, 3e4, 0, 1e10]);
+    es.pc.set([0.5, 2e4]);
+    CmaKernel.sample(es, batchOf(6, 2), ScriptedRng.make(stillDraws()));
+    CmaKernel.update(es, Int32Array.of(0, 1, 2, 3, 4, 5), zeros, distinct);
+    // A batch of zero steps only decays C and pc and adds the rank-one term.
+    const keep = 1 - es.c1 - es.cmu * es.weightSum;
+    const p0 = (1 - es.cc) * 0.5;
+    const p1 = (1 - es.cc) * 2e4;
+    const full = [
+      keep * 1 + es.c1 * p0 * p0,
+      keep * 3e4 + es.c1 * p0 * p1,
+      keep * 1e10 + es.c1 * p1 * p1,
+    ];
+    const [s0, s1] = [es.scale[0]!, es.scale[1]!];
+    near([s0, s1], [Math.sqrt(full[0]!), Math.sqrt(full[2]!)], "scale");
+    near(covariance(es), [1, full[1]! / (s0 * s1), 1], "C");
+    near([es.pc[0]! * s0, es.pc[1]! * s1], [p0, p1], "pc");
+    const { B, D } = es;
+    const rebuilt = (i: number, j: number): number =>
+      B[i * 2]! * D[0]! * D[0]! * B[j * 2]! + B[i * 2 + 1]! * D[1]! * D[1]! * B[j * 2 + 1]!;
+    near([rebuilt(0, 0), rebuilt(0, 1), rebuilt(1, 1)], covariance(es), "BD2B");
+  });
+
+  it("leaves a diagonal spread below 1e8 where it is (catches relief that fires on every round)", () => {
+    const es = engine([0, 5]);
+    es.C[3] = 1e7;
+    step(es);
+    assert.deepEqual(Array.from(es.scale), [1, 1]);
+  });
+
+  it("scales each coordinate of the candidates and of the mean step (catches scale left out of sample or update)", () => {
+    const run = (scale: readonly number[]): number[] => {
+      const es = engine([0, 5]);
+      es.sigma = 0.01;
+      es.scale.set(scale);
+      const batch = batchOf(6, 2);
+      CmaKernel.sample(es, batch, ScriptedRng.make(words(CALM)));
+      // The offset of the first candidate from the start, then of the new mean.
+      const offsets = [batch[0]![0]! / 2, (batch[0]![1]! - 5) / 10];
+      CmaKernel.update(es, Int32Array.of(2, 0, 3, 5, 1, 4), zeros, distinct);
+      return [...offsets, es.mean[0]! - 0.5, es.mean[1]! - 0.5];
+    };
+    const plain = run([1, 1]);
+    near(
+      run([2, 0.25]),
+      [plain[0]! * 2, plain[1]! * 0.25, plain[2]! * 2, plain[3]! * 0.25],
+      "offsets",
+    );
   });
 });

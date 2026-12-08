@@ -14,12 +14,12 @@
  * Design tradeoffs: when the search collapses (largest step below 1e-12 of the
  * box or above 1e12, axis ratio above 1e7, or the whole batch tying for
  * 10 + ceil(30d/populationSize) rounds) the run ends with stopReason
- * `"converged"` and `GA.converged` is true; there is no restart, so run again
- * with another seed or a larger `populationSize` (IPOP/BIPOP are not
- * provided). Rounds asked after that sample the final distribution unchanged.
- * Edits you make to a candidate are not seen by the update. O(d²) memory and
- * O(populationSize·d²) per round, plus an O(d³) eigendecomposition (every
- * round up to a couple of hundred dimensions at the default population).
+ * `"converged"` and `GA.converged` is true; there is no restart (IPOP/BIPOP
+ * are not provided), and later rounds sample the final distribution unchanged.
+ * Unequal scales per variable are factored out of the axis ratio; tilted axes
+ * with condition about 1e14 can end short. Edits you make to a candidate are
+ * not seen by the update. O(d²) memory, O(populationSize·d²) per round plus an
+ * O(d³) eigendecomposition (every round up to a couple of hundred dimensions).
  *
  * Prior art: Hansen, "The CMA Evolution Strategy: A Tutorial"
  * (arXiv:1604.00772); pycma.

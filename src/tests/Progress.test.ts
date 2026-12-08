@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as GA from "../GA.ts";
 import * as NSGA2 from "../NSGA2.ts";
 import * as Progress from "../Progress.ts";
+import * as RealVector from "../RealVector.ts";
 import * as Stop from "../Stop.ts";
 import * as TinyRep from "./fixtures/TinyRep.ts";
 
@@ -952,5 +953,45 @@ describe("Progress.frontReporter", () => {
       lines.map((l) => json(l)["type"]),
       ["start", "end"],
     );
+  });
+});
+
+describe("Progress with the other engine's reporter", () => {
+  const quiet = { format: "text", write: (): void => {} } as const;
+  const rep = RealVector.makeExn(RealVector.box(2, 0, 1));
+
+  it("reporter on NSGA2.run throws a TypeError naming frontReporter (catches the failure surfacing as a missing property)", () => {
+    const engine = NSGA2.makeExn({
+      representation: rep,
+      sense: ["minimize", "minimize"],
+      fitness: (x) => [x[0]!, x[1]!],
+      populationSize: 8,
+      seed: 1n,
+    });
+    const wrong = Progress.reporter(quiet) as unknown as Progress.FrontReporter; // cast-ok: simulates an untyped caller
+    assert.throws(() => NSGA2.run(engine, [Stop.generations(1)], wrong), {
+      name: "TypeError",
+      message: /use Progress\.frontReporter/,
+    });
+  });
+
+  it("frontReporter on GA.run throws a TypeError naming reporter (catches the sense string printed letter by letter)", () => {
+    const ga = GA.makeExn({
+      representation: rep,
+      sense: "minimize",
+      fitness: (x) => x[0]!,
+      populationSize: 8,
+      seed: 1n,
+    });
+    const lines: string[] = [];
+    const wrong = Progress.frontReporter({
+      format: "text",
+      write: (s) => lines.push(s),
+    }) as unknown as Progress.Reporter; // cast-ok: simulates an untyped caller
+    assert.throws(() => GA.run(ga, [Stop.generations(1)], wrong), {
+      name: "TypeError",
+      message: /use Progress\.reporter/,
+    });
+    assert.ok(lines.every((line) => !line.startsWith("start")));
   });
 });
