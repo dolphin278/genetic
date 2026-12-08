@@ -118,10 +118,10 @@ with `populationSize` evaluations.
 Three more reasons exist: `"hook"` (your `onStep` returned `"stop"`),
 `"aborted"` (the `signal` given to `run` or `runAsync` fired) and
 `"converged"` (a [CMA-ES](./representations.md#cma-es-for-real-vectors) search
-collapsed and can make no further progress; no `until` entry asks for it). The drivers
-check `until` when the run starts: an empty list, or a hand-built `Stop` the
-constructors would reject, is a `RangeError` (a run with no stop condition
-would never end). A resumed run whose generation, evaluation or target stop
+collapsed and can make no further progress; no `until` entry asks for it). The
+drivers check `until` when the run starts: an empty list, or a hand-built
+`Stop` the constructors would reject, is a `RangeError` (a run with no stop
+condition would never end). A resumed run whose generation, evaluation or target stop
 already holds, or whose engine has converged, returns at once without
 breeding.
 

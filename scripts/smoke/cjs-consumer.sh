@@ -49,6 +49,8 @@ mkdir -p src mixed
 cat >src/main.ts <<'TS'
 import * as GA from "genetic/GA";
 import * as BitString from "genetic/BitString";
+import * as CMAES from "genetic/CMAES";
+import * as NSGA2 from "genetic/NSGA2";
 import * as Progress from "genetic/Progress";
 import * as Stop from "genetic/Stop";
 import type { Representation } from "genetic/Representation";
@@ -63,12 +65,30 @@ const ga: GA.Ga<Uint8Array, "sync"> = GA.makeExn({
 });
 const hooks = GA.hooks(Progress.reporter({ write: () => {} }));
 const out = GA.run(ga, [Stop.generations(20)], hooks);
-console.log(`best ${String(out.best.fitness)} stop ${out.stopReason}`);
+const es = CMAES.makeExn({
+  lower: [-1],
+  upper: [1],
+  sense: "minimize",
+  seed: 1n,
+  fitness: (x) => x[0]! * x[0]!,
+});
+const cma = GA.run(es, [Stop.generations(2000)]).stopReason;
+const pareto = NSGA2.makeExn({
+  representation: BitString.makeExn({ length: 16 }),
+  fitness: (bits) => [BitString.count(bits), BitString.count(bits)],
+  sense: ["maximize", "minimize"],
+  populationSize: 20,
+  seed: 1n,
+});
+const nsga = NSGA2.run(pareto, [Stop.generations(5)], NSGA2.hooks()).stopReason;
+console.log(`best ${String(out.best.fitness)} stop ${out.stopReason} cmaes ${cma} nsga2 ${nsga}`);
 TS
 sed 's/^console.log(`best/console.log(`esm best/' src/main.ts >src/esm.mts
 cat >plain.js <<'JS'
 const GA = require("genetic/GA");
 const BitString = require("genetic/BitString");
+const CMAES = require("genetic/CMAES");
+const NSGA2 = require("genetic/NSGA2");
 const Stop = require("genetic/Stop");
 const ga = GA.makeExn({
   representation: BitString.makeExn({ length: 16 }),
@@ -78,7 +98,25 @@ const ga = GA.makeExn({
   seed: 1n,
 });
 const out = GA.run(ga, [Stop.generations(20)]);
-console.log(`require best ${String(out.best.fitness)} stop ${out.stopReason}`);
+const es = CMAES.makeExn({
+  lower: [-1],
+  upper: [1],
+  sense: "minimize",
+  seed: 1n,
+  fitness: (x) => x[0] * x[0],
+});
+const cma = GA.run(es, [Stop.generations(2000)]).stopReason;
+const pareto = NSGA2.makeExn({
+  representation: BitString.makeExn({ length: 16 }),
+  fitness: (bits) => [BitString.count(bits), BitString.count(bits)],
+  sense: ["maximize", "minimize"],
+  populationSize: 20,
+  seed: 1n,
+});
+const nsga = NSGA2.run(pareto, [Stop.generations(5)]).stopReason;
+console.log(
+  `require best ${String(out.best.fitness)} stop ${out.stopReason} cmaes ${cma} nsga2 ${nsga}`,
+);
 JS
 
 rc=0
@@ -113,7 +151,7 @@ check "ts$LATEST nodenext esm .mts" d.ts typescript src/esm.mts --module nodenex
 # Compiled output runs: CommonJS (require of the ES module build) and ESM.
 if node node_modules/typescript/bin/tsc --strict --target es2022 --types node \
   --module nodenext --moduleResolution nodenext --outDir dist src/main.ts src/esm.mts >emit.log 2>&1; then
-  want="best 16 stop generations"
+  want="best 16 stop generations cmaes converged nsga2 generations"
   for run in "dist/main.js|$want" "dist/esm.mjs|esm $want" "plain.js|require $want"; do
     f="${run%%|*}"
     # stdout only: Node 22.12-22.x warns on stderr when it requires an ES module.

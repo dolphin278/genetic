@@ -84,7 +84,7 @@ string keys. Keep string keys.
 
 | module                                | node   | bun    | bun-compile | scriptc                                                                                                                      | bun-aot         |
 | ------------------------------------- | ------ | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| all 14 public modules and internal/\* | golden | golden | golden      | golden; 16–35 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
+| all 14 public modules and internal/\* | golden | golden | golden      | golden; 15–37 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
 
 ## Mutation record for the statistical tests (spec §10.1)
 

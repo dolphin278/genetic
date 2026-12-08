@@ -307,7 +307,8 @@ minimising. A feasible member always beats an infeasible one
 `run`, the return value of `steps` and `runAsync` give an `Outcome`:
 `best` (`genome`, `fitness`, `violation`; the genome is yours), `stopReason`
 (`"generations"`, `"evaluations"`, `"target"`, `"stagnation"`, `"time"`,
-`"hook"`, `"aborted"` or, for CMA-ES, `"converged"`), `generation`, `evaluations`, `elapsedMs` and `seed`.
+`"hook"`, `"aborted"` or, for CMA-ES, `"converged"`), `generation`,
+`evaluations`, `elapsedMs` and `seed`.
 
 Store `seed` with your result. Running the same config and fitness with that
 seed, on the same genetic version, reproduces the run exactly ([determinism.md](./determinism.md)).
