@@ -22,7 +22,9 @@
  * One constructor per kind, so a missing or misspelled `fitness` fails at
  * the `make` line; the kind is a phantom type parameter of `Ga`, so the
  * wrong driver is a compile error. Plain string fields behind an opaque
- * handle (scriptc keeps symbol-keyed records in its dynamic tier).
+ * handle (scriptc keeps symbol-keyed records in its dynamic tier). Other
+ * algorithms in this package reuse the engine through one unpublished
+ * constructor rather than a second ask/tell loop.
  *
  * Prior art: Holland 1975; Goldberg 1989; Deb 2000; pycma/Nevergrad ask/tell.
  *
@@ -37,7 +39,7 @@
  * ```
  */
 
-import { chance, entropySeed, stream } from "./Random.ts";
+import { chance, entropySeed, type Rng, stream } from "./Random.ts";
 import type { Representation } from "./Representation.ts";
 import { configError, type ConfigError, err, ok, orThrow, type Result } from "./Result.ts";
 import { tournament, type Selection } from "./Selection.ts";
@@ -266,6 +268,64 @@ export interface TellError {
 }
 
 // ---------------------------------------------------------------------------
+// Strategy: the one seam other algorithms build on
+// ---------------------------------------------------------------------------
+
+/**
+ * @internal What an algorithm in this package replaces or observes in the
+ * engine. Every function is optional (absent: plain GA behaviour) and none may
+ * call user code. `raw`, `score` and `viol` are the engine's per-row buffers
+ * (`score` canonical, lower is better); `rows` of them are in use: N, or 2N
+ * for an offspring tell under plus replacement (parents in 0..N).
+ */
+export interface Strategy<G> {
+  /**
+   * Replaces generation 0 and all of selection, crossover and mutation: write
+   * each genome of `batch` in place. The genomes are dead rows (never a
+   * parent), holding stale values, and the engine keeps no elites whatever
+   * `elitism` says, so every batch has N genomes. `rng` is `stream(seed, 0, 0)` for
+   * generation 0, over whatever `create` or `initial` produced, and
+   * `stream(seed, g, 1)` for generation g. A throw makes the next `ask` call
+   * it again with the same stream.
+   */
+  readonly sample?: ((batch: readonly G[], rng: Rng) => void) | undefined;
+  /**
+   * Runs in `tell` after the incoming values are stored and before the rows
+   * are ordered; what it writes to `score` and `viol` decides order, best,
+   * survival and the next selection. The tell can still fail (clock, `clone`),
+   * and the retry calls it again, so it must be repeatable and must keep its
+   * own state staged until `update`.
+   */
+  readonly rerank?:
+    | ((raw: Float64Array, viol: Float64Array, score: Float64Array, rows: number) => void)
+    | undefined;
+  /**
+   * Runs once per successful tell, in the commit section: it must not throw.
+   * `order[0..rows)` is best-first (do not write it); the buffers are still
+   * indexed as `rerank` saw them, before survival or the generation swap
+   * moves the rows. Writes to `raw` move with their rows.
+   */
+  readonly update?:
+    | ((
+        order: Int32Array,
+        raw: Float64Array,
+        viol: Float64Array,
+        score: Float64Array,
+        rows: number,
+      ) => void)
+    | undefined;
+}
+
+/**
+ * @internal A config that does not say which kind it is: `withStrategy`'s
+ * `kind` argument does, and the same runtime checks apply.
+ */
+export interface AnyConfig<G> extends BaseConfig<G> {
+  readonly fitness?: ((genome: G) => number) | undefined;
+  readonly evaluate?: BatchEvaluator<G> | undefined;
+}
+
+// ---------------------------------------------------------------------------
 // State
 // ---------------------------------------------------------------------------
 
@@ -293,6 +353,11 @@ interface State<G> {
   readonly worstOnNonFinite: boolean;
   readonly clock: () => number;
   readonly start: number;
+  // The Strategy functions, one state field each: every engine then has one
+  // object shape, whichever algorithm built it (V8 monomorphic loads).
+  readonly sample: Strategy<G>["sample"];
+  readonly rerank: Strategy<G>["rerank"];
+  readonly update: Strategy<G>["update"];
   /** Current rows (generational: N; plus: 2N, rows N..2N offspring or dead). */
   pop: G[];
   /** Generational: next generation's rows; plus: reorder temp (2N). */
@@ -484,7 +549,25 @@ function checkEvaluation(fitness: unknown, evaluate: unknown, kind: Kind): Confi
   return undefined;
 }
 
-function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, ConfigError> {
+/**
+ * @internal `make`/`makeAsync`/`makeManual` (chosen by `kind`) with a
+ * `Strategy`, for the other algorithms in this package. Not part of the
+ * public API: stripped from the declarations. Same checks, defaults, cost and
+ * allocation as `make`; an empty strategy is exactly the plain GA.
+ */
+export function withStrategy<G, K extends Kind>(
+  config: AnyConfig<G>,
+  kind: K,
+  strategy: Strategy<G>,
+): Result<Ga<G, K>, ConfigError> {
+  return build(config, kind, strategy);
+}
+
+function build<G, K extends Kind>(
+  config: AnyConfig<G>,
+  kind: K,
+  strategy?: Strategy<G> | undefined,
+): Result<Ga<G, K>, ConfigError> {
   const rep = config.representation;
   if (rep === undefined)
     return err(configError("missing", "representation", "representation is required"));
@@ -597,7 +680,8 @@ function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, 
   const seedValue = (seedIn ?? entropySeed()) & MASK64;
   const clock = config.clock ?? defaultClock;
   const rows = plus ? 2 * n : n;
-  const elitism = plus ? 0 : (elitismIn ?? 1);
+  const sample = strategy === undefined ? undefined : strategy.sample;
+  const elitism = plus || sample !== undefined ? 0 : (elitismIn ?? 1);
   const lambda = n - elitism;
 
   const r = stream(seedValue, 0, 0);
@@ -607,6 +691,8 @@ function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, 
     pop.push(i < initial.length && g !== undefined ? rep.clone(g, undefined) : rep.create(r));
   }
   const batch0 = pop.slice();
+  // A fresh stream: the sample must not depend on how much `create` drew.
+  if (sample !== undefined) sample(batch0, stream(seedValue, 0, 0));
   // Dead genomes for breeding to write into (plus: rows N..2N; generational: next).
   const spare: G[] = [];
   for (let i = 0; i < n; i++) spare.push(rep.clone(pop[i]!, undefined));
@@ -639,6 +725,9 @@ function build<G, K extends Kind>(config: Config<G>, kind: K): Result<Ga<G, K>, 
     worstOnNonFinite: nonFinite === "worst",
     clock,
     start: clock(),
+    sample,
+    rerank: strategy === undefined ? undefined : strategy.rerank,
+    update: strategy === undefined ? undefined : strategy.update,
     pop,
     next,
     score: new Float64Array(rows),
@@ -713,7 +802,9 @@ function askState<G>(st: State<G>): G[] {
     st.phase = AWAIT_TELL;
     return st.batch0;
   }
-  breed(st);
+  const sample = st.sample;
+  if (sample === undefined) breed(st);
+  else resample(st, sample);
   st.phase = AWAIT_TELL;
   st.bred = true;
   return st.batchL;
@@ -760,6 +851,19 @@ function breed<G>(st: State<G>): void {
     target[slot] = child;
     batch[k] = child;
   }
+}
+
+/**
+ * `breed` for a `Strategy.sample` engine (never any elites): hands it the dead
+ * rows breeding would have written into. Kept out of `breed`, where a branch
+ * for it cost the plain GA about 1.4% per individual at N=1000 (node 26.14).
+ */
+function resample<G>(st: State<G>, sample: NonNullable<Strategy<G>["sample"]>): void {
+  const target = st.plus ? st.pop : st.next;
+  const offset = st.plus ? st.size : 0;
+  const batch = st.batchL;
+  for (let k = 0; k < st.lambda; k++) batch[k] = target[offset + k]!;
+  sample(batch, stream(st.seed, st.gen + 1, 1));
 }
 
 /** The reusable buffer for the current batch's fitness; length = current batch length. */
@@ -848,8 +952,11 @@ function tellState<G>(
     score[row] = Number.isFinite(x) ? (maximize ? -x : x) : Infinity;
     viol[row] = v === undefined ? 0 : v[i]!;
   }
+  const rows = survival ? 2 * n : n;
+  const rerank = st.rerank;
+  if (rerank !== undefined) rerank(raw, viol, score, rows);
   const stage = st.stage;
-  Sel.order(score, viol, survival ? 2 * n : n, stage, st.scratch, survival);
+  Sel.order(score, viol, rows, stage, st.scratch, survival);
   const b = stage[0]!;
   const bv = viol[b]!;
   const bs = score[b]!;
@@ -864,6 +971,8 @@ function tellState<G>(
     best = scored(rep.clone(genomes[b]!, st.bestSpare), raw[b]!, bv);
   }
   // Commit: nothing below calls user code.
+  const update = st.update;
+  if (update !== undefined) update(stage, raw, viol, score, rows);
   if (improved) {
     st.bestSpare = prev.genome;
     st.best = best;

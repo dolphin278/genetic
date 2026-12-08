@@ -3,6 +3,7 @@ import * as Arb from "@dolphin278/vjuga/Arbitrary";
 import * as Prop from "@dolphin278/vjuga/Property";
 import * as Async from "../../Async.ts";
 import * as GA from "../../GA.ts";
+import * as Random from "../../Random.ts";
 import * as Selection from "../../Selection.ts";
 import * as Stop from "../../Stop.ts";
 import * as ReferenceGA from "../fixtures/ReferenceGA.ts";
@@ -244,5 +245,78 @@ it("G8: run ≡ steps ≡ ask/tell ≡ runAsync (random concurrency, shuffled re
       return viaRun === `${reason}|${expected}` && viaAsync === viaRun && viaSteps === expected;
     },
     { numRuns: Math.max(1, Math.floor(runs / 10)) },
+  );
+});
+
+/** `population` as comparable text, genomes included. */
+function members(ga: GA.Ga<G>): string {
+  return GA.population(ga)
+    .map((m) => [m.fitness, m.violation, ...m.genome].join(","))
+    .join(";");
+}
+
+it("seam: a rerank that restates the engine's score and an update that only reads keep the plain trajectory (catches a seam that perturbs order, survival or draws)", () => {
+  Prop.assert(
+    caseArb,
+    (c) => {
+      const rep = TinyRep.make(c.d).rep;
+      const plain = GA.makeExn(configOf(c, rep));
+      const made = GA.withStrategy<G, "sync">(configOf(c, rep), "sync", {
+        rerank: (raw, _viol, score, rows) => {
+          for (let r = 0; r < rows; r++) {
+            const x = raw[r]!;
+            score[r] = Number.isFinite(x) ? (c.maximize ? -x : x) : Infinity;
+          }
+        },
+        update: () => {},
+      });
+      if (!made[0]) return false;
+      const until = [Stop.generations(c.generations)];
+      const a = GA.steps(plain, until);
+      const b = GA.steps(made[1], until);
+      for (;;) {
+        const x = a.next();
+        const y = b.next();
+        if (members(plain) !== members(made[1])) return false;
+        if (x.done === true || y.done === true) return x.done === y.done;
+      }
+    },
+    { numRuns: runs },
+  );
+});
+
+it("seam: under any elitism and replacement, sample never rewrites a live genome and update runs once per tell over N or 2N rows (catches sampling into a parent row or leaving an elite row unfilled)", () => {
+  Prop.assert(
+    caseArb,
+    (c) => {
+      const { fitness: _f, ...manual } = configOf(c, TinyRep.make(c.d).rep);
+      const rows: number[] = [];
+      const made = GA.withStrategy<G, "manual">(manual, "manual", {
+        sample: (batch, rng) => {
+          for (const g of batch) for (let i = 0; i < g.length; i++) g[i] = Random.float(rng);
+        },
+        update: (_order, _raw, _viol, _score, n) => void rows.push(n),
+      });
+      if (!made[0]) return false;
+      const ga = made[1];
+      const fit = fitnessOf(c);
+      const vf = violationOf(c);
+      for (let g = 0; g <= c.generations; g++) {
+        const before = members(ga);
+        const batch = GA.ask(ga);
+        if (members(ga) !== before) return false;
+        const f = GA.fitnessBuffer(ga);
+        for (let i = 0; i < batch.length; i++) f[i] = fit(batch[i]!);
+        if (!GA.tell(ga, f)[0]) return false;
+        for (const m of GA.population(ga)) {
+          if (!sameNumber(m.fitness, fit(m.genome))) return false;
+          if (m.violation !== (vf === undefined ? 0 : vf(m.genome))) return false;
+        }
+        if (rows.length !== g + 1) return false;
+        if (rows[g] !== (g > 0 && c.plus ? 2 * c.size : c.size)) return false;
+      }
+      return true;
+    },
+    { numRuns: runs },
   );
 });

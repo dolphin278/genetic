@@ -11,6 +11,9 @@
 // other relative specifier form fails the build, so a new emit shape cannot
 // slip a `.d.cts` that silently imports the ES module declarations.
 //
+// It also fails the build when a declaration still holds an `@internal`
+// member, so losing `stripInternal` cannot publish a package-private export.
+//
 // Plain JavaScript, so `npm pack` (prepack -> build) runs on Node 22.12
 // without type stripping.
 // Usage: node scripts/build-cts.mjs           (after tsc emitted the .d.ts)
@@ -46,7 +49,12 @@ for (const dir of DIRS) {
     if (!name.endsWith(".d.ts")) continue;
     const from = join(abs, name);
     const out = join(abs, `${name.slice(0, -5)}.d.cts`);
-    await writeFile(out, toCts(await readFile(from, "utf8"), join(dir, name)));
+    const text = await readFile(from, "utf8");
+    if (text.includes("@internal"))
+      throw new Error(
+        `build-cts: ${join(dir, name)}: @internal member not stripped (stripInternal)`,
+      );
+    await writeFile(out, toCts(text, join(dir, name)));
     written++;
   }
 }

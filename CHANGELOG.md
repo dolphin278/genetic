@@ -11,6 +11,13 @@ seed read this section to learn whether their run still reproduces.
 
 ## [Unreleased]
 
+### Internal
+
+- `GA` has one package-private constructor that lets another algorithm replace
+  sampling, re-rank a population before it is ordered and observe each
+  committed `tell`. It is not in the type declarations and is not supported
+  API. No public API changes, and seeded runs compute the same results.
+
 ## [1.0.2] - 2026-12-09
 
 No library code changes, and seeded runs compute the same results as 1.0.1.

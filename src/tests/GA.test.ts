@@ -10,7 +10,7 @@ import * as Permutation from "../Permutation.ts";
 import * as RealVector from "../RealVector.ts";
 import * as Random from "../Random.ts";
 import * as Kernel from "../internal/SelectionKernel.ts";
-import type { ConfigError, Result } from "../Result.ts";
+import { type ConfigError, orThrow, type Result } from "../Result.ts";
 import type { Representation } from "../Representation.ts";
 
 type G = Float64Array;
@@ -1167,5 +1167,248 @@ describe("GA breeding wiring and hook-stop outcome", () => {
     assert.ok(lastStep !== undefined);
     vacuityCheck(lastStep);
     assert.deepEqual(snapshot(out.best), last);
+  });
+});
+
+describe("GA.withStrategy (the internal seam)", () => {
+  type Replacement = "generational" | "plus";
+  const replacements: readonly Replacement[] = ["generational", "plus"];
+
+  function seamed(strategy: GA.Strategy<G>, over: Partial<GA.SyncConfig<G>> = {}) {
+    return orThrow(GA.withStrategy<G, "sync">(config(over), "sync", strategy));
+  }
+
+  /** Writes a fresh uniform draw into every gene, recording the first of each batch. */
+  function uniform(firsts: number[]): NonNullable<GA.Strategy<G>["sample"]> {
+    return (batch, rng) => {
+      for (let k = 0; k < batch.length; k++) {
+        const g = batch[k]!;
+        for (let i = 0; i < g.length; i++) g[i] = Random.float(rng);
+      }
+      firsts.push(batch[0]![0]!);
+    };
+  }
+
+  function trace(ga: GA.Ga<G, "sync">): string {
+    const out: string[] = [];
+    for (const step of GA.steps(ga, [Stop.generations(6)])) {
+      out.push(`${step.best.fitness} ${step.bestEver.fitness} ${step.mean} ${step.worst}`);
+    }
+    return out.join("\n");
+  }
+
+  it("an empty strategy runs the plain GA trajectory (catches the seam changing draws or order)", () => {
+    for (const replacement of replacements) {
+      const plain = trace(GA.makeExn(config({ replacement })));
+      assert.equal(trace(seamed({}, { replacement })), plain, replacement);
+    }
+  });
+
+  it("applies the kind's config checks and never calls the strategy on a bad config (catches a seam that skips validation)", () => {
+    const strategy: GA.Strategy<G> = {
+      sample: () => assert.fail("sample called"),
+      rerank: () => assert.fail("rerank called"),
+      update: () => assert.fail("update called"),
+    };
+    const size = GA.withStrategy<G, "sync">(config({ populationSize: 1 }), "sync", strategy);
+    assert.equal(size[0] ? "ok" : size[1].path, "populationSize");
+    const kind = GA.withStrategy<G, "manual">(config(), "manual", strategy);
+    assert.equal(kind[0] ? "ok" : kind[1].path, "fitness");
+  });
+
+  it("sample draws generation 0 from stream(seed,0,0) and generation g from stream(seed,g,1) (catches reusing create's cursor or a wrong stream)", () => {
+    const firsts: number[] = [];
+    const ga = seamed({ sample: uniform(firsts) });
+    GA.run(ga, [Stop.generations(2)]);
+    assert.deepEqual(firsts, [
+      Random.float(Random.stream(11n, 0, 0)),
+      Random.float(Random.stream(11n, 1, 1)),
+      Random.float(Random.stream(11n, 2, 1)),
+    ]);
+  });
+
+  it("sample replaces breeding, gets N dead rows and leaves no elites (catches overwriting a parent, or an elite row that is never filled)", () => {
+    const variants: readonly Partial<GA.SyncConfig<G>>[] = [
+      {},
+      { elitism: 3 },
+      { replacement: "plus" },
+    ];
+    for (const over of variants) {
+      const { rep, counters } = TinyRep.make(3);
+      const live = new Set<G>();
+      const lengths: number[] = [];
+      const draw = uniform([]);
+      const ga = orThrow(
+        GA.withStrategy<G, "manual">(baseConfig({ ...over, representation: rep }), "manual", {
+          sample: (batch, rng) => {
+            for (const g of batch) assert.ok(!live.has(g), "a live genome was handed to sample");
+            lengths.push(batch.length);
+            draw(batch, rng);
+          },
+        }),
+      );
+      for (let round = 0; round < 4; round++) {
+        const batch = GA.ask(ga);
+        assert.equal(GA.ask(ga), batch);
+        // The current population (elites and parents included) must survive breeding untouched.
+        const values = GA.population(ga).map((m) => TinyRep.sum(m.genome));
+        assert.deepEqual(
+          values,
+          GA.population(ga).map((m) => m.fitness),
+        );
+        const f = GA.fitnessBuffer(ga);
+        for (let i = 0; i < batch.length; i++) f[i] = TinyRep.sum(batch[i]!);
+        assert.ok(GA.tell(ga, f)[0]);
+        live.clear();
+        for (const m of GA.population(ga)) {
+          assert.equal(TinyRep.sum(m.genome), m.fitness);
+          live.add(m.genome);
+        }
+      }
+      assert.deepEqual(lengths, [10, 10, 10, 10]);
+      assert.equal(counters.crossovers + counters.mutates, 0);
+    }
+  });
+
+  it("a throwing sample is retried with the same stream (catches advancing the engine before sample returns)", () => {
+    const firsts: number[] = [];
+    const draw = uniform(firsts);
+    let calls = 0;
+    const ga = seamed({
+      sample: (batch, rng) => {
+        draw(batch, rng);
+        if (++calls === 2) throw TinyRep.boom;
+      },
+    });
+    assert.throws(() => GA.run(ga, [Stop.generations(1)]), TinyRep.boom);
+    GA.run(ga, [Stop.generations(1)]);
+    assert.equal(firsts.length, 3);
+    assert.equal(firsts[2], firsts[1]);
+    assert.equal(GA.generation(ga), 1);
+  });
+
+  it("rerank's score and violation decide order and survival over 2N rows under plus (catches ranking after ordering, or over N rows)", () => {
+    for (const replacement of replacements) {
+      const seen: number[] = [];
+      // Invert the objective, and push rows with a large first gene behind the rest.
+      const ga = seamed(
+        {
+          rerank: (raw, viol, score, rows) => {
+            seen.push(rows);
+            for (let r = 0; r < rows; r++) {
+              score[r] = raw[r]!;
+              viol[r] = raw[r]! > 2 ? 1 : 0;
+            }
+          },
+        },
+        { replacement },
+      );
+      GA.run(ga, [Stop.generations(5)]);
+      const members = GA.population(ga);
+      for (let i = 1; i < members.length; i++) {
+        const a = members[i - 1]!;
+        const b = members[i]!;
+        assert.ok(
+          a.violation < b.violation || (a.violation === b.violation && a.fitness <= b.fitness),
+        );
+        assert.equal(b.violation, b.fitness > 2 ? 1 : 0);
+      }
+      assert.deepEqual(seen, [10, ...Array(5).fill(replacement === "plus" ? 20 : 10)]);
+    }
+  });
+
+  it("a rejected tell calls neither rerank nor update (catches ranking unvalidated values)", () => {
+    let calls = 0;
+    const ga = orThrow(
+      GA.withStrategy<G, "manual">(baseConfig(), "manual", {
+        rerank: () => void calls++,
+        update: () => void calls++,
+      }),
+    );
+    GA.ask(ga);
+    const f = GA.fitnessBuffer(ga).fill(0);
+    f[3] = NaN;
+    assert.equal(GA.tell(ga, f)[0], false);
+    assert.equal(GA.tell(ga, new Float64Array(3))[0], false);
+    assert.equal(calls, 0);
+  });
+
+  it("update runs only for a committed tell, after rerank (catches updating before the clock or clone can throw)", () => {
+    for (const failing of ["clock", "clone"] as const) {
+      const { rep, counters } = TinyRep.make(3);
+      let boomClock = false;
+      const log: string[] = [];
+      const ga = orThrow(
+        GA.withStrategy<G, "manual">(
+          baseConfig({
+            representation: rep,
+            clock: () => {
+              if (boomClock) throw TinyRep.boom;
+              return 0;
+            },
+          }),
+          "manual",
+          { rerank: () => void log.push("rerank"), update: () => void log.push("update") },
+        ),
+      );
+      GA.ask(ga);
+      const f = GA.fitnessBuffer(ga).fill(1);
+      if (failing === "clock") boomClock = true;
+      else counters.throwAfter = 1;
+      assert.throws(() => GA.tell(ga, f), TinyRep.boom);
+      assert.deepEqual(log, ["rerank"], failing);
+      boomClock = false;
+      assert.ok(GA.tell(ga, f)[0]);
+      assert.deepEqual(log, ["rerank", "rerank", "update"], failing);
+    }
+  });
+
+  it("update sees the rows best-first before they move, and its raw writes move with them (catches calling it after survival or the swap)", () => {
+    for (const replacement of replacements) {
+      const rowCounts: number[] = [];
+      // Tag each row's raw value with the first gene of the genome it belongs to.
+      const genomeOfRow = new Map<number, number>();
+      let batch: readonly G[] = [];
+      let bred = false;
+      const ga = orThrow(
+        GA.withStrategy<G, "manual">(baseConfig({ replacement, elitism: 0 }), "manual", {
+          update: (order, raw, viol, score, rows) => {
+            rowCounts.push(rows);
+            for (let i = 1; i < rows; i++) {
+              const a = order[i - 1]!;
+              const b = order[i]!;
+              assert.ok(viol[a]! <= viol[b]! && score[a]! <= score[b]!);
+            }
+            const offset = bred && replacement === "plus" ? 10 : 0;
+            for (let r = 0; r < offset; r++) genomeOfRow.set(r, raw[r]!);
+            for (let r = offset; r < rows; r++) genomeOfRow.set(r, batch[r - offset]![0]!);
+            for (let r = 0; r < rows; r++) raw[r] = genomeOfRow.get(r)!;
+          },
+        }),
+      );
+      for (let round = 0; round < 4; round++) {
+        bred = round > 0;
+        batch = GA.ask(ga);
+        const f = GA.fitnessBuffer(ga);
+        for (let i = 0; i < batch.length; i++) f[i] = TinyRep.sum(batch[i]!);
+        assert.ok(GA.tell(ga, f)[0]);
+        for (const m of GA.population(ga)) assert.equal(m.fitness, m.genome[0], replacement);
+      }
+      const bredRows = replacement === "plus" ? 20 : 10;
+      assert.deepEqual(rowCounts, [10, bredRows, bredRows, bredRows]);
+    }
+  });
+
+  it("an async engine takes a strategy too (catches the seam wired to the sync kind only)", async () => {
+    let updates = 0;
+    const ga = orThrow(
+      GA.withStrategy<G, "async">(
+        { ...baseConfig(), evaluate: Async.limit(async (g: G) => TinyRep.sum(g), 3) },
+        "async",
+        { update: () => void updates++ },
+      ),
+    );
+    await GA.runAsync(ga, [Stop.generations(3)]);
+    assert.equal(updates, 4);
   });
 });

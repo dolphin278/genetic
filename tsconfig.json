@@ -10,6 +10,7 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "declaration": true,
+    "stripInternal": true,
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
