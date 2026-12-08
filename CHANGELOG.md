@@ -11,6 +11,23 @@ seed read this section to learn whether their run still reproduces.
 
 ## [Unreleased]
 
+### Added
+
+- `genetic/CMAES`: CMA-ES for real vectors in a box, up to 1000 dimensions.
+  `make`, `makeAsync`, `makeManual` and their `Exn` twins return an ordinary
+  `GA.Ga`, so `GA.run`, `runAsync`, `steps`, `ask`/`tell`, `Stop` and
+  `Progress` work unchanged. Runs are the same bit for bit on every runtime.
+- `GA.converged(ga)`: true once a CMA-ES search has collapsed, for `ask`/`tell`
+  loops. Always false for a `GA.make*` engine.
+
+### Changed
+
+- **`Stop.StopReason` gained `"converged"`.** A TypeScript `switch` over
+  `StopReason` that lists every value and ends in a `never` check no longer
+  compiles: add a `case "converged"` or a default branch. Only CMA-ES runs end
+  with it. `Progress` prints `stopped: search converged` and writes
+  `"stopReason":"converged"` in JSON Lines.
+
 ### Internal
 
 - `GA` has one package-private constructor that lets another algorithm replace

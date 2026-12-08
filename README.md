@@ -388,6 +388,7 @@ show one feature each:
 | [`progress.ts`](https://github.com/dolphin278/genetic/blob/master/examples/progress.ts)               | the progress report for people and as JSON Lines, with a fake clock   |
 | [`three-styles.ts`](https://github.com/dolphin278/genetic/blob/master/examples/three-styles.ts)       | run, steps and ask/tell reach one outcome                             |
 | [`rastrigin.ts`](https://github.com/dolphin278/genetic/blob/master/examples/rastrigin.ts)             | real vectors: SBX crossover, polynomial mutation, `RealVector.box`    |
+| [`cmaes.ts`](https://github.com/dolphin278/genetic/blob/master/examples/cmaes.ts)                     | CMA-ES: a curved valley, ask/tell until converged, async, retries     |
 | [`tsp-berlin52.ts`](https://github.com/dolphin278/genetic/blob/master/examples/tsp-berlin52.ts)       | travelling salesman on TSPLIB berlin52, gap to the optimum 7542       |
 | [`knapsack.ts`](https://github.com/dolphin278/genetic/blob/master/examples/knapsack.ts)               | a capacity limit as `violation`; feasible solutions rank first        |
 | [`custom-genome.ts`](https://github.com/dolphin278/genetic/blob/master/examples/custom-genome.ts)     | your own genome type (an array of characters), `Representation.check` |
@@ -401,6 +402,7 @@ Import a module subpath. There is no root export.
 | module                   | what it gives you                                                 |
 | ------------------------ | ----------------------------------------------------------------- |
 | `genetic/GA`             | the engine: `make`, `makeAsync`, `makeManual`, `run`, `runAsync`  |
+| `genetic/CMAES`          | CMA-ES for real vectors in a box, run by the same drivers         |
 | `genetic/Progress`       | a live report: round, best so far, stall, speed, ETA, stop reason |
 | `genetic/BitString`      | `Uint8Array` genomes: bit flip; uniform, one- and two-point       |
 | `genetic/RealVector`     | `Float64Array` genomes in a box: SBX, blend, Gaussian, polynomial |

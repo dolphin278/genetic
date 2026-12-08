@@ -84,7 +84,7 @@ string keys. Keep string keys.
 
 | module                                | node   | bun    | bun-compile | scriptc                                                                                                                      | bun-aot         |
 | ------------------------------------- | ------ | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| all 12 public modules and internal/\* | golden | golden | golden      | golden; 15–31 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
+| all 13 public modules and internal/\* | golden | golden | golden      | golden; 16–35 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
 
 ## Mutation record for the statistical tests (spec §10.1)
 
@@ -115,6 +115,12 @@ When you add or change a stat test, break the code once and record the row here.
 | flip: the first skip is `1 + …`, so gene 0 never flips                       | B4 at rates 0.02, 0.1, 0.5 |
 | uniform crossover uses `1 - bias`                                            | B5                         |
 | two-point cuts drawn from `int(rng, L)`, so the last gene never comes from b | two-point                  |
+
+### `CMAES.stat.test.ts`
+
+| mutant                                  | caught by                                |
+| --------------------------------------- | ---------------------------------------- |
+| rank-mu update removed (rank-one stays) | C-S1 rotated ellipsoid and rotated cigar |
 
 ### `Permutation.stat.test.ts`
 

@@ -314,6 +314,13 @@ export interface Strategy<G> {
         rows: number,
       ) => void)
     | undefined;
+  /**
+   * Whether the algorithm can make no further progress. The drivers read it
+   * after every tell, once no Stop in `until` has fired, and end the run with
+   * stopReason `"converged"`; `converged(ga)` reports it to ask/tell callers.
+   * It must stay true once it is true and must not throw.
+   */
+  readonly converged?: (() => boolean) | undefined;
 }
 
 /**
@@ -358,6 +365,7 @@ interface State<G> {
   readonly sample: Strategy<G>["sample"];
   readonly rerank: Strategy<G>["rerank"];
   readonly update: Strategy<G>["update"];
+  readonly converged: Strategy<G>["converged"];
   /** Current rows (generational: N; plus: 2N, rows N..2N offspring or dead). */
   pop: G[];
   /** Generational: next generation's rows; plus: reorder temp (2N). */
@@ -728,6 +736,7 @@ function build<G, K extends Kind>(
     sample,
     rerank: strategy === undefined ? undefined : strategy.rerank,
     update: strategy === undefined ? undefined : strategy.update,
+    converged: strategy === undefined ? undefined : strategy.converged,
     pop,
     next,
     score: new Float64Array(rows),
@@ -1208,7 +1217,16 @@ function met<G>(st: State<G>, s: Stop, best: Scored<G>): boolean {
   }
 }
 
-/** The first Stop in list order that fires after `step`, or undefined. */
+/** Whether the engine's algorithm has said it can make no further progress. */
+function stuck<G>(st: State<G>): boolean {
+  const f = st.converged;
+  return f !== undefined && f();
+}
+
+/**
+ * The reason to stop after `step`, or undefined: the first Stop in list order
+ * that fires, else `"converged"`.
+ */
 function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefined {
   const until = t.until;
   const best = st.best;
@@ -1240,13 +1258,14 @@ function fired<G>(st: State<G>, t: Tracker, step: Step<G>): StopReason | undefin
       return s.kind;
     }
   }
-  return undefined;
+  return stuck(st) ? "converged" : undefined;
 }
 
 /**
  * A resumed engine whose generations, evaluations or target stop already
  * holds ends at once, without breeding: the Outcome for the first such Stop
- * in list order, or undefined (also for an engine never told).
+ * in list order, else `"converged"` for a converged engine, else undefined
+ * (also for an engine never told).
  */
 function resumed<G>(st: State<G>, t: Tracker): Outcome<G> | undefined {
   if (!st.told) return undefined;
@@ -1255,7 +1274,7 @@ function resumed<G>(st: State<G>, t: Tracker): Outcome<G> | undefined {
     const s = until[i]!;
     if (met(st, s, st.best)) return outcome(st, s.kind);
   }
-  return undefined;
+  return stuck(st) ? outcome(st, "converged") : undefined;
 }
 
 function runStart<G>(st: State<G>, until: readonly Stop[]): RunStart {
@@ -1351,11 +1370,13 @@ function round<G>(st: State<G>, fitness: (genome: G) => number): Step<G> {
 
 /**
  * Runs ask → fitness → tell on a sync engine until a Stop in `until` fires
- * (checked in list order after each tell), `onStep` returns `"stop"`
+ * (checked in list order after each tell), the engine has converged (reason
+ * `"converged"`, only `CMAES` engines; see `converged`), `onStep` returns `"stop"`
  * (reason `"hook"`) or `options.signal` aborts (checked between generations;
  * reason `"aborted"`, or a throw of `signal.reason` before the first tell).
  * A resumed engine whose generations, evaluations or target stop already
- * holds returns at once without breeding. Throws `RangeError` for an empty
+ * holds, or that has converged, returns at once without breeding. Throws
+ * `RangeError` for an empty
  * `until` or an invalid Stop in it, `RangeError` (cause `{ code,
  * generation, index, value }`) for a non-finite fitness or bad violation;
  * user throws propagate unchanged (after `onError`) and the engine can be
@@ -1466,8 +1487,8 @@ export function hooks<G>(...sets: readonly RunHooks<G>[]): RunHooks<G> {
 /**
  * `run` as a generator on a sync engine: yields each Step, returns the
  * Outcome. Validates `until` and the engine kind at call time. A resumed
- * engine whose generations, evaluations or target stop already holds
- * returns at once, yielding nothing. Each round (ask → fitness → tell) owns
+ * engine whose generations, evaluations or target stop already holds, or
+ * that has converged, returns at once, yielding nothing. Each round (ask → fitness → tell) owns
  * the engine while it runs; between yields the engine is free, so another
  * driver may advance it and the generator continues from there. A round
  * started while a `run`/`runAsync` owns the engine throws `RangeError`
@@ -1670,6 +1691,17 @@ export function population<G>(ga: Ga<G>): readonly Scored<G>[] {
     out.push(scored(st.pop[o]!, st.raw[o]!, st.viol[o]!));
   }
   return out;
+}
+
+/**
+ * Whether the search has collapsed and can make no further progress. Only a
+ * `CMAES` engine ever does; a `GA.make*` engine is always false. `run`,
+ * `steps` and `runAsync` check it themselves and end with stopReason
+ * `"converged"`; ask/tell callers read it after `tell` and stop their loop.
+ * Once true it stays true. O(1), no allocation.
+ */
+export function converged<G>(ga: Ga<G>): boolean {
+  return stuck(stateOf(ga));
 }
 
 /** The seed this engine draws from (the replay handle). */

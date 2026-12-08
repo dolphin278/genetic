@@ -47,8 +47,12 @@ export type Stop =
   /** Fires when clock() - start >= ms, by the engine's injected clock. */
   | { readonly kind: "time"; readonly ms: number };
 
-/** Why a run ended: a Stop kind, an `onStep` hook returning `"stop"`, or an abort signal. */
-export type StopReason = Stop["kind"] | "hook" | "aborted";
+/**
+ * Why a run ended: a Stop kind, an `onStep` hook returning `"stop"`, an abort
+ * signal, or `"converged"`: the search collapsed and can make no further
+ * progress (`CMAES` engines only; no Stop in `until` asks for it).
+ */
+export type StopReason = Stop["kind"] | "hook" | "aborted" | "converged";
 
 /** The `Stop` variant whose `kind` is `K`: what each constructor returns. */
 export type StopOf<K extends Stop["kind"]> = Extract<Stop, { readonly kind: K }>;

@@ -138,7 +138,8 @@ the bottom of this file (view the source).
     Advanced · tutorial paper · free.
     CMA-ES is often the strongest choice for problems over real numbers; this
     is its author's own explanation. The reference implementation is
-    [pycma](https://github.com/CMA-ES/pycma).
+    [pycma](https://github.com/CMA-ES/pycma). `genetic/CMAES` follows this
+    tutorial ([how to use it](./representations.md#cma-es-for-real-vectors)).
 
 19. **[No free lunch theorems for optimization](https://doi.org/10.1109/4235.585893)**,
     D. H. Wolpert and W. G. Macready, _IEEE Transactions on Evolutionary

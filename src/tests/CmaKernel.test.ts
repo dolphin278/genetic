@@ -1,0 +1,267 @@
+// The expected numbers below were computed with numpy straight from equations
+// 38-58 of arXiv:1604.00772v2 (C^(-1/2) formed explicitly), not from this code.
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import * as CmaKernel from "../internal/CmaKernel.ts";
+import * as Random from "../Random.ts";
+import * as ScriptedRng from "./fixtures/ScriptedRng.ts";
+
+function near(actual: ArrayLike<number>, expected: readonly number[], label: string): void {
+  for (let i = 0; i < expected.length; i++) {
+    const e = expected[i]!;
+    assert.ok(
+      Math.abs(actual[i]! - e) <= 1e-12 * Math.max(1, Math.abs(e)),
+      `${label}[${i}]: ${actual[i]} vs ${e}`,
+    );
+  }
+}
+
+/** The two words for which `Random.gaussian` returns sign(u)·sqrt(-4 ln|u|): the polar method with v = 0. */
+function gauss(u: number): bigint[] {
+  return [ScriptedRng.float((u + 1) / 2), ScriptedRng.float(0.5)];
+}
+
+function words(rows: readonly (readonly [number, number])[]): bigint[] {
+  return rows.flatMap(([a, b]) => [...gauss(a), ...gauss(b)]);
+}
+
+function batchOf(lambda: number, n: number): Float64Array[] {
+  return Array.from({ length: lambda }, () => new Float64Array(n));
+}
+
+/** C's upper triangle for n = 2. */
+function covariance(es: CmaKernel.Cma): number[] {
+  return [es.C[0]!, es.C[1]!, es.C[3]!];
+}
+
+const CALM = [
+  [0.75, -0.75],
+  [-0.5, 0.875],
+  [0.875, 0.875],
+  [-0.875, 0.5],
+  [0.5, 0.25],
+  [-0.25, -0.5],
+] as const;
+const JUMP = [
+  [0.125, 0.125],
+  [0.875, -0.875],
+  [0.25, 0.125],
+  [-0.5, -0.5],
+  [0.125, 0.25],
+  [-0.875, 0.75],
+] as const;
+
+function engine(start: readonly number[] | undefined): CmaKernel.Cma {
+  return CmaKernel.make([-1, 0], [1, 10], 6, 0.3, start);
+}
+
+const zeros = new Float64Array(6);
+const distinct = Float64Array.of(1, 2, 3, 4, 5, 6);
+
+describe("CmaKernel constants", () => {
+  it("n=2, lambda=6: all six weights, with the negative sum 1 + 2 mueffNeg / (mueff + 2) as the active bound (catches mueffNeg in that denominator)", () => {
+    const es = engine(undefined);
+    near(
+      es.weights,
+      [
+        0.6370425712412168, 0.28457025743803294, 0.07838717132075033, -0.28638378259655295,
+        -0.7649580940851276, -1.1559817781589212,
+      ],
+      "w",
+    );
+    near(
+      [-(es.weights[3]! + es.weights[4]! + es.weights[5]!)],
+      [2.207323654840602],
+      "negative sum",
+    );
+  });
+
+  it("n=2, lambda=6: mueff, cc, cs, c1, cmu, damps, chiN (catches the 1/4 term missing from cmu)", () => {
+    const es = engine(undefined);
+    near(
+      [es.mueff, es.cc, es.cs, es.c1, es.cmu, es.damps, es.chiN],
+      [
+        2.0286114646100617, 0.6245545390268264, 0.44620498737831715, 0.1548153998964136,
+        0.08559277942666424, 1.4462049873783172, 1.254272742818995,
+      ],
+      "constants",
+    );
+    assert.deepEqual([es.mu, es.every, es.flatLimit], [3, 1, 20]);
+  });
+});
+
+describe("CmaKernel.sample", () => {
+  it("without start draws the mean (one float per coordinate) and then two Gaussians per candidate in candidate order (catches a changed draw order)", () => {
+    const es = engine(undefined);
+    const rng = ScriptedRng.make([
+      ScriptedRng.float(0.25),
+      ScriptedRng.float(0.875),
+      ...words(CALM),
+    ]);
+    const batch = batchOf(6, 2);
+    CmaKernel.sample(es, batch, rng);
+    assert.equal(ScriptedRng.used(rng), 2 + 6 * 2 * 2);
+    near(es.mean, [0.25, 0.875], "mean");
+    near(
+      batch.flatMap((x) => Array.from(x)),
+      [
+        0.143632025563182, 5.53183987218409, -0.5009344666107629, 9.0574831506958,
+        -0.06149663013916018, 9.0574831506958, -0.9385033698608398, 6.254672333053815,
+        0.4990655333892371, 4.185539864907151, -0.08710797298143014, 3.754672333053814,
+      ],
+      "x",
+    );
+  });
+
+  it("with start scales it into the box and draws no float for the mean (catches a start in the wrong coordinates)", () => {
+    const es = engine([-0.5, 8.75]);
+    const rng = ScriptedRng.make(words(CALM));
+    CmaKernel.sample(es, batchOf(6, 2), rng);
+    assert.equal(ScriptedRng.used(rng), 24);
+    assert.deepEqual(Array.from(es.mean), [0.25, 0.875]);
+  });
+
+  it("keeps a candidate at the upper bound inside it when l + (h - l) rounds above h (catches a missing clamp)", () => {
+    // -0.1 + (0.3 - -0.1) is 0.30000000000000004.
+    const es = CmaKernel.make([-0.1], [0.3], 4, 0.3, [0.3]);
+    es.sigma = 0;
+    const batch = batchOf(4, 1);
+    CmaKernel.sample(es, batch, Random.stream(1n, 0, 0));
+    for (const x of batch) assert.equal(x[0], 0.3);
+  });
+
+  it("never emits NaN: a non-finite step goes to the lower bound (catches a NaN gene after overflow)", () => {
+    const es = engine([0, 5]);
+    es.sigma = Infinity;
+    const batch = batchOf(6, 2);
+    CmaKernel.sample(es, batch, Random.stream(1n, 0, 0));
+    for (const x of batch) assert.deepEqual(Array.from(x), [-1, 0]);
+  });
+});
+
+describe("CmaKernel.update", () => {
+  it("one round with h_sigma = 1: mean, step size, both paths and C (catches a wrong rank-one, rank-mu or active term)", () => {
+    const es = engine([-0.5, 8.75]);
+    CmaKernel.sample(es, batchOf(6, 2), ScriptedRng.make(words(CALM)));
+    CmaKernel.update(es, Int32Array.of(2, 0, 3, 5, 1, 4), zeros, distinct);
+    near(es.mean, [0.4640654033329785, 0.9622503520753247], "mean");
+    near([es.sigma], [0.27589931756373903], "sigma");
+    near(es.ps, [0.846230624706149, 0.3449129041542732], "ps");
+    near(es.pc, [0.9419579985875278, 0.3839301715144017], "pc");
+    near(covariance(es), [0.9381807140552033, -0.01928482133826026, 0.8776791035361268], "C");
+  });
+
+  it("one round with h_sigma = 0 leaves pc alone and keeps the decay correction (catches h_sigma ignored)", () => {
+    const es = engine([0, 5]);
+    CmaKernel.sample(es, batchOf(6, 2), ScriptedRng.make(words(JUMP)));
+    CmaKernel.update(es, Int32Array.of(0, 2, 4, 1, 3, 5), zeros, distinct);
+    near(es.mean, [1.320034878479392, 1.3527705914848762], "mean");
+    near([es.sigma], [0.6962432966403105], "sigma");
+    near(es.ps, [3.241713124549258, 3.371121998825601], "ps");
+    assert.deepEqual(Array.from(es.pc), [0, 0]);
+    near(covariance(es), [1.5732031235151025, 0.7156398825080474, 1.5497127033310183], "C");
+  });
+
+  it("grows the step size by at most a factor e per round (catches an uncapped exponent)", () => {
+    const es = engine([0, 5]);
+    const far = Array.from({ length: 6 }, () => [1 / 1024, 1 / 1024] as const);
+    CmaKernel.sample(es, batchOf(6, 2), ScriptedRng.make(words(far)));
+    CmaKernel.update(es, Int32Array.of(0, 1, 2, 3, 4, 5), zeros, distinct);
+    near([es.sigma], [0.3 * Math.E], "sigma");
+  });
+
+  it("a zero step with a negative weight contributes nothing instead of 0/0 (catches NaN in C)", () => {
+    const es = engine([0, 5]);
+    // u = 0, v = 0.5: the polar method returns 0.
+    const zero = [ScriptedRng.float(0.5), ScriptedRng.float(0.75)];
+    const draws = Array.from({ length: 12 }, () => zero).flat();
+    CmaKernel.sample(es, batchOf(6, 2), ScriptedRng.make(draws));
+    CmaKernel.update(es, Int32Array.of(0, 1, 2, 3, 4, 5), zeros, distinct);
+    assert.ok(es.C.every((x) => Number.isFinite(x)));
+  });
+
+  it("refactorises C only every floor(1/(10 n (c1+cmu))) rounds (catches an O(n^3) decomposition every round)", () => {
+    const n = 100;
+    const es = CmaKernel.make(
+      Array.from({ length: n }, () => 0),
+      Array.from({ length: n }, () => 1),
+      4,
+      0.3,
+      undefined,
+    );
+    assert.equal(es.every, 3);
+    const batch = batchOf(4, n);
+    const rng = Random.stream(2n, 0, 0);
+    const order = Int32Array.of(0, 1, 2, 3);
+    const changed: boolean[] = [];
+    for (let round = 0; round < 6; round++) {
+      const before = es.D.join();
+      CmaKernel.sample(es, batch, rng);
+      CmaKernel.update(es, order, zeros, distinct);
+      changed.push(es.D.join() !== before);
+    }
+    assert.deepEqual(changed, [false, false, true, false, false, true]);
+  });
+});
+
+/** One sample + update with the identity order and the given ranking keys. */
+function step(es: CmaKernel.Cma, score = distinct, viol = zeros): void {
+  CmaKernel.sample(es, batchOf(es.lambda, es.n), Random.stream(3n, es.updates, 1));
+  CmaKernel.update(es, Int32Array.of(0, 1, 2, 3, 4, 5), viol, score);
+}
+
+describe("CmaKernel convergence", () => {
+  it("a step below 1e-12 of the box converges (catches the lower step test missing)", () => {
+    const es = engine(undefined);
+    es.sigma = 1e-14;
+    step(es);
+    assert.equal(es.converged, true);
+  });
+
+  it("a step above 1e12 of the box converges (catches a diverging search that never ends)", () => {
+    const es = engine(undefined);
+    es.sigma = 1e14;
+    step(es);
+    assert.equal(es.converged, true);
+  });
+
+  it("an axis ratio above 1e7 converges, one below does not (catches a degenerate C going unnoticed)", () => {
+    for (const [variance, expected] of [
+      [1e16, true],
+      [1e12, false],
+    ] as const) {
+      const es = engine(undefined);
+      es.C[0] = variance;
+      step(es);
+      assert.equal(es.converged, expected, String(variance));
+    }
+  });
+
+  it("converges after exactly 10 + ceil(30 n / lambda) tied batches in a row, and a mixed batch restarts the count (catches an off-by-one or a counter never reset)", () => {
+    const tied = new Float64Array(6);
+    const es = engine(undefined);
+    for (let i = 0; i < 19; i++) step(es, tied);
+    assert.equal(es.converged, false);
+    step(es, distinct);
+    for (let i = 0; i < 19; i++) step(es, tied);
+    assert.equal(es.converged, false);
+    step(es, tied);
+    assert.equal(es.converged, true);
+  });
+
+  it("equal fitness with unequal violation is not a tie (catches a constrained search ending on a flat objective)", () => {
+    const es = engine(undefined);
+    for (let i = 0; i < 40; i++) step(es, new Float64Array(6), distinct);
+    assert.equal(es.converged, false);
+  });
+
+  it("stays converged and changes nothing in later updates (catches a flag that flaps or a drifting final distribution)", () => {
+    const es = engine(undefined);
+    es.sigma = 1e-14;
+    step(es);
+    const frozen = [es.sigma, es.mean.join(), es.C.join(), es.updates];
+    step(es);
+    assert.equal(es.converged, true);
+    assert.deepEqual([es.sigma, es.mean.join(), es.C.join(), es.updates], frozen);
+  });
+});

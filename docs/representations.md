@@ -76,6 +76,57 @@ config; `make` validates it.
 SBX and polynomial mutation keep their output inside the bounds by
 construction (then clamp); Gaussian mutation and blend crossover use `repair`.
 
+## CMA-ES for real vectors
+
+SBX and polynomial mutation change each number on its own. When the numbers
+interact (a curved valley, tilted or very unequally stretched axes),
+`genetic/CMAES` is usually the better search: it learns a covariance matrix of
+the promising steps. It is not a representation. It builds a whole engine, which
+you drive with the same `GA` functions:
+
+<!-- @run -->
+
+```ts
+import * as CMAES from "genetic/CMAES";
+import * as GA from "genetic/GA";
+import * as Problems from "genetic/Problems";
+import * as RealVector from "genetic/RealVector";
+import * as Stop from "genetic/Stop";
+
+const es = CMAES.makeExn({
+  ...RealVector.box(10, -5, 5),
+  sense: "minimize",
+  seed: 1n,
+  fitness: Problems.rosenbrock,
+});
+const out = GA.run(es, [Stop.target(1e-8), Stop.evaluations(100_000)]);
+console.log(out.stopReason, String(out.evaluations));
+```
+
+```text
+target 6520
+```
+
+- **Config.** `lower`, `upper` and `sense`; optional `populationSize` (default
+  `4 + floor(3 ln d)`), `sigma` (initial step as a fraction of the box, default
+  0.3), `start`, `violation`, `seed`, `nonFinite` and `clock`.
+- **Bounds.** A candidate outside the box is mirrored back in before you see it.
+  When the optimum lies on a bound this costs about as much as an interior
+  optimum; libraries with a smooth boundary transform, such as pycma, can need
+  fewer evaluations there.
+- **When it stops by itself.** Once the search has collapsed (its steps are
+  below 1e-12 of the box or above 1e12, the longest axis is 1e7 times the
+  shortest, or whole rounds keep tying) the run ends with
+  `stopReason: "converged"`. It does not restart. On a function with many local
+  minima, try another seed and a larger `populationSize`
+  ([`examples/cmaes.ts`](https://github.com/dolphin278/genetic/blob/master/examples/cmaes.ts)
+  shows the loop).
+- **Ask/tell.** Stop your loop when `GA.converged(es)` is true. Rounds asked
+  after that sample the final distribution, which no longer changes.
+- **Size.** At most 1000 dimensions; about 100 is the practical range, since
+  each round costs `O(populationSize * d^2)` plus an `O(d^3)`
+  eigendecomposition.
+
 ## Permutation
 
 <!-- @run -->

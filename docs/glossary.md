@@ -131,7 +131,9 @@ on the first place anyone named, without looking at the others, is premature.
 
 **In genetic:** watch `Step.stdev` (spread of the scores) shrink. Raise
 `populationSize`, weaken [selection pressure](#selection-pressure) or allow
-more [mutation](#mutation) when it happens too early.
+more [mutation](#mutation) when it happens too early. A
+[CMA-ES](#evolution-strategy) engine detects the end of its own search:
+`GA.converged` turns true and the run stops with `converged`.
 
 **Also called:** premature convergence (the failure mode).
 
@@ -217,8 +219,10 @@ the best-known member; it learns which directions are promising.
 **Everyday picture:** tuning a radio: big turns of the dial while you are far
 off, small ones as the station comes in.
 
-**In genetic:** not built in; `replacement: "plus"` is the (μ+μ) survivor rule
-from this family. See [learn.md](./learn.md) for the CMA-ES tutorial.
+**In genetic:** `genetic/CMAES` is CMA-ES
+([how to use it](./representations.md#cma-es-for-real-vectors));
+`replacement: "plus"` is the (μ+μ) survivor rule from this family. See
+[learn.md](./learn.md) for the CMA-ES tutorial.
 
 **Also called:** evolution strategies, ES, CMA-ES.
 
@@ -732,8 +736,10 @@ or after three weekends, whichever comes first."
 - `Stop.stagnation(g)`: see [stagnation](#stagnation).
 - `Stop.time(ms)`: after `ms` milliseconds by the config `clock`.
 
-Two more reasons have no constructor: `hook` (your `onStep` returned `"stop"`)
-and `aborted` (the `signal` given to `GA.run` or `GA.runAsync` fired).
+Three more reasons have no constructor: `hook` (your `onStep` returned
+`"stop"`), `aborted` (the `signal` given to `GA.run` or `GA.runAsync` fired)
+and `converged` (a [CMA-ES](#evolution-strategy) search collapsed and can make
+no further progress).
 
 **Also called:** termination criterion, budget.
 

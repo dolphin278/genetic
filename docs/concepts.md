@@ -115,12 +115,15 @@ the rounds do not divide the budget; each round after generation 0 scores
 Generation 0 always runs, so a budget below `populationSize` ends after it
 with `populationSize` evaluations.
 
-Two more reasons exist: `"hook"` (your `onStep` returned `"stop"`) and
-`"aborted"` (the `signal` given to `run` or `runAsync` fired). The drivers
+Three more reasons exist: `"hook"` (your `onStep` returned `"stop"`),
+`"aborted"` (the `signal` given to `run` or `runAsync` fired) and
+`"converged"` (a [CMA-ES](./representations.md#cma-es-for-real-vectors) search
+collapsed and can make no further progress; no `until` entry asks for it). The drivers
 check `until` when the run starts: an empty list, or a hand-built `Stop` the
 constructors would reject, is a `RangeError` (a run with no stop condition
 would never end). A resumed run whose generation, evaluation or target stop
-already holds returns at once without breeding.
+already holds, or whose engine has converged, returns at once without
+breeding.
 
 ## Noisy scores
 

@@ -1,0 +1,9 @@
+run target 6520 9.58830095523453e-9
+fingerprint 056176eca1c5c4d1 over 652 rounds
+ask/tell converged after 184 rounds at 2.2249683781100224e-23
+async target 664 4.945578058246838e-9
+rastrigin 10 converged 4750 1.9899181141865796
+rastrigin 20 converged 12860 2.9848771712798694
+rastrigin 40 target 8360 5.7102962358612785e-9
+constraint stagnation 0 0.5000000000002918
+peak converged 1.9999999965897928 3

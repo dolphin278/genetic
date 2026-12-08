@@ -57,6 +57,9 @@
       "BitString": [
         "src/BitString.d.cts"
       ],
+      "CMAES": [
+        "src/CMAES.d.cts"
+      ],
       "GA": [
         "src/GA.d.cts"
       ],
@@ -105,6 +108,14 @@
       },
       "types": "./src/BitString.d.ts",
       "default": "./src/BitString.js"
+    },
+    "./CMAES": {
+      "require": {
+        "types": "./src/CMAES.d.cts",
+        "default": "./src/CMAES.js"
+      },
+      "types": "./src/CMAES.d.ts",
+      "default": "./src/CMAES.js"
     },
     "./GA": {
       "require": {

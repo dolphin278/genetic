@@ -80,6 +80,7 @@ Add that paragraph to your app's `AGENTS.md`. In a monorepo, resolve
 | Stop after N generations, N evaluations, a target, a plateau or a time | `Stop`               | `generations`, `evaluations` (a budget; round 0 always runs), `target`, `stagnation`, `time`                             | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
 | Add a constraint                                                       | `GA`                 | `Config.violation` (>= 0, 0 = feasible)                                                                                  | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
 | Inspect the current population                                         | `GA`                 | `population`, `generation`, `seed`                                                                                       | [knapsack.ts](./examples/knapsack.ts)                                                                                       |
+| Optimise real numbers that interact (CMA-ES)                           | `CMAES`, `GA`        | `CMAES.makeExn({ ...RealVector.box(d, lo, hi), sense, fitness })`, then `GA.run`; `GA.converged` in ask/tell             | [cmaes.ts](./examples/cmaes.ts)                                                                                             |
 | Change parent selection                                                | `Selection`          | `tournament` (default 2), `truncation`, `rank`, `roulette`                                                               | [custom-genome.ts](./examples/custom-genome.ts)                                                                             |
 | Tune a few numbers with a budget of scorings                           | `RealVector`, `Stop` | `box`, `Stop.evaluations(n)`                                                                                             | [README "Tune a few dials"](./README.md#tune-a-few-dials), [rastrigin.ts](./examples/rastrigin.ts)                          |
 | Split things into groups (tables, teams, rooms)                        | `Permutation`        | read the order in chunks of the group size                                                                               | [Make it yours](./docs/examples.md#make-it-yours) = [seating.ts](./examples/seating.ts)                                     |
@@ -172,7 +173,12 @@ export; `require("genetic/GA")` works), `new Task(...)` (0.3 API, removed).
 13. **`Stop.evaluations(n)` is a hard budget.** The run stops before a round
     that would pass `n` scorings; generation 0 (`populationSize` scorings)
     always runs.
-14. **`Progress.reporter()` prints JSON Lines when stderr is not a terminal**,
+14. **A `CMAES` run can end with `stopReason: "converged"`**, a reason not in
+    your `until` list: the search collapsed and does not restart. On a bumpy
+    problem, run again with another seed and a larger `populationSize`. In an
+    ask/tell loop, stop when `GA.converged(es)` is true. It takes no
+    `representation`, `elitism` or `selection`.
+15. **`Progress.reporter()` prints JSON Lines when stderr is not a terminal**,
     including `2>&1 | tail`. Pass `{ format: "text" }` for human lines
     through a pipe.
 

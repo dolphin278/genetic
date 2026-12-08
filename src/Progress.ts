@@ -488,6 +488,8 @@ function reasonText(r: StopReason): string {
       return "onStep asked to stop";
     case "aborted":
       return "aborted";
+    case "converged":
+      return "search converged";
     default:
       return unreachable(r);
   }

@@ -1,0 +1,329 @@
+/**
+ * CmaKernel — the CMA-ES sampling and update steps over one preallocated state record.
+ *
+ * When to use: only `genetic/CMAES` (and its tests) call it. It knows nothing
+ * about configs, ranking or drivers: the GA engine evaluates and orders the
+ * batch and hands the order back to `update`.
+ *
+ * Internal design: Hansen's tutorial (arXiv:1604.00772v2) equations 38-58
+ * with active (negative) weights, in coordinates where the search box is
+ * [0, 1]^n. A candidate outside the box is mirrored in before the caller sees
+ * it; `update` uses the unmirrored step. `sample` keeps each z and y = BDz, so
+ * C^(-1/2)·y is B·z and its squared norm |z|², with no second O(λn²) pass.
+ * C = B·D²·Bᵀ is refactorised every max(1, floor(1/(10n(c1+cmu)))) updates.
+ *
+ * Design tradeoffs: `DetMath` log/exp and `Math.sqrt` only, for identical
+ * trajectories. The log step-size change is capped at 1 per round. Once a
+ * collapse test fires, `converged` stays true and `update` does nothing, so a
+ * caller that keeps asking samples the final distribution and no value can
+ * overflow. No restarts.
+ *
+ * Prior art: Hansen & Ostermeier 2001; Jastrebski & Arnold 2006 (active
+ * CMA); pycma (termination thresholds).
+ *
+ * @example
+ * ```ts
+ * import * as CmaKernel from "./CmaKernel.ts";
+ * const es = CmaKernel.make([-1, -1], [1, 1], 6, 0.3, undefined);
+ * console.log(es.converged, es.weights.length);
+ * ```
+ */
+
+import { float, gaussian, type Rng } from "../Random.ts";
+import { exp, log } from "./DetMath.ts";
+import { symmetric } from "./Eigen.ts";
+
+/** Converged when the largest standard deviation, as a fraction of the box, leaves this range. */
+const MIN_STEP = 1e-12;
+const MAX_STEP = 1e12;
+/** Converged when the longest axis of the distribution exceeds the shortest by this factor. */
+const MAX_AXIS_RATIO = 1e7;
+/** Floor for an eigenvalue of C: rounding can make a tiny one zero or negative. */
+const MIN_EIGENVALUE = 1e-30;
+
+/** Everything one search holds; every array is allocated by `make`. */
+export interface Cma {
+  readonly n: number;
+  readonly lambda: number;
+  readonly mu: number;
+  /** λ recombination weights, best first: the first μ sum to 1, the rest are <= 0. */
+  readonly weights: Float64Array;
+  readonly weightSum: number;
+  readonly mueff: number;
+  readonly cs: number;
+  readonly damps: number;
+  readonly cc: number;
+  readonly c1: number;
+  readonly cmu: number;
+  /** E|N(0, I)|. */
+  readonly chiN: number;
+  /** Updates between eigendecompositions. */
+  readonly every: number;
+  /** Rounds in a row in which the whole batch may tie before the search is converged. */
+  readonly flatLimit: number;
+  readonly sigma0: number;
+  readonly start: Float64Array | undefined;
+  readonly lo: Float64Array;
+  readonly hi: Float64Array;
+  /** Mean, in box coordinates (may leave [0, 1]; candidates are mirrored in). */
+  readonly mean: Float64Array;
+  /** Covariance; only the upper triangle is kept. */
+  readonly C: Float64Array;
+  /** Eigenvectors of C in columns, and the square roots of its eigenvalues. */
+  readonly B: Float64Array;
+  readonly D: Float64Array;
+  readonly pc: Float64Array;
+  readonly ps: Float64Array;
+  /** The last batch: z ~ N(0, I) and y = B·D·z, one row per candidate. */
+  readonly Z: Float64Array;
+  readonly Y: Float64Array;
+  /** Scratch of length n. */
+  readonly t: Float64Array;
+  readonly yw: Float64Array;
+  readonly zw: Float64Array;
+  sigma: number;
+  /** (1 - cs)^(2·updates), for the step-size path's start-up correction. */
+  decay: number;
+  updates: number;
+  flat: number;
+  started: boolean;
+  converged: boolean;
+}
+
+/**
+ * A fresh search over the box [lower, upper] (validated by the caller) with
+ * `lambda >= 4` candidates per round and initial step `sigma` as a fraction
+ * of the box. Without `start` the first `sample` draws the mean. Allocates
+ * O(n² + λn) doubles once.
+ */
+export function make(
+  lower: readonly number[],
+  upper: readonly number[],
+  lambda: number,
+  sigma: number,
+  start: readonly number[] | undefined,
+): Cma {
+  const n = lower.length;
+  const mu = Math.floor(lambda / 2);
+  // Eq. 49: the raw weights, positive for the better half.
+  const w = new Float64Array(lambda);
+  const half = log((lambda + 1) / 2);
+  for (let i = 0; i < lambda; i++) w[i] = half - log(i + 1);
+  let positive = 0;
+  let positive2 = 0;
+  let negative = 0;
+  let negative2 = 0;
+  for (let i = 0; i < lambda; i++) {
+    const x = w[i]!;
+    if (i < mu) {
+      positive += x;
+      positive2 += x * x;
+    } else {
+      negative -= x;
+      negative2 += x * x;
+    }
+  }
+  const mueff = (positive * positive) / positive2;
+  const mueffNegative = (negative * negative) / negative2;
+  const cc = (4 + mueff / n) / (n + 4 + (2 * mueff) / n);
+  const cs = (mueff + 2) / (n + mueff + 5);
+  const c1 = 2 / ((n + 1.3) * (n + 1.3) + mueff);
+  const cmu = Math.min(1 - c1, (2 * (0.25 + mueff + 1 / mueff - 2)) / ((n + 2) * (n + 2) + mueff));
+  const damps = 1 + 2 * Math.max(0, Math.sqrt((mueff - 1) / (n + 1)) - 1) + cs;
+  // Eq. 50-53: the size of the negative weights (the denominator of the second bound is mueff).
+  const scale = Math.min(
+    1 + c1 / cmu,
+    1 + (2 * mueffNegative) / (mueff + 2),
+    (1 - c1 - cmu) / (n * cmu),
+  );
+  let weightSum = 0;
+  for (let i = 0; i < lambda; i++) {
+    w[i] = i < mu ? w[i]! / positive : (scale * w[i]!) / negative;
+    weightSum += w[i]!;
+  }
+  const es: Cma = {
+    n,
+    lambda,
+    mu,
+    weights: w,
+    weightSum,
+    mueff,
+    cs,
+    damps,
+    cc,
+    c1,
+    cmu,
+    chiN: Math.sqrt(n) * (1 - 1 / (4 * n) + 1 / (21 * n * n)),
+    every: Math.max(1, Math.floor(1 / (10 * n * (c1 + cmu)))),
+    flatLimit: 10 + Math.ceil((30 * n) / lambda),
+    sigma0: sigma,
+    start: start === undefined ? undefined : Float64Array.from(start),
+    lo: Float64Array.from(lower),
+    hi: Float64Array.from(upper),
+    mean: new Float64Array(n),
+    C: identity(n),
+    B: identity(n),
+    D: new Float64Array(n).fill(1),
+    pc: new Float64Array(n),
+    ps: new Float64Array(n),
+    Z: new Float64Array(lambda * n),
+    Y: new Float64Array(lambda * n),
+    t: new Float64Array(n),
+    yw: new Float64Array(n),
+    zw: new Float64Array(n),
+    sigma,
+    decay: 1,
+    updates: 0,
+    flat: 0,
+    started: false,
+    converged: false,
+  };
+  return es;
+}
+
+function identity(n: number): Float64Array {
+  const m = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) m[i * n + i] = 1;
+  return m;
+}
+
+/** The initial mean: `start` scaled into the box, else one `float` draw per coordinate. */
+function place(es: Cma, rng: Rng): void {
+  const { n, mean, lo, hi, start } = es;
+  for (let i = 0; i < n; i++) {
+    mean[i] = start === undefined ? float(rng) : (start[i]! - lo[i]!) / (hi[i]! - lo[i]!);
+  }
+}
+
+/**
+ * Writes `lambda` candidates into `batch` (each a `Float64Array(n)`), in the
+ * caller's coordinates and inside the box. Draws: on the first call without
+ * `start`, n floats for the mean; then n Gaussians per candidate, candidate by
+ * candidate. O(λn²), no allocation.
+ */
+export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void {
+  if (!es.started) {
+    es.started = true;
+    place(es, rng);
+  }
+  const { n, lambda, mean, B, D, Z, Y, t, lo, hi } = es;
+  const sigma = es.sigma;
+  for (let k = 0; k < lambda; k++) {
+    const row = k * n;
+    for (let j = 0; j < n; j++) {
+      const z = gaussian(rng);
+      Z[row + j] = z;
+      t[j] = D[j]! * z;
+    }
+    const x = batch[k]!;
+    for (let i = 0; i < n; i++) {
+      let y = 0;
+      for (let j = 0; j < n; j++) y += B[i * n + j]! * t[j]!;
+      Y[row + i] = y;
+      let u = mean[i]! + sigma * y;
+      // Mirror at 0 and 1 with period 2 (`%` is exact in IEEE).
+      if (!(u >= 0 && u <= 1)) {
+        u %= 2;
+        if (u < 0) u += 2;
+        if (u > 1) u = 2 - u;
+      }
+      const l = lo[i]!;
+      const h = hi[i]!;
+      const v = l + (h - l) * u;
+      // The rounding of l + (h - l)·u may step outside; NaN goes to l, so a gene is never NaN.
+      x[i] = v >= l ? (v <= h ? v : h) : l;
+    }
+  }
+}
+
+/**
+ * Moves the distribution toward the candidates of the last `sample`.
+ * `order[r]` is the row of the r-th best; `viol` and `score` are the engine's
+ * ranking keys, read only to see whether the whole batch ties. Does nothing
+ * once converged. O(λn²) plus O(n³) every `every` calls, no allocation.
+ */
+export function update(es: Cma, order: Int32Array, viol: Float64Array, score: Float64Array): void {
+  if (es.converged) return;
+  const { n, lambda, mu, weights, B, pc, ps, Y, Z, C, yw, zw, mean, cs, cc, c1, cmu, mueff } = es;
+  const sigma = es.sigma;
+  yw.fill(0);
+  zw.fill(0);
+  for (let r = 0; r < mu; r++) {
+    const row = order[r]! * n;
+    const w = weights[r]!;
+    for (let i = 0; i < n; i++) {
+      yw[i] = yw[i]! + w * Y[row + i]!;
+      zw[i] = zw[i]! + w * Z[row + i]!;
+    }
+  }
+  for (let i = 0; i < n; i++) mean[i] = mean[i]! + sigma * yw[i]!;
+  // Eq. 43, with C^(-1/2)·yw = B·zw.
+  const a = Math.sqrt(cs * (2 - cs) * mueff);
+  let ps2 = 0;
+  for (let i = 0; i < n; i++) {
+    let v = 0;
+    for (let j = 0; j < n; j++) v += B[i * n + j]! * zw[j]!;
+    const p = (1 - cs) * ps[i]! + a * v;
+    ps[i] = p;
+    ps2 += p * p;
+  }
+  es.decay *= (1 - cs) * (1 - cs);
+  es.updates += 1;
+  // h_sigma stalls the rank-one path while the step size is still growing fast.
+  const hs = Math.sqrt(ps2 / (1 - es.decay)) / es.chiN < 1.4 + 2 / (n + 1) ? 1 : 0;
+  const b = hs * Math.sqrt(cc * (2 - cc) * mueff);
+  for (let i = 0; i < n; i++) pc[i] = (1 - cc) * pc[i]! + b * yw[i]!;
+  // Eq. 47: decay and rank-one, then rank-mu over all λ candidates.
+  const keep = 1 + c1 * (1 - hs) * cc * (2 - cc) - c1 - cmu * es.weightSum;
+  for (let i = 0; i < n; i++) {
+    for (let j = i; j < n; j++) C[i * n + j] = keep * C[i * n + j]! + c1 * pc[i]! * pc[j]!;
+  }
+  for (let r = 0; r < lambda; r++) {
+    const row = order[r]! * n;
+    let w = weights[r]!;
+    if (w < 0) {
+      // Eq. 46: a negative step is rescaled to length n in Mahalanobis norm, |z|².
+      let q = 0;
+      for (let j = 0; j < n; j++) q += Z[row + j]! * Z[row + j]!;
+      w = q > 0 ? (w * n) / q : 0;
+    }
+    for (let i = 0; i < n; i++) {
+      const wy = cmu * w * Y[row + i]!;
+      for (let j = i; j < n; j++) C[i * n + j] = C[i * n + j]! + wy * Y[row + j]!;
+    }
+  }
+  es.sigma = sigma * exp(Math.min(1, (cs / es.damps) * (Math.sqrt(ps2) / es.chiN - 1)));
+  if (es.updates % es.every === 0) factorise(es);
+  const first = order[0]!;
+  const last = order[lambda - 1]!;
+  es.flat = viol[first] === viol[last] && score[first] === score[last] ? es.flat + 1 : 0;
+  es.converged = collapsed(es);
+}
+
+/** Recomputes B and D from C. */
+function factorise(es: Cma): void {
+  const { n, C, B, D, t } = es;
+  for (let i = 0; i < n; i++) {
+    for (let j = i; j < n; j++) {
+      B[i * n + j] = C[i * n + j]!;
+      B[j * n + i] = C[i * n + j]!;
+    }
+  }
+  symmetric(B, D, t, n);
+  for (let i = 0; i < n; i++) D[i] = Math.sqrt(Math.max(D[i]!, MIN_EIGENVALUE));
+}
+
+/** Whether the search can make no more progress (NaN anywhere in D or sigma counts). */
+function collapsed(es: Cma): boolean {
+  const D = es.D;
+  let min = D[0]!;
+  let max = D[0]!;
+  for (let i = 1; i < es.n; i++) {
+    min = Math.min(min, D[i]!);
+    max = Math.max(max, D[i]!);
+  }
+  const step = es.sigma * max;
+  return (
+    !(step >= MIN_STEP && step < MAX_STEP) || max > MAX_AXIS_RATIO * min || es.flat >= es.flatLimit
+  );
+}
