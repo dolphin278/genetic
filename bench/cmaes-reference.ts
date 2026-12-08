@@ -386,7 +386,7 @@ damping and cumulation constants from the tutorial's, and stops on its own
 tolerances. pycma relieves an ill-conditioned covariance in two ways: it moves
 unequal per-coordinate variances into a scale vector (above 1e8; this library
 does the same), and it moves a tilted conditioning into a full linear transform
-(above 1e12; this library does not, so its runs end as converged there).
+(above 1e12; this library does not).
 
 Reading the table:
 
@@ -397,6 +397,11 @@ Reading the table:
 - Rosenbrock with d >= 5 has a second local minimum (value near 4, first
   coordinate near -1). One run without restarts ends there some of the time on
   both sides, so the two success counts are random samples and need not match.
+- ellipsoid-1e14 has its axes along the variables, so the per-coordinate
+  relief applies on both sides. rotated-ellipsoid-1e14 is the same problem
+  tilted: this library often ends as converged short of the target. For d <= 10
+  pycma succeeds more often; for d >= 20 it succeeds less often than this
+  library. The cause of the second difference has not been investigated.
 
 | function | d | success genetic | success pycma | p | median genetic | median pycma | ratio | pycma spread | gate |
 | --- | --: | --: | --: | --: | --: | --: | --: | --- | --- |
