@@ -375,13 +375,30 @@ box with its own smooth transform (this library mirrors), uses different
 damping and cumulation constants from the tutorial's, and stops on its own
 tolerances.
 
+Reading the table:
+
+- The control rows run the optimum-on-boundary problem with pycma's bound
+  handling replaced by this library's mirroring. A corner-sphere gap that
+  vanishes there comes from the boundary rule alone: pycma's smooth transform
+  makes an optimum on a bound cheaper to approach.
+- Rosenbrock with d >= 5 has a second local minimum (value near 4, first
+  coordinate near -1). One run without restarts ends there some of the time on
+  both sides, so the two success counts are random samples and need not match.
+
 | function | d | success genetic | success pycma | p | median genetic | median pycma | ratio | pycma spread | gate |
 | --- | --: | --: | --: | --: | --: | --: | --: | --- | --- |
 ${rows.join("\n")}
 
 Gate: ${failures.length === 0 ? "pass" : `FAIL in ${failures.join(", ")}`}.
 `;
-  await writeFile(new URL("cmaes-reference.md", import.meta.url), report);
+  const table = new URL("cmaes-reference.md", import.meta.url);
+  await writeFile(table, report);
+  // The repository's format check covers Markdown too.
+  const formatter = spawn("bun", ["fmt", fileURLToPath(table)], { stdio: "inherit" });
+  await new Promise((resolve, reject) => {
+    formatter.on("error", reject);
+    formatter.on("close", resolve);
+  });
   if (failures.length > 0) process.exitCode = 1;
 }
 
