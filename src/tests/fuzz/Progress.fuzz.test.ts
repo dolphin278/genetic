@@ -138,3 +138,49 @@ it("timing false: output bytes do not depend on the clock, in both formats (catc
     { numRuns: Math.max(1, Math.floor(fuzzRuns() / 10)) },
   );
 });
+
+const reportedArb = Arb.oneOf(
+  Arb.constantFrom(NaN, Infinity, -Infinity, 0, -0, 1e-320, -1.7e308, 1e21),
+  Arb.float(-1e6, 1e6),
+);
+
+it("frontReporter writes parseable one-line records and one-line text for any numbers and width (catches NaN in JSON or a second line)", () => {
+  Prop.assert(
+    Arb.tuple(
+      Arb.array(reportedArb, { minLength: 0, maxLength: 4 }),
+      reportedArb,
+      Arb.integer(0, 5000),
+      Arb.integer(1, 120),
+    ),
+    ([ideal, violation, frontSize, width]) => {
+      const step = { generation: 3, evaluations: 40, elapsedMs: 5, frontSize, ideal, violation };
+      const end = { ...step, stopReason: "hook", seed: 1n } as const;
+      for (const format of ["text", "jsonl"] as const) {
+        const lines: string[] = [];
+        const p = Progress.frontReporter({
+          format,
+          width,
+          every: 1,
+          write: (s) => void lines.push(s),
+        });
+        p.onStep(step);
+        p.onEnd(end);
+        p.onError(new Error("a\nb"));
+        for (const line of lines) {
+          const body = line.slice(0, -1);
+          if (!line.endsWith("\n")) return false;
+          if (format === "jsonl") {
+            if (body.includes("\n")) return false;
+            const parsed: unknown = JSON.parse(body);
+            if (typeof parsed !== "object" || parsed === null) return false;
+          }
+        }
+        if (format === "text" && lines.slice(0, 2).some((l) => l.slice(0, -1).includes("\n"))) {
+          return false;
+        }
+      }
+      return true;
+    },
+    { numRuns: fuzzRuns() },
+  );
+});

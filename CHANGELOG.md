@@ -19,6 +19,14 @@ seed read this section to learn whether their run still reproduces.
   `Progress` work unchanged. Runs are the same bit for bit on every runtime.
 - `GA.converged(ga)`: true once a CMA-ES search has collapsed, for `ask`/`tell`
   loops. Always false for a `GA.make*` engine.
+- `genetic/NSGA2`: optimise several objectives at once with NSGA-II and get the
+  Pareto front, with sync, async and ask/tell styles, constraints through
+  `violation`, and the GA's determinism, resume and abort rules. See
+  [docs/multi-objective.md](./docs/multi-objective.md).
+- `Async.limitMany`: bounded concurrency for a fitness that resolves one number
+  per objective.
+- `Progress.frontReporter` (and the `Progress.FrontReporter` type): progress
+  lines and JSON records for NSGA-II runs.
 
 ### Changed
 
@@ -33,7 +41,7 @@ seed read this section to learn whether their run still reproduces.
 - `GA` has one package-private constructor that lets another algorithm replace
   sampling, re-rank a population before it is ordered and observe each
   committed `tell`. It is not in the type declarations and is not supported
-  API. No public API changes, and seeded runs compute the same results.
+  API. Seeded `GA` runs compute the same results.
 
 ## [1.0.2] - 2026-12-09
 

@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as GA from "../GA.ts";
+import * as NSGA2 from "../NSGA2.ts";
 import * as Progress from "../Progress.ts";
 import * as Stop from "../Stop.ts";
 import * as TinyRep from "./fixtures/TinyRep.ts";
@@ -776,5 +777,180 @@ describe("Progress review fixes", () => {
       if (hadTty === undefined) Reflect.deleteProperty(stderr, "isTTY");
       else Object.defineProperty(stderr, "isTTY", hadTty);
     }
+  });
+});
+
+describe("Progress.frontReporter", () => {
+  const start: NSGA2.RunStart = {
+    until: [Stop.generations(10), Stop.evaluations(1_000), Stop.time(60_000)],
+    seed: 9n,
+    sense: ["maximize", "minimize"],
+    populationSize: 100,
+    generation: 0,
+    evaluations: 0,
+    elapsedMs: 0,
+  };
+  const step = (generation: number, over: Partial<NSGA2.Step> = {}): NSGA2.Step => ({
+    generation,
+    evaluations: 100 * (generation + 1),
+    elapsedMs: 1000 * (generation + 1),
+    frontSize: 12,
+    ideal: [3.25, 0.5],
+    violation: 0,
+    ...over,
+  });
+  const end: NSGA2.OutcomeSummary = {
+    stopReason: "evaluations",
+    generation: 9,
+    evaluations: 1000,
+    elapsedMs: 10_000,
+    seed: 9n,
+    frontSize: 1200,
+    ideal: [4, 0.25],
+    violation: 0,
+  };
+
+  function report(options: Progress.Options): {
+    p: Progress.FrontReporter;
+    lines: string[];
+  } {
+    const lines: string[] = [];
+    const p = Progress.frontReporter({ write: (s) => void lines.push(s), ...options });
+    return { p, lines };
+  }
+
+  it("text lines show the front's size, ideal, speed and ETA (catches a GA-shaped line or a wrong budget)", () => {
+    const { p, lines } = report({ format: "text", every: 1 });
+    p.onStart(start);
+    p.onStep(step(0));
+    p.onStep(step(1, { violation: 2.5, frontSize: 1 }));
+    p.onStep(step(2, { frontSize: 0, ideal: [NaN, NaN], violation: NaN }));
+    p.onEnd(end);
+    assert.deepEqual(lines, [
+      "start | seed 9 | 100 per round | maximize, minimize | stops at: round 10, or 1,000 scored, or 1m00s\n",
+      "round 0/10 | 10% of budget | 100 scored | front 12 | ideal 3.25, 0.5 | 100 scored/s | 1.0s, ~9.0s left\n",
+      "round 1/10 | 20% of budget | 200 scored | front 1 (breaks rules by 2.5) | ideal 3.25, 0.5 | 100 scored/s | 2.0s, ~8.0s left\n",
+      "round 2/10 | 30% of budget | 300 scored | front empty | 100 scored/s | 3.0s, ~7.0s left\n",
+      "stopped: scoring budget used up | round 9 | 1,000 scored | front 1,200 | ideal 4, 0.25 | 100 scored/s | 10.0s | seed 9\n",
+    ]);
+  });
+
+  it("timing: false gives byte-stable lines with no time fields, and says it is resuming (catches a clock leaking into a golden log)", () => {
+    const { p, lines } = report({ format: "text", every: 1, timing: false });
+    p.onStart({ ...start, until: [Stop.evaluations(1_000)], generation: 3, evaluations: 400 });
+    p.onStep(step(4));
+    p.onEnd(end);
+    assert.deepEqual(lines, [
+      "start | seed 9 | 100 per round | maximize, minimize | resuming at round 3 | stops at: 1,000 scored\n",
+      "round 4 | 50% of budget | 500 scored | front 12 | ideal 3.25, 0.5\n",
+      "stopped: scoring budget used up | round 9 | 1,000 scored | front 1,200 | ideal 4, 0.25 | seed 9\n",
+    ]);
+  });
+
+  it("JSON Lines use frontSize, ideal and senses and never a GA key with another shape (catches a consumer parsing best as a number)", () => {
+    const { p, lines } = report({ format: "jsonl", every: 1 });
+    p.onStart(start);
+    p.onStep(step(0));
+    p.onEnd(end);
+    assert.deepEqual(lines, [
+      '{"v":1,"type":"start","seed":"9","senses":["maximize","minimize"],"populationSize":100,"generation":0,"evaluations":0,"until":[{"kind":"generations","n":10},{"kind":"evaluations","n":1000},{"kind":"time","ms":60000}],"elapsedMs":0}\n',
+      '{"v":1,"type":"step","generation":0,"evaluations":100,"frontSize":12,"ideal":[3.25,0.5],"violation":0,"progress":0.1,"elapsedMs":1000,"evalsPerSec":100,"etaMs":9000}\n',
+      '{"v":1,"type":"end","stopReason":"evaluations","generation":9,"evaluations":1000,"frontSize":1200,"ideal":[4,0.25],"violation":0,"seed":"9","elapsedMs":10000,"evalsPerSec":100}\n',
+    ]);
+    const quiet = report({ format: "jsonl", every: 1, timing: false });
+    quiet.p.onStart({ ...start, until: [Stop.generations(10)] });
+    quiet.p.onStep(step(0, { ideal: [NaN, NaN], violation: NaN, frontSize: 0 }));
+    quiet.p.onEnd(end);
+    assert.equal(
+      quiet.lines[1],
+      `{"v":1,"type":"step","generation":0,"evaluations":100,"frontSize":0,"ideal":[null,null],"violation":null,"progress":${1 / 11}}\n`,
+    );
+    assert.ok(quiet.lines.every((l) => !l.includes("Ms") && !l.includes('"best"')));
+  });
+
+  it("reports an error before and after the first step with what it last saw (catches a crash with no terminal record)", () => {
+    for (const format of ["text", "jsonl"] as const) {
+      const { p, lines } = report({ format });
+      p.onError("early");
+      p.onStart(start);
+      p.onError(new Error("start failed"));
+      p.onStep(step(2, { violation: 4 }));
+      p.onError(new Error("late"));
+      const quiet = report({ format, timing: false });
+      quiet.p.onStep(step(0));
+      quiet.p.onError(new Error("no start"));
+      const got = [lines[0], lines[2], lines.at(-1), quiet.lines.at(-1)];
+      assert.deepEqual(
+        got,
+        format === "text"
+          ? [
+              "stopped: error (early) before the first round | 0ms\n",
+              "stopped: error (start failed) before the first round | 0ms | seed 9\n",
+              "stopped: error (late) | round 2 | 300 scored | front 12 (breaks rules by 4) | ideal 3.25, 0.5 | 3.0s | seed 9\n",
+              "stopped: error (no start) | round 0 | 100 scored | front 12 | ideal 3.25, 0.5\n",
+            ]
+          : [
+              '{"v":1,"type":"error","error":"early","generation":null,"evaluations":null,"frontSize":null,"ideal":null,"violation":null,"seed":null,"elapsedMs":0}\n',
+              '{"v":1,"type":"error","error":"start failed","generation":null,"evaluations":null,"frontSize":null,"ideal":null,"violation":null,"seed":"9","elapsedMs":0}\n',
+              '{"v":1,"type":"error","error":"late","generation":2,"evaluations":300,"frontSize":12,"ideal":[3.25,0.5],"violation":4,"seed":"9","elapsedMs":3000}\n',
+              '{"v":1,"type":"error","error":"no start","generation":0,"evaluations":100,"frontSize":12,"ideal":[3.25,0.5],"violation":0,"seed":null}\n',
+            ],
+      );
+    }
+  });
+
+  it("a narrow terminal drops parts, keeping round, front and time (catches a wrapped line)", () => {
+    const wide = (width: number, rounds: boolean): string[] => {
+      const { p, lines } = report({ format: "text", every: 1, width });
+      p.onStart(rounds ? start : { ...start, until: [Stop.evaluations(1_000)] });
+      p.onStep(step(0));
+      p.onEnd(end);
+      return lines.slice(1);
+    };
+    assert.equal(wide(1, true)[0], "round 0/10 | front 12 | 1.0s, ~9.0s left\n");
+    assert.equal(
+      wide(1, true)[1],
+      "stopped: scoring budget used up | round 9 | front 1,200 | 10.0s | seed 9\n",
+    );
+    assert.equal(wide(1, false)[0], "round 0 | front 12 | 1.0s, ~9.0s left\n");
+    assert.equal(
+      wide(90, true)[0],
+      "round 0/10 | 100 scored | front 12 | ideal 3.25, 0.5 | 100 scored/s | 1.0s, ~9.0s left\n",
+    );
+    assert.equal(
+      wide(70, false)[0],
+      "round 0 | 10% of budget | 100 scored | front 12 | 1.0s, ~9.0s left\n",
+    );
+  });
+
+  it("throttles to one line per engine second by default and shows nothing per step without timing (catches a line per round)", () => {
+    const timed = report({ format: "text" });
+    timed.p.onStart(start);
+    for (let g = 0; g < 4; g++) timed.p.onStep(step(g, { elapsedMs: 400 * g }));
+    assert.equal(timed.lines.length, 3, "start, step 0 and the step a second later");
+    const quiet = report({ format: "text", timing: false });
+    quiet.p.onStart(start);
+    quiet.p.onStep(step(0));
+    assert.equal(quiet.lines.length, 1);
+  });
+
+  it("rejects bad options naming itself (catches an error that blames reporter)", () => {
+    assert.throws(() => Progress.frontReporter({ every: 0 }), /Progress\.frontReporter: every/);
+  });
+
+  it("is assignable to NSGA2 hooks and reports a real run (catches a hook signature drift)", () => {
+    const { p, lines } = report({ format: "jsonl", timing: false });
+    const front = NSGA2.makeExn<G>({
+      representation: TinyRep.make(2).rep,
+      sense: ["maximize", "minimize"],
+      fitness: (g) => [g[0]!, g[1]!],
+      populationSize: 4,
+      seed: 1n,
+    });
+    NSGA2.run(front, [Stop.generations(2)], p);
+    assert.deepEqual(
+      lines.map((l) => json(l)["type"]),
+      ["start", "end"],
+    );
   });
 });

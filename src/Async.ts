@@ -1,10 +1,11 @@
 /**
- * Async — turn a per-genome async fitness into a bounded-concurrency `GA.BatchEvaluator`.
+ * Async — turn a per-genome async fitness into a bounded-concurrency batch evaluator.
  *
  * When to use: fitness is I/O-bound (an HTTP call, a simulator process) and
  * you run `GA.runAsync`. `limit(fitness, 8)` keeps at most 8 evaluations in
  * flight and writes each result at its batch index, so completion order never
- * changes the run.
+ * changes the run. `limitMany` is the same for `NSGA2.runAsync`, whose
+ * fitness resolves to one number per objective.
  *
  * Internal design: `min(concurrency, batch.length)` workers pull the next
  * index from a shared cursor. One inner AbortController per batch, linked to
@@ -12,6 +13,8 @@
  * rejection sets `failed`, aborts the inner controller (so siblings see their
  * signal fire), stops new launches, and the batch rejects with that error
  * unchanged. Results that settle after a failure or abort are not written.
+ * `limitMany` runs the same workers over batch positions and copies each list
+ * as it arrives, so a fitness may reuse one output array.
  *
  * Design tradeoffs: `Promise.all` over the workers, not `allSettled` (scriptc
  * has no lowering for it); a rejected batch does not wait for its aborted
@@ -30,6 +33,7 @@
  */
 
 import type { BatchEvaluator } from "./GA.ts";
+import type { BatchEvaluator as VectorEvaluator } from "./NSGA2.ts";
 
 /** Shared per-batch cursor. */
 interface Cursor {
@@ -51,6 +55,46 @@ export function limit<G>(
     throw new RangeError(`Async.limit: concurrency must be an integer >= 1, got ${concurrency}`);
   }
   return (batch, out, signal) => evaluateBatch(fitness, concurrency, batch, out, signal);
+}
+
+/**
+ * `limit` for several objectives: an `NSGA2.BatchEvaluator` that runs
+ * `fitness` with at most `concurrency` calls in flight and returns the lists
+ * in batch order, each copied when its call resolves. Failure and abort behave
+ * as in `limit`. Throws `RangeError` at call time unless `concurrency` is an
+ * integer >= 1. Allocates O(batch) per call.
+ */
+export function limitMany<G>(
+  fitness: (genome: G, signal: AbortSignal) => Promise<readonly number[]>,
+  concurrency: number,
+): VectorEvaluator<G> {
+  if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+    throw new RangeError(
+      `Async.limitMany: concurrency must be an integer >= 1, got ${concurrency}`,
+    );
+  }
+  return (batch, signal) => collect(fitness, concurrency, batch, signal);
+}
+
+async function collect<G>(
+  fitness: (genome: G, signal: AbortSignal) => Promise<readonly number[]>,
+  concurrency: number,
+  batch: readonly G[],
+  signal: AbortSignal,
+): Promise<readonly (readonly number[])[]> {
+  const lists: (readonly number[])[] = [];
+  const positions: number[] = [];
+  for (let i = 0; i < batch.length; i++) {
+    lists.push([]);
+    positions.push(i);
+  }
+  const one = async (i: number, sig: AbortSignal): Promise<number> => {
+    const list = await fitness(batch[i]!, sig);
+    if (!sig.aborted) lists[i] = list.slice();
+    return 0;
+  };
+  await evaluateBatch(one, concurrency, positions, new Float64Array(batch.length), signal);
+  return lists;
 }
 
 async function evaluateBatch<G>(

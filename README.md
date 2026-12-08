@@ -382,18 +382,20 @@ the same, but it runs about 15x slower than on Node
 The story examples above are in [docs/examples.md](./docs/examples.md). These
 show one feature each:
 
-| file                                                                                                  | shows                                                                 |
-| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [`quickstart.ts`](https://github.com/dolphin278/genetic/blob/master/examples/quickstart.ts)           | the program above                                                     |
-| [`progress.ts`](https://github.com/dolphin278/genetic/blob/master/examples/progress.ts)               | the progress report for people and as JSON Lines, with a fake clock   |
-| [`three-styles.ts`](https://github.com/dolphin278/genetic/blob/master/examples/three-styles.ts)       | run, steps and ask/tell reach one outcome                             |
-| [`rastrigin.ts`](https://github.com/dolphin278/genetic/blob/master/examples/rastrigin.ts)             | real vectors: SBX crossover, polynomial mutation, `RealVector.box`    |
-| [`cmaes.ts`](https://github.com/dolphin278/genetic/blob/master/examples/cmaes.ts)                     | CMA-ES: a curved valley, ask/tell until converged, async, retries     |
-| [`tsp-berlin52.ts`](https://github.com/dolphin278/genetic/blob/master/examples/tsp-berlin52.ts)       | travelling salesman on TSPLIB berlin52, gap to the optimum 7542       |
-| [`knapsack.ts`](https://github.com/dolphin278/genetic/blob/master/examples/knapsack.ts)               | a capacity limit as `violation`; feasible solutions rank first        |
-| [`custom-genome.ts`](https://github.com/dolphin278/genetic/blob/master/examples/custom-genome.ts)     | your own genome type (an array of characters), `Representation.check` |
-| [`async-fitness.ts`](https://github.com/dolphin278/genetic/blob/master/examples/async-fitness.ts)     | `runAsync`, 8 evaluations in flight, stopped by an `AbortSignal`      |
-| [`legacy-0.3-port.ts`](https://github.com/dolphin278/genetic/blob/master/examples/legacy-0.3-port.ts) | the 0.3 demo ported; the input that crashed 0.3 now finishes          |
+| file                                                                                                        | shows                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`quickstart.ts`](https://github.com/dolphin278/genetic/blob/master/examples/quickstart.ts)                 | the program above                                                     |
+| [`progress.ts`](https://github.com/dolphin278/genetic/blob/master/examples/progress.ts)                     | the progress report for people and as JSON Lines, with a fake clock   |
+| [`three-styles.ts`](https://github.com/dolphin278/genetic/blob/master/examples/three-styles.ts)             | run, steps and ask/tell reach one outcome                             |
+| [`rastrigin.ts`](https://github.com/dolphin278/genetic/blob/master/examples/rastrigin.ts)                   | real vectors: SBX crossover, polynomial mutation, `RealVector.box`    |
+| [`cmaes.ts`](https://github.com/dolphin278/genetic/blob/master/examples/cmaes.ts)                           | CMA-ES: a curved valley, ask/tell until converged, async, retries     |
+| [`tsp-berlin52.ts`](https://github.com/dolphin278/genetic/blob/master/examples/tsp-berlin52.ts)             | travelling salesman on TSPLIB berlin52, gap to the optimum 7542       |
+| [`knapsack.ts`](https://github.com/dolphin278/genetic/blob/master/examples/knapsack.ts)                     | a capacity limit as `violation`; feasible solutions rank first        |
+| [`custom-genome.ts`](https://github.com/dolphin278/genetic/blob/master/examples/custom-genome.ts)           | your own genome type (an array of characters), `Representation.check` |
+| [`async-fitness.ts`](https://github.com/dolphin278/genetic/blob/master/examples/async-fitness.ts)           | `runAsync`, 8 evaluations in flight, stopped by an `AbortSignal`      |
+| [`trade-off.ts`](https://github.com/dolphin278/genetic/blob/master/examples/trade-off.ts)                   | two goals at once: the best trade-offs of a tin can                   |
+| [`trade-off-knapsack.ts`](https://github.com/dolphin278/genetic/blob/master/examples/trade-off-knapsack.ts) | two goals with a weight limit, progress, all three styles             |
+| [`legacy-0.3-port.ts`](https://github.com/dolphin278/genetic/blob/master/examples/legacy-0.3-port.ts)       | the 0.3 demo ported; the input that crashed 0.3 now finishes          |
 
 ## What's inside
 
@@ -403,6 +405,7 @@ Import a module subpath. There is no root export.
 | ------------------------ | ----------------------------------------------------------------- |
 | `genetic/GA`             | the engine: `make`, `makeAsync`, `makeManual`, `run`, `runAsync`  |
 | `genetic/CMAES`          | CMA-ES for real vectors in a box, run by the same drivers         |
+| `genetic/NSGA2`          | several goals at once: the set of best trade-offs (NSGA-II)       |
 | `genetic/Progress`       | a live report: round, best so far, stall, speed, ETA, stop reason |
 | `genetic/BitString`      | `Uint8Array` genomes: bit flip; uniform, one- and two-point       |
 | `genetic/RealVector`     | `Float64Array` genomes in a box: SBX, blend, Gaussian, polynomial |
@@ -410,7 +413,7 @@ Import a module subpath. There is no root export.
 | `genetic/Representation` | the interface for your own genome type, and a contract checker    |
 | `genetic/Selection`      | tournament (default), truncation, linear rank, roulette           |
 | `genetic/Stop`           | generations, evaluations, target, stagnation, time                |
-| `genetic/Async`          | `limit`: async per-genome fitness with bounded concurrency        |
+| `genetic/Async`          | `limit`, `limitMany`: async fitness with bounded concurrency      |
 | `genetic/Problems`       | test problems: OneMax, Rastrigin, knapsack, berlin52 and more     |
 | `genetic/Random`         | the seeded random streams every operator draws from               |
 | `genetic/Result`         | `[true, value]` or `[false, error]` results, and `ConfigError`    |
@@ -419,7 +422,8 @@ Guides: [getting started](./docs/getting-started.md),
 [examples](./docs/examples.md), [glossary](./docs/glossary.md),
 [concepts](./docs/concepts.md),
 [representations](./docs/representations.md),
-[progress](./docs/progress.md), [determinism](./docs/determinism.md),
+[progress](./docs/progress.md), [several goals](./docs/multi-objective.md),
+[determinism](./docs/determinism.md),
 [runtimes](./docs/runtimes.md), [async](./docs/async.md),
 [performance](./docs/performance.md), [benchmarks](./docs/benchmarks.md),
 [learn more](./docs/learn.md).

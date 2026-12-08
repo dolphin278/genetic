@@ -1,0 +1,23 @@
+== run, with a line every 40 rounds ==
+start | seed 11 | 60 per round | maximize, minimize | stops at: round 120
+round 0/120 | 0% of budget | 60 scored | front 4 | ideal 20279, 11773
+round 40/120 | 33% of budget | 2,460 scored | front 59 | ideal 25425, 3021
+round 80/120 | 66% of budget | 4,860 scored | front 56 | ideal 25885, 1836
+round 120/120 | 100% of budget | 7,260 scored | front 56 | ideal 25885, 1481
+stopped: round limit reached | round 120 | 7,260 scored | front 56 | ideal 25885, 1481 | seed 11
+== runAsync, 8 scores at a time, as JSON Lines ==
+{"v":1,"type":"start","seed":"11","senses":["maximize","minimize"],"populationSize":60,"generation":0,"evaluations":0,"until":[{"kind":"generations","n":120}]}
+{"v":1,"type":"step","generation":0,"evaluations":60,"frontSize":4,"ideal":[20279,11773],"violation":0,"progress":0.008264462809917356}
+{"v":1,"type":"step","generation":60,"evaluations":3660,"frontSize":57,"ideal":[25726,1836],"violation":0,"progress":0.5041322314049587}
+{"v":1,"type":"step","generation":120,"evaluations":7260,"frontSize":56,"ideal":[25885,1481],"violation":0,"progress":1}
+{"v":1,"type":"end","stopReason":"generations","generation":120,"evaluations":7260,"frontSize":56,"ideal":[25885,1481],"violation":0,"seed":"11"}
+== ask/tell, you drive ==
+56 trade-offs; capacity 15802
+value 25885 weight 15627
+value 23137 weight 12663
+value 20428 weight 10072
+value 17697 weight 7689
+value 12890 weight 4205
+value 8876 weight 2616
+all three styles agree
+fingerprint 09e309f1a04f257c over 121 rounds

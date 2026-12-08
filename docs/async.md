@@ -56,6 +56,16 @@ console.log(out.stopReason, String(out.best.fitness), String(out.seed));
   equivalent synchronous fitness. The engine draws no random numbers during
   evaluation.
 
+### Several goals: `Async.limitMany`
+
+For `genetic/NSGA2` the function resolves to one number per goal, and
+`Async.limitMany(fitness, concurrency)` turns it into the evaluator
+`NSGA2.makeAsync` takes. Concurrency, cancellation and errors work as with
+`Async.limit`. Each result is copied as it arrives, so your function may
+reuse one array. A hand-written `NSGA2.BatchEvaluator<G>` returns the lists
+instead of writing into `out`: `(batch, signal) => Promise<number[][]>`
+([Several goals at once](./multi-objective.md#slow-or-remote-scoring)).
+
 ## Your own batch evaluator
 
 `evaluate` accepts any `BatchEvaluator<G>`:

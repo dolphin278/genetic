@@ -10,24 +10,25 @@ books and papers, ordered from beginner to advanced.
 The first pages of these docs use the plain word. The rest of the docs, the
 API and most books use the technical name.
 
-| plain word                               | technical name                                                                             | in the API                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| a candidate answer                       | [genome](#genome), [individual](#individual)                                               | the value of type `G` you get back         |
-| how a candidate answer is written down   | [representation](#representation)                                                          | `representation`, `Representation<G>`      |
-| the candidate answers in play right now  | [population](#population)                                                                  | `populationSize`, `GA.population`          |
-| score                                    | [fitness](#fitness)                                                                        | `fitness`                                  |
-| higher is better, or lower is better     | [sense](#sense)                                                                            | `sense: "maximize"` or `"minimize"`        |
-| a rule an answer must obey               | [constraint](#constraint)                                                                  | `violation`                                |
-| one round                                | [generation](#generation)                                                                  | `Step.generation`, `Stop.generations`      |
-| scoring one candidate answer             | [evaluation](#evaluation)                                                                  | `Step.evaluations`, `Stop.evaluations`     |
-| picking which answers get to have "kids" | [selection](#selection)                                                                    | `selection`, `genetic/Selection`           |
-| mixing two good answers                  | [crossover](#crossover)                                                                    | `crossoverRate`, each preset's `crossover` |
-| a small random tweak                     | [mutation](#mutation)                                                                      | `mutationRate`, each preset's `mutation`   |
-| keeping the best answers as they are     | [elitism](#elitism)                                                                        | `elitism`                                  |
-| when to stop                             | [stop condition](#stop-condition)                                                          | `until`, `genetic/Stop`                    |
-| no longer getting better                 | [stagnation](#stagnation)                                                                  | `Stop.stagnation`                          |
-| the number that makes a run repeatable   | [seed](#seed)                                                                              | `seed`, `Outcome.seed`                     |
-| the whole method                         | [genetic algorithm](#genetic-algorithm), [evolutionary algorithm](#evolutionary-algorithm) | `genetic/GA`                               |
+| plain word                                | technical name                                                                             | in the API                                 |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| a candidate answer                        | [genome](#genome), [individual](#individual)                                               | the value of type `G` you get back         |
+| how a candidate answer is written down    | [representation](#representation)                                                          | `representation`, `Representation<G>`      |
+| the candidate answers in play right now   | [population](#population)                                                                  | `populationSize`, `GA.population`          |
+| score                                     | [fitness](#fitness)                                                                        | `fitness`                                  |
+| higher is better, or lower is better      | [sense](#sense)                                                                            | `sense: "maximize"` or `"minimize"`        |
+| a rule an answer must obey                | [constraint](#constraint)                                                                  | `violation`                                |
+| one round                                 | [generation](#generation)                                                                  | `Step.generation`, `Stop.generations`      |
+| scoring one candidate answer              | [evaluation](#evaluation)                                                                  | `Step.evaluations`, `Stop.evaluations`     |
+| picking which answers get to have "kids"  | [selection](#selection)                                                                    | `selection`, `genetic/Selection`           |
+| mixing two good answers                   | [crossover](#crossover)                                                                    | `crossoverRate`, each preset's `crossover` |
+| a small random tweak                      | [mutation](#mutation)                                                                      | `mutationRate`, each preset's `mutation`   |
+| keeping the best answers as they are      | [elitism](#elitism)                                                                        | `elitism`                                  |
+| when to stop                              | [stop condition](#stop-condition)                                                          | `until`, `genetic/Stop`                    |
+| no longer getting better                  | [stagnation](#stagnation)                                                                  | `Stop.stagnation`                          |
+| the number that makes a run repeatable    | [seed](#seed)                                                                              | `seed`, `Outcome.seed`                     |
+| the whole method                          | [genetic algorithm](#genetic-algorithm), [evolutionary algorithm](#evolutionary-algorithm) | `genetic/GA`                               |
+| the best trade-offs between several goals | [Pareto front](#multi-objective-optimization)                                              | `Outcome.front`, `genetic/NSGA2`           |
 
 ## Terms, A to Z
 
@@ -136,6 +137,19 @@ more [mutation](#mutation) when it happens too early. A
 `GA.converged` turns true and the run stops with `converged`.
 
 **Also called:** premature convergence (the failure mode).
+
+### Crowding distance
+
+How much room an answer has to itself on the
+[Pareto front](#multi-objective-optimization): the gap between its two
+neighbours, added up over the scores. When there is room for only some of the
+trade-offs, NSGA-II keeps the ones with more space around them, so the front
+stays spread out instead of bunching in one spot.
+
+**Everyday picture:** thinning seedlings: pull the ones that stand too close
+and the bed stays evenly covered.
+
+**In genetic:** used inside `genetic/NSGA2`; there is nothing to set.
 
 ### Crossover
 
@@ -474,16 +488,18 @@ house, as opposed to knowing where your own keys are.
 
 Optimizing several scores at once that pull against each other, such as cost
 and speed. There is no single best answer, only a set of trade-offs where you
-cannot improve one score without worsening another (the **Pareto front**).
-NSGA-II is the classic genetic algorithm for it.
+cannot improve one score without worsening another (the **Pareto front**). An
+answer that is at least as good on every score and better on one **dominates**
+the other. NSGA-II is the classic genetic algorithm for it.
 
 **Everyday picture:** choosing a flight: cheapest, fastest and fewest stops
 rarely come in one ticket.
 
-**In genetic:** not built in; genetic optimizes one score. Combine scores into
-one number, or treat the secondary one as a [constraint](#constraint).
+**In genetic:** `genetic/NSGA2`: `sense` is a list, `fitness` returns one
+number per entry and the result is `Outcome.front`
+([Several goals at once](./multi-objective.md)).
 
-**Also called:** multi-objective, NSGA-II, Pareto, Pareto front.
+**Also called:** multi-objective, NSGA-II, Pareto, Pareto front, dominance.
 
 ### Mutation
 

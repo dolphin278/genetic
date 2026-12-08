@@ -130,7 +130,8 @@ the bottom of this file (view the source).
     Evolutionary Computation_ 2002.
     Advanced · research paper · paid.
     The most-used method for optimizing several competing scores at once.
-    genetic optimizes one score; read this when you need trade-offs.
+    genetic ships it as `genetic/NSGA2`
+    ([Several goals at once](./multi-objective.md)).
     [pymoo](https://pymoo.org/) implements it in Python.
 
 18. **[The CMA Evolution Strategy: A Tutorial](https://arxiv.org/abs/1604.00772)**,

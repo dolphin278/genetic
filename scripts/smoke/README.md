@@ -84,7 +84,7 @@ string keys. Keep string keys.
 
 | module                                | node   | bun    | bun-compile | scriptc                                                                                                                      | bun-aot         |
 | ------------------------------------- | ------ | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| all 13 public modules and internal/\* | golden | golden | golden      | golden; 16–35 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
+| all 14 public modules and internal/\* | golden | golden | golden      | golden; 16–35 dynamic-tier statements per example, all on error-message, config and opaque-handle paths (SC6101 gate passes) | golden (canary) |
 
 ## Mutation record for the statistical tests (spec §10.1)
 
@@ -140,6 +140,15 @@ When you add or change a stat test, break the code once and record the row here.
 | SBX spread exponent `1 / eta` instead of `1 / (eta + 1)`    | V3 SBX eta 2 and 15 |
 | polynomial mutation takes the branches on `u >= 0.5`        | V3 polynomial       |
 | Gaussian mutation step is `sigma * N(0, 1)`, without `span` | V3 gaussian         |
+
+### `NSGA2.stat.test.ts`
+
+| mutant                                                                                                  | caught by                      |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `internal/Pareto`: survival ignores crowding (rows of one front ordered by row number, not by distance) | N5 spread of the front on ZDT1 |
+
+A single mutated run meets the spread bound 53 times in 2000, so the 3-of-5
+rule passes the mutant about 2 times in 10,000 (it failed 3 of 3 trials).
 
 ### `Selection.stat.test.ts`
 

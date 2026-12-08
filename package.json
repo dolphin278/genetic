@@ -12,7 +12,10 @@
     "genetic algorithm",
     "genetic-algorithm",
     "metaheuristic",
+    "multi-objective",
+    "nsga-ii",
     "optimization",
+    "pareto",
     "scheduling",
     "scriptc",
     "seeded",
@@ -62,6 +65,9 @@
       ],
       "GA": [
         "src/GA.d.cts"
+      ],
+      "NSGA2": [
+        "src/NSGA2.d.cts"
       ],
       "Permutation": [
         "src/Permutation.d.cts"
@@ -124,6 +130,14 @@
       },
       "types": "./src/GA.d.ts",
       "default": "./src/GA.js"
+    },
+    "./NSGA2": {
+      "require": {
+        "types": "./src/NSGA2.d.cts",
+        "default": "./src/NSGA2.js"
+      },
+      "types": "./src/NSGA2.d.ts",
+      "default": "./src/NSGA2.js"
     },
     "./Permutation": {
       "require": {

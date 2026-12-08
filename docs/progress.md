@@ -128,6 +128,56 @@ log byte-identical across runs and machines, either pass `timing: false`
 with `every`, or keep the default stderr destination and compare stdout
 only. That is how the examples keep their committed `.out` files.
 
+## Several goals
+
+A run over several goals (`genetic/NSGA2`,
+[Several goals at once](./multi-objective.md)) has no single best score, so it
+has its own reporter. `Progress.frontReporter` takes the same options and
+writes to the same places:
+
+<!-- @run -->
+
+```ts
+import * as NSGA2 from "genetic/NSGA2";
+import * as Progress from "genetic/Progress";
+import * as RealVector from "genetic/RealVector";
+import * as Stop from "genetic/Stop";
+
+const engine = NSGA2.makeExn({
+  representation: RealVector.makeExn(RealVector.box(2, 0, 1)),
+  sense: ["minimize", "minimize"],
+  fitness: (x) => [x[0]!, 1 - x[0]! + x[1]!],
+  populationSize: 40,
+  seed: 5n,
+});
+const progress = Progress.frontReporter({
+  format: "text",
+  write: (line) => process.stdout.write(line),
+  every: 25,
+  timing: false,
+});
+NSGA2.run(engine, [Stop.generations(50)], progress);
+```
+
+```text
+start | seed 5 | 40 per round | minimize, minimize | stops at: round 50
+round 0/50 | 1% of budget | 40 scored | front 8 | ideal 0.015, 0.177
+round 25/50 | 50% of budget | 1,040 scored | front 40 | ideal 0.000001957, 0.0000008432
+round 50/50 | 100% of budget | 2,040 scored | front 39 | ideal 0.00000005523, 0.000000182
+stopped: round limit reached | round 50 | 2,040 scored | front 39 | ideal 0.00000005523, 0.000000182 | seed 5
+```
+
+`front 8` is the number of trade-offs found so far. `ideal` lists, per goal,
+the best value any of them has; the values usually come from different points,
+so no genome need reach it. While no candidate obeys the rules the line says
+`breaks rules by x`, and `front empty` when every score was invalid.
+
+The JSON records have the same `v`, `type` and counter fields as above. The
+`start` record has `senses`, a list with one entry per goal, in place of
+`sense`. `step` and `end` records have `frontSize`, `ideal` (a list) and
+`violation` in place of `best`, `improvedAt`, `sinceImprovement` and
+`recentGain`: "improvement" is not defined for a set of trade-offs.
+
 ## With your own `onStep`, `steps` or `runAsync`
 
 The reporter is a `GA.RunHooks` object with all four hooks (`onStart`,

@@ -199,3 +199,77 @@ describe("GA.runAsync (G12)", () => {
     await assert.rejects(GA.runAsync(mk(nanEval), [Stop.generations(2)]), RangeError);
   });
 });
+
+describe("Async.limitMany", () => {
+  const signal = (): AbortSignal => new AbortController().signal;
+
+  it("never runs more than `concurrency` at once and returns the lists in batch order (catches completion-order results)", async () => {
+    for (const concurrency of [1, 3, 20]) {
+      let inFlight = 0;
+      let peak = 0;
+      const evaluate = Async.limitMany(async (g: number) => {
+        inFlight++;
+        peak = Math.max(peak, inFlight);
+        await new Promise((r) => setTimeout(r, (10 - g) % 4));
+        inFlight--;
+        return [g, -g];
+      }, concurrency);
+      const batch = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      assert.deepEqual(
+        await evaluate(batch, signal()),
+        batch.map((g) => [g, -g]),
+      );
+      assert.equal(peak, Math.min(concurrency, batch.length));
+    }
+    assert.deepEqual(await Async.limitMany(async () => [1, 2], 2)([], signal()), []);
+  });
+
+  it("copies each list when it resolves, so a fitness may reuse one array (catches every genome getting the last values)", async () => {
+    const shared = [0, 0];
+    const evaluate = Async.limitMany(async (g: number) => {
+      shared[0] = g;
+      shared[1] = g * 2;
+      return shared;
+    }, 1);
+    assert.deepEqual(await evaluate([1, 2, 3], signal()), [
+      [1, 2],
+      [2, 4],
+      [3, 6],
+    ]);
+  });
+
+  it("the first rejection aborts the siblings' signal and rejects unchanged (catches orphaned work)", async () => {
+    const boom = new Error("first");
+    const signals: AbortSignal[] = [];
+    let started = 0;
+    const evaluate = Async.limitMany(async (g: number, s: AbortSignal) => {
+      started++;
+      signals.push(s);
+      if (g === 1) throw boom;
+      await tick();
+      return [g, g];
+    }, 2);
+    await assert.rejects(evaluate([0, 1, 2, 3], signal()), boom);
+    assert.ok(signals.every((s) => s.aborted));
+    await tick();
+    assert.equal(started, 2, "no new launches");
+  });
+
+  it("stops launching when the caller's signal aborts and leaves unfinished lists empty (catches writing after abort)", async () => {
+    const ctrl = new AbortController();
+    const evaluate = Async.limitMany(async (g: number) => {
+      if (g === 1) ctrl.abort();
+      return [g, g];
+    }, 1);
+    assert.deepEqual(await evaluate([0, 1, 2], ctrl.signal), [[0, 0], [], []]);
+  });
+
+  it("throws RangeError at call time for a bad concurrency (catches a pool of zero workers)", () => {
+    for (const bad of [0, -1, 1.5, NaN, Infinity]) {
+      assert.throws(() => Async.limitMany(async () => [1], bad), {
+        name: "RangeError",
+        message: /Async\.limitMany: concurrency/,
+      });
+    }
+  });
+});

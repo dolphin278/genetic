@@ -15,6 +15,7 @@ const modules: readonly string[] = [
   "./GA.bench.ts",
   "./Progress.bench.ts",
   "./CMAES.bench.ts",
+  "./NSGA2.bench.ts",
 ];
 for (const m of modules) {
   console.log(`\n# ${m}`);

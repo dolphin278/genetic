@@ -42,9 +42,9 @@ npm install genetic
 
 Longer guides ship with the package in `node_modules/genetic/docs/`
 (getting-started, examples, glossary, concepts, representations, determinism,
-runtimes, async, progress, performance, benchmarks, learn), matching the
-installed version. `glossary.md` maps plain words (candidate answer, score,
-round) to the API's terms.
+runtimes, async, progress, multi-objective, performance, benchmarks, learn),
+matching the installed version. `glossary.md` maps plain words (candidate
+answer, score, round) to the API's terms.
 
 The runnable programs the tables below link ship in
 `node_modules/genetic/examples/`. Bun runs them in place; Node refuses
@@ -84,6 +84,14 @@ Add that paragraph to your app's `AGENTS.md`. In a monorepo, resolve
 | Change parent selection                                                | `Selection`          | `tournament` (default 2), `truncation`, `rank`, `roulette`                                                               | [custom-genome.ts](./examples/custom-genome.ts)                                                                             |
 | Tune a few numbers with a budget of scorings                           | `RealVector`, `Stop` | `box`, `Stop.evaluations(n)`                                                                                             | [README "Tune a few dials"](./README.md#tune-a-few-dials), [rastrigin.ts](./examples/rastrigin.ts)                          |
 | Split things into groups (tables, teams, rooms)                        | `Permutation`        | read the order in chunks of the group size                                                                               | [Make it yours](./docs/examples.md#make-it-yours) = [seating.ts](./examples/seating.ts)                                     |
+
+### Optimise several goals at once
+
+| Goal                                              | Module              | Key exports                                                                  | Example                                                   |
+| ------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------- |
+| See the trade-offs between goals (Pareto front)   | `NSGA2`, `Stop`     | `makeExn` (`sense` is a list), `run`, `Outcome.front`                        | [trade-off.ts](./examples/trade-off.ts)                   |
+| The same with a constraint, progress and ask/tell | `NSGA2`, `Progress` | `Config.violation`, `Progress.frontReporter`, `makeManualExn`, `ask`, `tell` | [trade-off-knapsack.ts](./examples/trade-off-knapsack.ts) |
+| Several goals scored with I/O                     | `NSGA2`, `Async`    | `makeAsyncExn`, `runAsync`, `Async.limitMany`                                | [multi-objective.md](./docs/multi-objective.md)           |
 
 ### Choose a genome
 
@@ -181,6 +189,11 @@ export; `require("genetic/GA")` works), `new Task(...)` (0.3 API, removed).
 15. **`Progress.reporter()` prints JSON Lines when stderr is not a terminal**,
     including `2>&1 | tail`. Pass `{ format: "text" }` for human lines
     through a pipe.
+16. **Do not fold several goals into one weighted sum by default.** When the
+    trade-off matters, use `genetic/NSGA2`: `sense` is a list, `fitness`
+    returns one number per entry, `until` takes only `Stop.generations`,
+    `evaluations` or `time`, and the answer is `Outcome.front`. In `tell` and
+    in a hand-written `evaluate`, give each genome its own list.
 
 ## Editing this repository
 

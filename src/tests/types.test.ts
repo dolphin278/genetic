@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import * as Async from "../Async.ts";
 import * as BitString from "../BitString.ts";
 import * as GA from "../GA.ts";
+import * as NSGA2 from "../NSGA2.ts";
 import * as Progress from "../Progress.ts";
 import * as Random from "../Random.ts";
 import * as RealVector from "../RealVector.ts";
@@ -211,6 +212,56 @@ export function compileOnly(): void {
   });
 }
 
+/** NSGA2 and its helpers: types only. */
+export function compileOnlyMany(): void {
+  const bits = BitString.makeExn({ length: 8 });
+  const many = {
+    representation: bits,
+    sense: ["maximize", "minimize"],
+    populationSize: 10,
+  } as const;
+  const engine = NSGA2.makeExn({
+    representation: bits,
+    sense: ["maximize", "minimize"], // an inline literal needs no `as const`
+    populationSize: 10,
+    fitness: (g) => {
+      expectType<Equal<typeof g, Uint8Array>>(true);
+      return [BitString.count(g), g.length];
+    },
+  });
+  expectType<Equal<typeof engine, NSGA2.Nsga2<Uint8Array, "sync">>>(true);
+  const out = NSGA2.run(engine, [Stop.generations(1), Stop.evaluations(1), Stop.time(1)]);
+  expectType<Equal<(typeof out.front)[number]["genome"], Uint8Array>>(true);
+  expectType<Equal<typeof out.stopReason, Stop.StopReason>>(true);
+  // @ts-expect-error several objectives have no single best to reach
+  NSGA2.run(engine, [Stop.target(1)]);
+  // @ts-expect-error or to stagnate
+  NSGA2.run(engine, [Stop.stagnation(5)]);
+  // @ts-expect-error fitness returns one number per objective
+  NSGA2.makeExn({ ...many, fitness: BitString.count });
+  // @ts-expect-error the scalar Async.limit does not score several objectives
+  NSGA2.makeAsyncExn({ ...many, evaluate: Async.limit(async (g: Uint8Array) => g.length, 2) });
+  NSGA2.makeAsyncExn({ ...many, evaluate: Async.limitMany(async (g: Uint8Array) => [g[0]!], 2) });
+  // @ts-expect-error NSGA-II fixes selection
+  NSGA2.makeExn({ ...many, fitness: (g: Uint8Array) => [g[0]!, 1], selection: undefined });
+  // @ts-expect-error a manual engine cannot be run
+  NSGA2.run(NSGA2.makeManualExn(many), [Stop.generations(1)]);
+  // @ts-expect-error a GA is not an NSGA2 engine
+  NSGA2.front(GA.makeManualExn({ representation: bits, sense: "maximize", populationSize: 2 }));
+  // The reporter fits every genome type and does not pin the one `hooks` infers.
+  NSGA2.run(
+    engine,
+    [Stop.generations(1)],
+    NSGA2.hooks(Progress.frontReporter(), {
+      onEnd: (o) => expectType<Equal<(typeof o.front)[number]["genome"], Uint8Array>>(true),
+    }),
+  );
+  const told = NSGA2.tell(engine, [[1, 2]]);
+  if (told[0]) expectType<Equal<(typeof told)[1], NSGA2.Step>>(true);
+  else expectType<Equal<(typeof told)[1], GA.TellError>>(true);
+}
+
 it("Y1: public types infer the genome and reject misuse at compile time (catches public types drifting to any)", () => {
   assert.equal(typeof compileOnly, "function");
+  assert.equal(typeof compileOnlyMany, "function");
 });
