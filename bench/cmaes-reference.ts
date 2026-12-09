@@ -376,10 +376,19 @@ box with its own smooth transform (this library uses the same transform with a
 margin of 5% of the box on each side; pycma's margin is max(1, |bound|)/20 in
 the variable's own units, 2.5% of this box), uses different
 damping and cumulation constants from the tutorial's, and stops on its own
-tolerances. pycma relieves an ill-conditioned covariance in two ways: it moves
-unequal per-coordinate variances into a scale vector (above 1e8; this library
-does the same), and it moves a tilted conditioning into a full linear transform
-(above 1e12; this library does not).
+tolerances. pycma relieves an ill-conditioned covariance in two ways, and this
+library does both: it moves unequal per-coordinate variances into a scale
+vector (above 1e8), and, once, it moves a tilted conditioning into a full
+linear transform (above condition 1e12). Both repair a covariance that has lost
+positive definiteness by adding its old smallest eigenvalue to the diagonal.
+This library keeps the search mean in the box coordinate and moves it by the
+transformed step, where pycma keeps it in the transformed coordinate: the same
+distribution. Measured once, with the mean in the transformed coordinate this
+library solved 136, 58 and 14 of 153 rotated-ellipsoid-1e14 runs at d = 2, 5
+and 10, against 138, 89 and 35 as it is. At d = 5, 30 of the failed runs had
+ended at a value between 1e-8 and 1e-7, just short of the target; the likely
+cause is rounding in the product of the transform and the large transformed
+mean.
 
 Reading the table:
 
@@ -390,9 +399,9 @@ Reading the table:
   both sides, so the two success counts are random samples and need not match.
 - ellipsoid-1e14 has its axes along the variables, so the per-coordinate
   relief applies on both sides. rotated-ellipsoid-1e14 is the same problem
-  tilted: this library often ends as converged short of the target. For d <= 10
-  pycma succeeds more often; for d >= 20 it succeeds less often than this
-  library. The cause of the second difference has not been investigated.
+  tilted, where only the linear relief helps; before this library had it, it
+  solved 16, 21 and 6 of 153 runs at d = 2, 5 and 10 (pycma 141, 77 and 34)
+  and ended as converged short of the target.
 
 | function | d | success genetic | success pycma | p | median genetic | median pycma | ratio | pycma spread | gate |
 | --- | --: | --: | --: | --: | --: | --: | --: | --- | --- |
