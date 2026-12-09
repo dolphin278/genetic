@@ -20,10 +20,12 @@ seed read this section to learn whether their run still reproduces.
   transform (pycma's), so an optimum on a bound is approached as fast as pycma
   does. Like pycma, it moves badly scaled variables out of the search
   distribution, and a tilted covariance of condition 1e12 into a linear map
-  once, so such runs no longer stop as converged at that point. At condition
-  1e14 a single run without restarts still succeeds only some of the time (as
-  with pycma). Runs are the same bit for bit
-  on every runtime.
+  once, so such runs do not stop as converged at that point. At condition
+  1e14 a single run without restarts succeeds only some of the time, as with
+  pycma, and from 10 dimensions up it needs more evaluations when it does (1.6x
+  at 10). Runs are the same bit for bit on every runtime. The comparison with
+  pycma is
+  [bench/cmaes-reference.md](https://github.com/dolphin278/genetic/blob/master/bench/cmaes-reference.md).
 - `GA.converged(ga)`: true once a CMA-ES search has collapsed, for `ask`/`tell`
   loops. Always false for a `GA.make*` engine.
 - `genetic/NSGA2`: optimise several objectives at once with NSGA-II and get the
@@ -43,13 +45,7 @@ seed read this section to learn whether their run still reproduces.
   with it. `Progress` prints `stopped: search converged` and writes
   `"stopReason":"converged"` in JSON Lines. Upgrading from 1.0 is
   [section 12 of MIGRATION.md](./MIGRATION.md#12-from-10-to-11).
-
-### Internal
-
-- `GA` has one package-private constructor that lets another algorithm replace
-  sampling, re-rank a population before it is ordered and observe each
-  committed `tell`. It is not in the type declarations and is not supported
-  API. Seeded `GA` runs compute the same results.
+- Seeded `GA` runs compute the same results as in 1.0.2.
 
 ## [1.0.2] - 2026-12-09
 

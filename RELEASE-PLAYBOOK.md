@@ -68,7 +68,7 @@ On a branch from `master`:
 1. Set the version: `npm version <major|minor|patch> --no-git-tag-version`
    (or an explicit version such as `1.0.0`).
 2. Move the `[Unreleased]` entries in `CHANGELOG.md` under the new version
-   with today's date. Keep the sections: Breaking changes, Added, Fixed,
+   with today's date. Keep the sections: Breaking changes, Added, Changed, Fixed,
    Trajectory changes.
 3. Run the gate locally and keep the output for the PR description:
 

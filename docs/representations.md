@@ -115,7 +115,9 @@ target 5390
   it: the identity over the middle 90% of each variable's range, then curving
   to meet the bound with zero slope over the outer 5% on each side (the
   transform of pycma, with a margin of 5% of the range). An optimum on a bound
-  is approached about as fast as in pycma; a wide first step (`sigma` near 1)
+  is approached about as fast as in pycma (the
+  [comparison](https://github.com/dolphin278/genetic/blob/master/bench/cmaes-reference.md)
+  has the numbers); a wide first step (`sigma` near 1)
   costs some extra evaluations, because far samples are squeezed into the
   margins. A `start` is mapped through the inverse, so the first candidate is
   your start up to rounding (to the last bit inside the middle 90%, within a few

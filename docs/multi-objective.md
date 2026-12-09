@@ -198,9 +198,10 @@ your own hooks.
 ## Cost
 
 Ranking one generation compares every pair of the 2N candidates on all M
-goals: O(M N²). With N = 100 and two goals a generation takes about 0.5 ms, with
-N = 1000 about 60 ms (Node 26.14, Apple M1 Pro, 2026-12-08, on a busy
-machine; `node src/benchmarks/NSGA2.bench.ts`). When your scoring function
+goals: O(M N²). With two goals a generation takes about 0.4 ms at N = 100 (0.36-0.81)
+and about 47 ms at N = 1000 (46-47) (Node 26.14, Apple M1 Pro, idle machine,
+2026-12-09, median and range of the runs in
+`node src/benchmarks/NSGA2.bench.ts`). When your scoring function
 costs more than that, the ranking does not matter.
 
 ## What differs from the paper
