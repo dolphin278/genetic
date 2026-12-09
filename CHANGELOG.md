@@ -45,11 +45,13 @@ seed read this section to learn whether their run still reproduces.
   with it. `Progress` prints `stopped: search converged` and writes
   `"stopReason":"converged"` in JSON Lines. Upgrading from 1.0 is
   [section 12 of MIGRATION.md](./MIGRATION.md#12-from-10-to-11).
-- Seeded `GA` runs compute the same results as in 1.0.2.
+- Seeded `GA` runs compute the same results as in 1.0.1.
 
-## [1.0.2] - 2026-12-09
+## [1.0.2] - not published
 
-No library code changes, and seeded runs compute the same results as 1.0.1.
+Prepared on 2026-12-09 but never published to npm; its change shipped in
+1.1.0. No library code changes, and seeded runs compute the same results as
+1.0.1.
 
 ### Changed
 
