@@ -10,11 +10,12 @@ import * as RealVector from "genetic/RealVector";
 import * as Stop from "genetic/Stop";
 import * as F from "./visual/fingerprint.ts";
 
-// 1. The library drives. Rosenbrock's curved valley in 10 dimensions.
+// 1. The library drives. Rosenbrock's curved valley in 10 dimensions. It has a
+// second local minimum (value near 4): some seeds, such as 1n, end there.
 const es = CMAES.makeExn({
   ...RealVector.box(10, -5, 5),
   sense: "minimize",
-  seed: 1n,
+  seed: 2n,
   fitness: Problems.rosenbrock,
 });
 const fp = F.make();

@@ -249,4 +249,22 @@ describe("CMAES properties", () => {
       { numRuns: runs },
     );
   });
+
+  it("C6: the box transform keeps any real inside [0, 1], never moves faster than its input, repeats with its period, and unfold inverts it (catches a kink, an overshoot past a bound, a wrong period or an inverse off by the margin)", () => {
+    const wide = Arb.oneOf(Arb.float(-4, 4), Arb.float(-1e6, 1e6), Arb.float(-1e12, 1e12));
+    Prop.assert(
+      Arb.tuple(wide, Arb.float(-1e-3, 1e-3), Arb.float(0, 1)),
+      ([u, h, y]) => {
+        const f = CmaKernel.fold(u);
+        if (!(f >= 0 && f <= 1)) return false;
+        // The slope is at most 1 (the identity is the steepest piece), for the step the sum really made.
+        const g = CmaKernel.fold(u + h);
+        if (!(Math.abs(g - f) <= Math.abs(u + h - u) + 1e-12)) return false;
+        // Period 2 (1 + 2 * 0.05), checked where the shift keeps more than 1e-9 of precision.
+        if (Math.abs(u) <= 1e3 && !(Math.abs(CmaKernel.fold(u + 2.2) - f) <= 1e-9)) return false;
+        return Math.abs(CmaKernel.fold(CmaKernel.unfold(y)) - y) <= 1e-12;
+      },
+      { numRuns: runs },
+    );
+  });
 });

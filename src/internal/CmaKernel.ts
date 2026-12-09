@@ -7,8 +7,12 @@
  *
  * Internal design: Hansen's tutorial (arXiv:1604.00772v2) equations 38-58
  * with active (negative) weights, in coordinates where the search box is
- * [0, 1]^n. A candidate outside the box is mirrored in before the caller sees
- * it; `update` uses the unmirrored step. `sample` keeps each z and y = BDz, so
+ * [0, 1]^n. The search runs on an unbounded internal coordinate u; the
+ * candidate the caller sees is `fold(u)`, always inside the box, and `update`
+ * uses the unfolded step. `fold` is pycma's `BoxConstraintsLinQuadTransformation`
+ * with a margin of 0.05 of the box on each side: the identity on [0.05, 0.95],
+ * quadratic out to -0.05 and 1.05, mirrored and periodic beyond, so the map is
+ * C^1 and an optimum on a bound is approached smoothly. `sample` keeps each z and y = BDz, so
  * C^(-1/2)·y is B·z and its squared norm |z|², with no second O(λn²) pass.
  * C = B·D²·Bᵀ is refactorised every max(1, floor(1/(10n(c1+cmu)))) updates.
  * The sampled covariance is S·C·S with S = diag(scale): when the variances on
@@ -23,7 +27,7 @@
  * overflow. No restarts.
  *
  * Prior art: Hansen & Ostermeier 2001; Jastrebski & Arnold 2006 (active
- * CMA); pycma (termination thresholds, `sigma_vec` relief).
+ * CMA); pycma (termination thresholds, `sigma_vec` relief, box transform).
  *
  * @example
  * ```ts
@@ -44,6 +48,13 @@ const MAX_STEP = 1e12;
 const MAX_AXIS_RATIO = 1e7;
 /** C's diagonal moves into `scale` when its largest entry exceeds its smallest by this factor. */
 const MAX_VARIANCE_RATIO = 1e8;
+/**
+ * Margin of the box transform, as a fraction of the box on each side. pycma
+ * uses max(1, |bound|)/20 in the units of the variable, which is 0.05 for a
+ * bound in [0, 1]; here the box is always [0, 1], so the margin is 0.05
+ * whatever the bounds, and the search is the same in any units.
+ */
+const MARGIN = 0.05;
 /** Floor for an eigenvalue of C: rounding can make a tiny one zero or negative. */
 const MIN_EIGENVALUE = 1e-30;
 
@@ -71,7 +82,7 @@ export interface Cma {
   readonly start: Float64Array | undefined;
   readonly lo: Float64Array;
   readonly hi: Float64Array;
-  /** Mean, in box coordinates (may leave [0, 1]; candidates are mirrored in). */
+  /** Mean, in internal coordinates (may leave [0, 1]; `fold` maps it into the box). */
   readonly mean: Float64Array;
   /** Covariance in units of `scale`; only the upper triangle is kept. */
   readonly C: Float64Array;
@@ -196,17 +207,52 @@ function identity(n: number): Float64Array {
   return m;
 }
 
-/** The initial mean: `start` scaled into the box, else one `float` draw per coordinate. */
+/**
+ * The box transform of one coordinate: any real u (NaN and ±Infinity give NaN)
+ * to [0, 1]. Pycma's `BoxConstraintsLinQuadTransformation` for bounds [0, 1]
+ * and margin `MARGIN`: shift by the period 2(1 + 2·MARGIN) into the invertible
+ * domain, mirror at -MARGIN and 1 + MARGIN, then the quadratic pieces.
+ * O(1), no allocation.
+ */
+export function fold(u: number): number {
+  const a = MARGIN;
+  const far = a + a + 0.5;
+  if (u < -far || u > 1 + far) {
+    // `%` is exact in IEEE; this is u - r·floor((u - s) / r) without the division error.
+    const s = -far;
+    const r = 2 * (1 + a + a);
+    let t = (u - s) % r;
+    if (t < 0) t += r;
+    u = s + t;
+  }
+  if (u > 1 + a) u -= 2 * (u - 1 - a);
+  if (u < -a) u += 2 * (-a - u);
+  if (u < a) return ((u + a) * (u + a)) / (4 * a);
+  if (u <= 1 - a) return u;
+  return 1 - ((u - 1 - a) * (u - 1 - a)) / (4 * a);
+}
+
+/** The inverse of `fold` on [0, 1], into [-MARGIN, 1 + MARGIN]: `fold(unfold(y)) = y`. */
+export function unfold(y: number): number {
+  const a = MARGIN;
+  if (y < a) return -a + 2 * Math.sqrt(a * y);
+  if (y <= 1 - a) return y;
+  return 1 + a - 2 * Math.sqrt(a * (1 - y));
+}
+
+/** The initial mean: the inverse transform of `start` as a fraction of the box, else of one `float` draw per coordinate. */
 function place(es: Cma, rng: Rng): void {
   const { n, mean, lo, hi, start } = es;
   for (let i = 0; i < n; i++) {
-    mean[i] = start === undefined ? float(rng) : (start[i]! - lo[i]!) / (hi[i]! - lo[i]!);
+    const y = start === undefined ? float(rng) : (start[i]! - lo[i]!) / (hi[i]! - lo[i]!);
+    // `start` is inside the box, but the division can round just outside [0, 1].
+    mean[i] = unfold(Math.min(1, Math.max(0, y)));
   }
 }
 
 /**
  * Writes `lambda` candidates into `batch` (each a `Float64Array(n)`), in the
- * caller's coordinates and inside the box. Draws: on the first call without
+ * caller's coordinates and inside the box (the transform of the sample). Draws: on the first call without
  * `start`, n floats for the mean; then n Gaussians per candidate, candidate by
  * candidate. O(λn²), no allocation.
  */
@@ -229,13 +275,7 @@ export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void 
       let y = 0;
       for (let j = 0; j < n; j++) y += B[i * n + j]! * t[j]!;
       Y[row + i] = y;
-      let u = mean[i]! + sigma * (scale[i]! * y);
-      // Mirror at 0 and 1 with period 2 (`%` is exact in IEEE).
-      if (!(u >= 0 && u <= 1)) {
-        u %= 2;
-        if (u < 0) u += 2;
-        if (u > 1) u = 2 - u;
-      }
+      const u = fold(mean[i]! + sigma * (scale[i]! * y));
       const l = lo[i]!;
       const h = hi[i]!;
       const v = l + (h - l) * u;

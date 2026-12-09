@@ -90,7 +90,76 @@ describe("CmaKernel constants", () => {
   });
 });
 
+describe("CmaKernel box transform", () => {
+  // Expected values from pycma 4.6.0: BoundTransform([0, 1]).transform / .inverse.
+  const FOLDED: readonly (readonly [number, number])[] = [
+    [-3.7, 0.7000000000000002],
+    [-0.6, 0.4999999999999999],
+    [-0.3, 0.2],
+    [-0.06, 0.0004999999999999995],
+    [-0.05, 0],
+    [-0.02, 0.0045000000000000005],
+    [0, 0.012500000000000002],
+    [0.02, 0.0245],
+    [0.05, 0.05],
+    [0.5, 0.5],
+    [0.95, 0.95],
+    [0.98, 0.9754999999999999],
+    [1, 0.9874999999999999],
+    [1.02, 0.9954999999999999],
+    [1.05, 1],
+    [1.07, 0.998],
+    [1.3, 0.7999999999999999],
+    [1.59, 0.51],
+    [1.61, 0.49],
+    [2, 0.1000000000000002],
+    [5.7, 0.8000000000000002],
+  ];
+
+  it("matches pycma's BoxConstraintsLinQuadTransformation at the knees, the quadratic parts, the mirror and the shift (catches an identity transform, a wrong margin, a missing period shift)", () => {
+    for (const [u, y] of FOLDED) near([CmaKernel.fold(u)], [y], `fold(${u})`);
+    // Far out the shift loses digits in pycma's floor-based form; the value is the same to 1e-9.
+    assert.ok(Math.abs(CmaKernel.fold(-1e6) - 0.8999999999301508) < 1e-9);
+    assert.ok(Math.abs(CmaKernel.fold(123456.789) - 0.5110000000073343) < 1e-9);
+  });
+
+  it("is the identity on [0.05, 0.95] and C^1 at the knees (catches a margin on the wrong side or a kink)", () => {
+    for (const u of [0.05, 0.3, 0.5, 0.7, 0.95]) assert.equal(CmaKernel.fold(u), u);
+    const h = 1e-7;
+    for (const knee of [0.05, 0.95]) {
+      const slope = (CmaKernel.fold(knee + h) - CmaKernel.fold(knee - h)) / (2 * h);
+      assert.ok(Math.abs(slope - 1) < 1e-6, `slope ${slope} at ${knee}`);
+    }
+    // The slope vanishes at the bounds: a minimum on a bound is a smooth one.
+    assert.ok(Math.abs(CmaKernel.fold(-0.05 + h) - CmaKernel.fold(-0.05)) < 1e-13);
+  });
+
+  it("maps NaN and infinities to NaN, which `sample` sends to the lower bound (catches a transform that returns a number for a non-finite input)", () => {
+    for (const u of [NaN, Infinity, -Infinity]) assert.ok(Number.isNaN(CmaKernel.fold(u)));
+  });
+
+  it("unfold inverts fold on the box and matches pycma's inverse (catches a start that is not inverted, a wrong margin in the inverse)", () => {
+    const INVERSE: readonly (readonly [number, number])[] = [
+      [0, -0.05],
+      [0.0001, -0.04552786404500042],
+      [0.0125, 0],
+      [0.03, 0.027459666924148335],
+      [0.05, 0.05],
+      [0.5, 0.5],
+      [0.95, 0.95],
+      [0.97, 1 + 0.05 - 2 * Math.sqrt(0.05 * 0.03)],
+      [1, 1.05],
+    ];
+    for (const [y, u] of INVERSE) near([CmaKernel.unfold(y)], [u], `unfold(${y})`);
+    for (let i = 0; i <= 1000; i++) {
+      const y = i / 1000;
+      assert.ok(Math.abs(CmaKernel.fold(CmaKernel.unfold(y)) - y) < 1e-12, `y = ${y}`);
+    }
+  });
+});
+
 describe("CmaKernel.sample", () => {
+  // The expected x are pycma's BoundTransform([0, 1]) applied to mean + sigma * y, then scaled to the box.
   it("without start draws the mean (one float per coordinate) and then two Gaussians per candidate in candidate order (catches a changed draw order)", () => {
     const es = engine(undefined);
     const rng = ScriptedRng.make([
@@ -105,9 +174,9 @@ describe("CmaKernel.sample", () => {
     near(
       batch.flatMap((x) => Array.from(x)),
       [
-        0.143632025563182, 5.53183987218409, -0.5009344666107629, 9.0574831506958,
-        -0.06149663013916018, 9.0574831506958, -0.9385033698608398, 6.254672333053815,
-        0.4990655333892371, 4.185539864907151, -0.08710797298143014, 3.754672333053814,
+        0.143632025563182, 5.53183987218409, -0.7009344666107628, 9.902089419040943,
+        -0.06149663013916018, 9.902089419040943, -0.9347970961342383, 7.254672333053814,
+        0.4990655333892371, 5.185539864907152, -0.2871079729814303, 3.754672333053814,
       ],
       "x",
     );
@@ -119,6 +188,37 @@ describe("CmaKernel.sample", () => {
     CmaKernel.sample(es, batchOf(6, 2), rng);
     assert.equal(ScriptedRng.used(rng), 24);
     assert.deepEqual(Array.from(es.mean), [0.25, 0.875]);
+  });
+
+  it("a start on a bound is the first candidate exactly, so the mean is the inverse of it (catches a start copied into the internal coordinate without the inverse)", () => {
+    const es = CmaKernel.make([-1, 0], [1, 10], 4, 0.3, [-1, 10]);
+    es.sigma = 0;
+    const batch = batchOf(4, 2);
+    CmaKernel.sample(es, batch, Random.stream(1n, 0, 0));
+    near(es.mean, [-0.05, 1.05], "mean");
+    for (const x of batch) assert.deepEqual(Array.from(x), [-1, 10]);
+    // A start at 1.25% of the box is where the quadratic part meets the bound: internal 0.
+    const near0 = CmaKernel.make([0], [8], 4, 0.3, [0.1]);
+    CmaKernel.sample(near0, batchOf(4, 1), Random.stream(1n, 0, 0));
+    near(near0.mean, [0], "mean");
+  });
+
+  it("a random mean is drawn in the box and inverted, so the first candidate sits where the float said (catches the draw used as an internal coordinate)", () => {
+    const es = CmaKernel.make([0], [1], 4, 0.3, undefined);
+    es.sigma = 0;
+    const batch = batchOf(4, 1);
+    CmaKernel.sample(es, batch, ScriptedRng.make([ScriptedRng.float(0.015625), ...words(CALM)]));
+    near(es.mean, [-0.05 + 2 * Math.sqrt(0.05 * 0.015625)], "mean");
+    near([batch[0]![0]!], [0.015625], "x");
+  });
+
+  it("a candidate far outside the box is folded in while the mean update keeps the unfolded step (catches an update that follows the folded candidate)", () => {
+    const es = engine([0, 5]);
+    const batch = batchOf(6, 2);
+    CmaKernel.sample(es, batch, ScriptedRng.make(words(JUMP)));
+    for (const x of batch) assert.ok(x[0]! >= -1 && x[0]! <= 1 && x[1]! >= 0 && x[1]! <= 10);
+    CmaKernel.update(es, Int32Array.of(0, 2, 4, 1, 3, 5), zeros, distinct);
+    near(es.mean, [1.320034878479392, 1.3527705914848762], "mean");
   });
 
   it("keeps a candidate at the upper bound inside it when l + (h - l) rounds above h (catches a missing clamp)", () => {

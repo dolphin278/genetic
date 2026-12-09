@@ -96,7 +96,7 @@ import * as Stop from "genetic/Stop";
 const es = CMAES.makeExn({
   ...RealVector.box(10, -5, 5),
   sense: "minimize",
-  seed: 1n,
+  seed: 2n,
   fitness: Problems.rosenbrock,
 });
 const out = GA.run(es, [Stop.target(1e-8), Stop.evaluations(100_000)]);
@@ -104,16 +104,22 @@ console.log(out.stopReason, String(out.evaluations));
 ```
 
 ```text
-target 6520
+target 5390
 ```
 
 - **Config.** `lower`, `upper` and `sense`; optional `populationSize` (default
   `4 + floor(3 ln d)`), `sigma` (initial step as a fraction of the box, default
   0.3), `start`, `violation`, `seed`, `nonFinite` and `clock`.
-- **Bounds.** A candidate outside the box is mirrored back in before you see it.
-  When the optimum lies on a bound this costs about as much as an interior
-  optimum; libraries with a smooth boundary transform, such as pycma, can need
-  fewer evaluations there.
+- **Bounds.** Every candidate you score is inside the box. The search itself
+  runs on an unbounded coordinate and your fitness sees a smooth transform of
+  it: the identity over the middle 90% of each variable's range, then curving
+  to meet the bound with zero slope over the outer 5% on each side (the
+  transform of pycma, with a margin of 5% of the range). An optimum on a bound
+  is approached about as fast as in pycma; a wide first step (`sigma` near 1)
+  costs more than with a plain mirror, because far samples are squeezed into
+  the margins. A `start` is mapped through the
+  inverse, so the first mean of the search is exactly your start. Edits you make to a
+  candidate are not seen by the search.
 - **Badly scaled variables.** When one variable's spread dwarfs another's by
   more than 1e4, the search moves those scales out of the covariance matrix, so
   unequal units cost evaluations but do not end the run.

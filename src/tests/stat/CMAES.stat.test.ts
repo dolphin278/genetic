@@ -1,8 +1,15 @@
 // Statistical test of covariance adaptation. Fresh seed per run, replay command
-// in the suite name. Mutant power check: with the rank-mu update removed the
-// fewest evaluations over 200 seeds were 58400 (ellipsoid) and 37800 (cigar),
-// above the limit; the intact update's most over 3000 seeds were 27500 and
-// 26300, so a median of five runs above the limit has probability < 1e-9.
+// in the suite name. Mutant power check (seeds 1000.., limit 70000): with the
+// rank-mu update removed the fewest evaluations over 200 seeds were 62400
+// (ellipsoid) and 37400 (cigar; 5 of 200 runs finished under 50000). The intact
+// update's most over 600 seeds were 48500 and 42800 and none of 1200 runs went
+// above 50000, so a median of five above the limit needs three runs in a tail
+// that was not seen (about 1e-7 if its probability were 0.3%), while the
+// mutant's median of five passes about once in 3000 tests. The intact runs
+// are slower and more spread than with a mirrored box (most 27500 and 26300
+// over 3000 seeds): the smooth box transform squeezes the far samples of an
+// initial step of 3 in a box of width 10, as pycma's does (about 23700 median
+// on the cigar there).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as CMAES from "../../CMAES.ts";
@@ -17,7 +24,7 @@ const seed =
 const replay = `GENETIC_SEED=${seed} npm run test:stat`;
 
 const D = 10;
-const LIMIT = 30_000;
+const LIMIT = 50_000;
 
 /** A random orthogonal matrix (Gram-Schmidt over Gaussians). */
 function rotation(rng: Random.Rng): number[][] {

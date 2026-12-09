@@ -9,7 +9,9 @@
  * Internal design: a GA engine whose breeding is replaced by sampling a
  * multivariate normal (`internal/CmaKernel`). The engine ranks (feasibility,
  * then fitness, then index), so `sense`, `violation` and `nonFinite` work as in
- * `GA`. The box is scaled to [0, 1]^d; a candidate outside it is mirrored in.
+ * `GA`. The box is scaled to [0, 1]^d. The search runs on an unbounded
+ * coordinate; the candidate you score is its smooth transform into the box
+ * (pycma's linear-quadratic one), so every candidate is inside.
  *
  * Design tradeoffs: when the search collapses (largest step below 1e-12 of the
  * box or above 1e12, axis ratio above 1e7, or the whole batch tying for

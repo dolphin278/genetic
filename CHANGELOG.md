@@ -16,7 +16,9 @@ seed read this section to learn whether their run still reproduces.
 - `genetic/CMAES`: CMA-ES for real vectors in a box, up to 1000 dimensions.
   `make`, `makeAsync`, `makeManual` and their `Exn` twins return an ordinary
   `GA.Ga`, so `GA.run`, `runAsync`, `steps`, `ask`/`tell`, `Stop` and
-  `Progress` work unchanged. Runs are the same bit for bit on every runtime.
+  `Progress` work unchanged. Candidates stay inside the box through a smooth
+  transform (pycma's), so an optimum on a bound is approached as fast as pycma
+  does. Runs are the same bit for bit on every runtime.
 - `GA.converged(ga)`: true once a CMA-ES search has collapsed, for `ask`/`tell`
   loops. Always false for a `GA.make*` engine.
 - `genetic/NSGA2`: optimise several objectives at once with NSGA-II and get the

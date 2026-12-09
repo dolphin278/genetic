@@ -36,24 +36,11 @@ def objective(job):
     return f
 
 
-def mirrored(f):
-    """genetic/CMAES's boundary rule: reflect into [-5, 5] with period 20."""
-
-    def g(x):
-        t = np.mod(np.asarray(x, dtype=float) + 5.0, 20.0)
-        return f(np.where(t > 10.0, 20.0 - t, t) - 5.0)
-
-    return g
-
-
 def run(job):
     f = objective(job)
     x0 = np.array(job["x0"], dtype=float)
     options = {"seed": job["seed"], "verbose": -9, "maxfevals": job["budget"]}
-    if job["mirror"]:
-        f = mirrored(f)  # the control: no pycma bound handling at all
-    else:
-        options["bounds"] = [-5, 5]
+    options["bounds"] = [-5, 5]
     es = cma.CMAEvolutionStrategy(x0, job["sigma"], options)
     success = False
     while not es.stop():
