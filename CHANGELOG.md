@@ -9,7 +9,7 @@ an operator's arithmetic, a selection or replacement rule, a default, or
 `examples/*.out` goldens land in the same commit. Users replaying a stored
 seed read this section to learn whether their run still reproduces.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-09
 
 ### Added
 

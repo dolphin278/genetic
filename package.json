@@ -1,6 +1,6 @@
 {
   "name": "genetic",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Genetic algorithm library for TypeScript and JavaScript: seeded, typed, zero dependencies, for Node.js and Bun; also compiles to native code with scriptc.",
   "keywords": [
     "algorithm",
