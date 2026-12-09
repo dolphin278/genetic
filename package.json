@@ -1,15 +1,22 @@
 {
   "name": "genetic",
   "version": "1.0.1",
-  "description": "Seeded, typed genetic algorithms for Node.js and Bun that also compile to native code with scriptc.",
+  "description": "Genetic algorithm library for TypeScript and JavaScript: seeded, typed, zero dependencies, for Node.js and Bun; also compiles to native code with scriptc.",
   "keywords": [
+    "algorithm",
     "bun",
     "deterministic",
+    "evolutionary algorithm",
     "evolutionary-algorithm",
+    "genetic",
+    "genetic algorithm",
     "genetic-algorithm",
+    "metaheuristic",
     "optimization",
+    "scheduling",
     "scriptc",
     "seeded",
+    "traveling-salesman",
     "typescript"
   ],
   "homepage": "https://github.com/dolphin278/genetic",
