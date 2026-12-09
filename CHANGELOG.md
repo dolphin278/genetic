@@ -11,6 +11,11 @@ seed read this section to learn whether their run still reproduces.
 
 ## [Unreleased]
 
+### Changed
+
+- The npm description and keywords name "genetic algorithm" as a phrase, so
+  npm search finds the package for that query. No library code changes.
+
 ## [1.0.1] - 2026-12-07
 
 No library code changes, and seeded runs compute the same results as 1.0.0.
