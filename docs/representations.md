@@ -116,10 +116,11 @@ target 5390
   to meet the bound with zero slope over the outer 5% on each side (the
   transform of pycma, with a margin of 5% of the range). An optimum on a bound
   is approached about as fast as in pycma; a wide first step (`sigma` near 1)
-  costs more than with a plain mirror, because far samples are squeezed into
-  the margins. A `start` is mapped through the
-  inverse, so the first mean of the search is exactly your start. Edits you make to a
-  candidate are not seen by the search.
+  costs some extra evaluations, because far samples are squeezed into the
+  margins. A `start` is mapped through the inverse, so the first candidate is
+  your start up to rounding (to the last bit inside the middle 90%, within a few
+  ulps in the outer 5% on each side). Edits you make to a candidate are not seen
+  by the search.
 - **Badly scaled variables.** When one variable's spread dwarfs another's by
   more than 1e4, the search moves those scales out of the covariance matrix, so
   unequal units cost evaluations but do not end the run.

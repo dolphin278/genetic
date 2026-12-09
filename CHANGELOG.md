@@ -18,9 +18,11 @@ seed read this section to learn whether their run still reproduces.
   `GA.Ga`, so `GA.run`, `runAsync`, `steps`, `ask`/`tell`, `Stop` and
   `Progress` work unchanged. Candidates stay inside the box through a smooth
   transform (pycma's), so an optimum on a bound is approached as fast as pycma
-  does. Like pycma, it moves badly scaled variables and a tilted covariance of
-  condition 1e12 out of the search distribution, so ellipsoids tilted against
-  the variables with condition 1e14 are solved. Runs are the same bit for bit
+  does. Like pycma, it moves badly scaled variables out of the search
+  distribution, and a tilted covariance of condition 1e12 into a linear map
+  once, so such runs no longer stop as converged at that point. At condition
+  1e14 a single run without restarts still succeeds only some of the time (as
+  with pycma). Runs are the same bit for bit
   on every runtime.
 - `GA.converged(ga)`: true once a CMA-ES search has collapsed, for `ask`/`tell`
   loops. Always false for a `GA.make*` engine.

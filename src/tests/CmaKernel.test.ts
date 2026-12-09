@@ -203,6 +203,19 @@ describe("CmaKernel.sample", () => {
     near(near0.mean, [0], "mean");
   });
 
+  it("a start is the first candidate to the last bit inside the middle 90% and within 4 ulps of the span in the margins (catches a start mapped with the wrong margin or a lossy inverse)", () => {
+    for (const s of [-0.9, 0, 0.5, 4.5, 9.4, 0.01, 0.03, 9.7, 9.99]) {
+      const es = CmaKernel.make([0], [10], 4, 0.3, [s]);
+      es.sigma = 0;
+      const batch = batchOf(4, 1);
+      CmaKernel.sample(es, batch, Random.stream(1n, 0, 0));
+      const x = batch[0]![0]!;
+      if (s >= 0.5 && s <= 9.5) assert.equal(x, s, `start ${s}`);
+      else if (s >= 0)
+        assert.ok(Math.abs(x - s) <= 4 * 10 * Number.EPSILON, `start ${s} gave ${x}`);
+    }
+  });
+
   it("a random mean is drawn in the box and inverted, so the first candidate sits where the float said (catches the draw used as an internal coordinate)", () => {
     const es = CmaKernel.make([0], [1], 4, 0.3, undefined);
     es.sigma = 0;

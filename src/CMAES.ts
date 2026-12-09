@@ -18,10 +18,10 @@
  * 10 + ceil(30d/populationSize) rounds) the run ends with stopReason
  * `"converged"` and `GA.converged` is true; there is no restart (IPOP/BIPOP
  * are not provided), and later rounds sample the final distribution unchanged.
- * Unequal scales per variable and a tilted covariance of condition 1e12 are
- * moved out of the axis ratio once (pycma's relief). Edits you make to a
- * candidate are not seen by the update. O(d²) memory, O(populationSize·d²) per
- * round plus an O(d³) eigendecomposition (every round up to ~200 dimensions).
+ * Per-variable scales beyond 1e4 spread go to a scale vector each round, a
+ * tilted covariance of condition 1e12 to a linear map once (pycma's relief).
+ * Edits to a candidate are not seen by the update. O(d²) memory,
+ * O(populationSize·d²) per round plus O(d³) eigendecomposition (each round to ~200 d).
  *
  * Prior art: Hansen, "The CMA Evolution Strategy: A Tutorial"
  * (arXiv:1604.00772); pycma.
@@ -34,7 +34,7 @@
  * import * as RealVector from "genetic/RealVector";
  * import * as Stop from "genetic/Stop";
  * const box = RealVector.box(10, -5, 5);
- * const es = CMAES.makeExn({ ...box, sense: "minimize", seed: 1n, fitness: Problems.rosenbrock });
+ * const es = CMAES.makeExn({ ...box, sense: "minimize", seed: 2n, fitness: Problems.rosenbrock });
  * console.log(GA.run(es, [Stop.target(1e-8), Stop.evaluations(100_000)]).stopReason);
  * ```
  */

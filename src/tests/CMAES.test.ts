@@ -205,6 +205,21 @@ describe("CMAES engine", () => {
     assert.equal(out.stopReason, "target");
   });
 
+  it("the docstring and guide example (10-D Rosenbrock, seed 2n) reaches the target while seed 1n ends converged (catches the example seed that ends in the local minimum)", () => {
+    const run = (seed: bigint): Stop.StopReason =>
+      GA.run(
+        CMAES.makeExn({
+          ...RealVector.box(10, -5, 5),
+          sense: "minimize",
+          seed,
+          fitness: Problems.rosenbrock,
+        }),
+        [Stop.target(1e-8), Stop.evaluations(100_000)],
+      ).stopReason;
+    assert.equal(run(2n), "target");
+    assert.equal(run(1n), "converged");
+  });
+
   it("solves a separable ellipsoid of condition 1e14 (catches a badly scaled search ending as converged while it still improves)", () => {
     const d = 10;
     const ellipsoid = (x: Float64Array): number => {
