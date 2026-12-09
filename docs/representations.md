@@ -125,13 +125,17 @@ target 5390
   unequal units cost evaluations but do not end the run.
 - **When it stops by itself.** Once the search has collapsed (its steps are
   below 1e-12 of the box or above 1e12, its longest axis is 1e7 times the
-  shortest after that rescaling, or whole rounds keep tying) the run ends with
+  shortest after the relief below, or whole rounds keep tying) the run ends with
   `stopReason: "converged"`. It does not restart. On a function with many local
   minima, try another seed and a larger `populationSize`
   ([`examples/cmaes.ts`](https://github.com/dolphin278/genetic/blob/master/examples/cmaes.ts)
-  shows the loop). The rescaling works per variable only: on a problem whose
-  long and narrow axes are tilted against the variables, with a condition number
-  near 1e14 or more, a run can end as `"converged"` short of the optimum.
+  shows the loop).
+- **Tilted, badly conditioned axes.** Past a condition number of 1e12 in the
+  covariance, the search moves its shape once into a fixed linear map and
+  continues from the identity, as pycma does, so a problem whose long and narrow
+  axes are tilted against the variables does not end as `"converged"` at that
+  point. Another 1e14 on top of that, or a search that has lost its direction,
+  still ends the run.
 - **Size.** At most 1000 dimensions; about 100 is the practical range, since
   each round costs `O(populationSize * d^2)` plus an `O(d^3)`
   eigendecomposition.

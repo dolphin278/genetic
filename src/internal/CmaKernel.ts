@@ -10,15 +10,17 @@
  * [0, 1]^n. The search runs on an unbounded internal coordinate u; the
  * candidate the caller sees is `fold(u)`, always inside the box, and `update`
  * uses the unfolded step. `fold` is pycma's `BoxConstraintsLinQuadTransformation`
- * with a margin of 0.05 of the box on each side: the identity on [0.05, 0.95],
- * quadratic out to -0.05 and 1.05, mirrored and periodic beyond, so the map is
- * C^1 and an optimum on a bound is approached smoothly. `sample` keeps each z and y = BDz, so
- * C^(-1/2)·y is B·z and its squared norm |z|², with no second O(λn²) pass.
- * C = B·D²·Bᵀ is refactorised every max(1, floor(1/(10n(c1+cmu)))) updates.
- * The sampled covariance is S·C·S with S = diag(scale): when the variances on
- * C's diagonal differ by more than 1e8, a refactorisation first moves them into
- * S (pycma's coordinate-wise conditioning relief), so badly scaled axes do not
- * count against the axis ratio. A tilted ill-conditioned problem gets no help.
+ * with a margin of 0.05 of the box on each side: identity on [0.05, 0.95],
+ * quadratic out to -0.05 and 1.05, mirrored and periodic beyond (C^1).
+ * `sample` keeps each z and y = BDz, so C^(-1/2)·y is B·z with squared norm |z|².
+ * C = B·D²·Bᵀ is refactorised every max(1, floor(1/(10n(c1+cmu)))) updates; a
+ * covariance that lost positive definiteness gets pycma's repair (add the old
+ * smallest eigenvalue to the diagonal, doubling on a retry). A candidate is
+ * u = mean + sigma·T·S·y. S = diag(scale) takes C's diagonal when its
+ * variances differ by more than 1e8 (pycma's coordinate-wise relief). T is
+ * the identity until C's condition number reaches 1e12; then T takes C's
+ * shape once and C becomes the identity (pycma's `alleviate_conditioning`).
+ * The mean stays in u and moves by T·S·yw, so it never goes through T⁻¹.
  *
  * Design tradeoffs: `DetMath` log/exp and `Math.sqrt` only, for identical
  * trajectories. The log step-size change is capped at 1 per round. Once a
@@ -48,6 +50,13 @@ const MAX_STEP = 1e12;
 const MAX_AXIS_RATIO = 1e7;
 /** C's diagonal moves into `scale` when its largest entry exceeds its smallest by this factor. */
 const MAX_VARIANCE_RATIO = 1e8;
+/**
+ * C moves into the linear transform `tf` when its longest axis exceeds its
+ * shortest by this factor: condition number 1e12, pycma's
+ * `_alleviate_conditioning_condition`. Well below `MAX_AXIS_RATIO`, so the
+ * search has room left after the move.
+ */
+const LINEARISE_AXIS_RATIO = 1e6;
 /**
  * Margin of the box transform, as a fraction of the box on each side. pycma
  * uses max(1, |bound|)/20 in the units of the variable, which is 0.05 for a
@@ -82,12 +91,21 @@ export interface Cma {
   readonly start: Float64Array | undefined;
   readonly lo: Float64Array;
   readonly hi: Float64Array;
-  /** Mean, in internal coordinates (may leave [0, 1]; `fold` maps it into the box). */
+  /** Mean, in internal coordinates u (may leave [0, 1]; `fold` maps it into the box). */
   readonly mean: Float64Array;
   /** Covariance in units of `scale`; only the upper triangle is kept. */
   readonly C: Float64Array;
   /** Per-coordinate factor S: all 1 until the conditioning relief moves C's diagonal into it. */
   readonly scale: Float64Array;
+  /**
+   * Row-major linear map T: the internal coordinate of a candidate is
+   * u = mean + sigma·T·S·y, which `fold` maps into the box. Identity (and unread) until `tilted`.
+   */
+  readonly tf: Float64Array;
+  /** Largest standard deviation of a coordinate of u at the last factorisation, per unit sigma; only read once `tilted`. */
+  widest: number;
+  /** Whether `tf` has taken C's tilted conditioning; happens once, as in pycma. */
+  tilted: boolean;
   /** Eigenvectors of C in columns, and the square roots of its eigenvalues. */
   readonly B: Float64Array;
   readonly D: Float64Array;
@@ -100,6 +118,8 @@ export interface Cma {
   readonly t: Float64Array;
   readonly yw: Float64Array;
   readonly zw: Float64Array;
+  /** S·y of one candidate, or of the weighted mean step; scratch of length n. */
+  readonly g: Float64Array;
   sigma: number;
   /** (1 - cs)^(2·updates), for the step-size path's start-up correction. */
   decay: number;
@@ -182,6 +202,9 @@ export function make(
     mean: new Float64Array(n),
     C: identity(n),
     scale: new Float64Array(n).fill(1),
+    tf: identity(n),
+    widest: 1,
+    tilted: false,
     B: identity(n),
     D: new Float64Array(n).fill(1),
     pc: new Float64Array(n),
@@ -191,6 +214,7 @@ export function make(
     t: new Float64Array(n),
     yw: new Float64Array(n),
     zw: new Float64Array(n),
+    g: new Float64Array(n),
     sigma,
     decay: 1,
     updates: 0,
@@ -261,7 +285,7 @@ export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void 
     es.started = true;
     place(es, rng);
   }
-  const { n, lambda, mean, B, D, Z, Y, t, lo, hi, scale } = es;
+  const { n, lambda, mean, B, D, Z, Y, t, g, lo, hi, scale, tf, tilted } = es;
   const sigma = es.sigma;
   for (let k = 0; k < lambda; k++) {
     const row = k * n;
@@ -270,17 +294,23 @@ export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void 
       Z[row + j] = z;
       t[j] = D[j]! * z;
     }
-    const x = batch[k]!;
     for (let i = 0; i < n; i++) {
       let y = 0;
       for (let j = 0; j < n; j++) y += B[i * n + j]! * t[j]!;
       Y[row + i] = y;
-      const u = fold(mean[i]! + sigma * (scale[i]! * y));
-      const l = lo[i]!;
-      const h = hi[i]!;
-      const v = l + (h - l) * u;
+      g[i] = scale[i]! * y;
+    }
+    const x = batch[k]!;
+    for (let i = 0; i < n; i++) {
+      let step = g[i]!;
+      if (tilted) {
+        step = 0;
+        for (let j = 0; j < n; j++) step += tf[i * n + j]! * g[j]!;
+      }
+      const u = fold(mean[i]! + sigma * step);
+      const v = lo[i]! + (hi[i]! - lo[i]!) * u;
       // The rounding of l + (h - l)·u may step outside; NaN goes to l, so a gene is never NaN.
-      x[i] = v >= l ? (v <= h ? v : h) : l;
+      x[i] = v >= lo[i]! ? (v <= hi[i]! ? v : hi[i]!) : lo[i]!;
     }
   }
 }
@@ -293,7 +323,8 @@ export function sample(es: Cma, batch: readonly Float64Array[], rng: Rng): void 
  */
 export function update(es: Cma, order: Int32Array, viol: Float64Array, score: Float64Array): void {
   if (es.converged) return;
-  const { n, lambda, mu, weights, B, pc, ps, Y, Z, C, yw, zw, mean, cs, cc, c1, cmu, mueff } = es;
+  const { n, lambda, mu, weights, B, pc, ps, Y, Z, C, yw, zw, g, mean, cs, cc, c1, cmu, mueff } =
+    es;
   const scale = es.scale;
   const sigma = es.sigma;
   yw.fill(0);
@@ -306,7 +337,16 @@ export function update(es: Cma, order: Int32Array, viol: Float64Array, score: Fl
       zw[i] = zw[i]! + w * Z[row + i]!;
     }
   }
-  for (let i = 0; i < n; i++) mean[i] = mean[i]! + sigma * (scale[i]! * yw[i]!);
+  // The mean moves in u, by T·S·yw: it never goes through T⁻¹, so it keeps its precision.
+  for (let i = 0; i < n; i++) g[i] = scale[i]! * yw[i]!;
+  for (let i = 0; i < n; i++) {
+    let step = g[i]!;
+    if (es.tilted) {
+      step = 0;
+      for (let j = 0; j < n; j++) step += es.tf[i * n + j]! * g[j]!;
+    }
+    mean[i] = mean[i]! + sigma * step;
+  }
   // Eq. 43, with C^(-1/2)·yw = B·zw.
   const a = Math.sqrt(cs * (2 - cs) * mueff);
   let ps2 = 0;
@@ -375,18 +415,107 @@ function relieve(es: Cma): void {
   }
 }
 
-/** Relieves C's diagonal if needed, then recomputes B and D from C. */
+/**
+ * Relieves C's diagonal if needed, then recomputes B and D from C, then moves a
+ * tilted conditioning into `tf` once (see `linearise`).
+ */
 function factorise(es: Cma): void {
   const { n, C, B, D, t } = es;
   relieve(es);
+  // pycma's repair of a covariance that lost positive definiteness: add the old
+  // smallest eigenvalue to the diagonal, twice as much on each retry. The loop
+  // ends at the latest when the amount reaches infinity: the next
+  // decomposition is NaN, and NaN is not <= 0.
+  let repair = Infinity;
+  for (let i = 0; i < n; i++) repair = Math.min(repair, D[i]! * D[i]!);
+  let min = Infinity;
+  let max = 0;
+  for (;;) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i; j < n; j++) {
+        B[i * n + j] = C[i * n + j]!;
+        B[j * n + i] = C[i * n + j]!;
+      }
+    }
+    symmetric(B, D, t, n);
+    let lowest = Infinity;
+    for (let i = 0; i < n; i++) lowest = Math.min(lowest, D[i]!);
+    if (!(lowest <= 0)) break;
+    for (let i = 0; i < n; i++) C[i * n + i] = C[i * n + i]! + repair;
+    repair *= 2;
+  }
   for (let i = 0; i < n; i++) {
-    for (let j = i; j < n; j++) {
-      B[i * n + j] = C[i * n + j]!;
-      B[j * n + i] = C[i * n + j]!;
+    D[i] = Math.sqrt(Math.max(D[i]!, MIN_EIGENVALUE));
+    min = Math.min(min, D[i]!);
+    max = Math.max(max, D[i]!);
+  }
+  if (!es.tilted && max >= LINEARISE_AXIS_RATIO * min) linearise(es);
+  if (es.tilted) es.widest = coordinateSpread(es);
+}
+
+/**
+ * pycma's `alleviate_conditioning`, done once: T = S·B·D·Bᵀ takes the shape of
+ * the sampled covariance S·C·S (C = B·D²·Bᵀ), and C, B, D and S become the
+ * identity, so the distribution of u is unchanged. The rank-one path follows
+ * into the new coordinate, pc ← B·D⁻¹·Bᵀ·pc; the step-size path is already in
+ * C^(-1/2) units and stays; the mean is in u and stays. A later `relieve`
+ * still moves a spread of the new C's diagonal into `scale`, but C is never
+ * moved into T twice. O(n³), once.
+ */
+function linearise(es: Cma): void {
+  const { n, C, B, D, scale, pc, tf } = es;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      let v = 0;
+      for (let k = 0; k < n; k++) v += B[i * n + k]! * D[k]! * B[j * n + k]!;
+      tf[i * n + j] = scale[i]! * v;
     }
   }
-  symmetric(B, D, t, n);
-  for (let i = 0; i < n; i++) D[i] = Math.sqrt(Math.max(D[i]!, MIN_EIGENVALUE));
+  inverseShape(es, pc, pc);
+  es.tilted = true;
+  C.fill(0);
+  B.fill(0);
+  for (let i = 0; i < n; i++) {
+    C[i * n + i] = 1;
+    B[i * n + i] = 1;
+    D[i] = 1;
+    scale[i] = 1;
+  }
+}
+
+/** `out` = B·D⁻¹·Bᵀ·`v`, the inverse of C^(1/2) applied to `v`; `out` may be `v`. Scratch: `t`. */
+function inverseShape(es: Cma, v: Float64Array, out: Float64Array): void {
+  const { n, B, D, t } = es;
+  for (let k = 0; k < n; k++) {
+    let a = 0;
+    for (let i = 0; i < n; i++) a += B[i * n + k]! * v[i]!;
+    t[k] = a / D[k]!;
+  }
+  for (let i = 0; i < n; i++) {
+    let a = 0;
+    for (let k = 0; k < n; k++) a += B[i * n + k]! * t[k]!;
+    out[i] = a;
+  }
+}
+
+/**
+ * The largest standard deviation of one coordinate of u per unit sigma, once
+ * `tf` is in use: var(u_i) = Σ_k D_k² (Σ_j T_ij·S_j·B_jk)². O(n³).
+ */
+function coordinateSpread(es: Cma): number {
+  const { n, B, D, scale, tf, t } = es;
+  let widest = 0;
+  for (let i = 0; i < n; i++) {
+    t.fill(0);
+    for (let j = 0; j < n; j++) {
+      const a = tf[i * n + j]! * scale[j]!;
+      for (let k = 0; k < n; k++) t[k] = t[k]! + a * B[j * n + k]!;
+    }
+    let variance = 0;
+    for (let k = 0; k < n; k++) variance += D[k]! * D[k]! * t[k]! * t[k]!;
+    widest = Math.max(widest, Math.sqrt(variance));
+  }
+  return widest;
 }
 
 /** Whether the search can make no more progress (NaN anywhere in D, C, S or sigma counts). */
@@ -401,7 +530,7 @@ function collapsed(es: Cma): boolean {
     widest = Math.max(widest, scale[i]! * Math.sqrt(C[i * n + i]!));
   }
   // The largest standard deviation of one coordinate, as a fraction of the box.
-  const step = es.sigma * widest;
+  const step = es.sigma * (es.tilted ? es.widest : widest);
   return (
     !(step >= MIN_STEP && step < MAX_STEP) ||
     !(max <= MAX_AXIS_RATIO * min) ||

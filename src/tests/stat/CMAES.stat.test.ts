@@ -10,6 +10,13 @@
 // over 3000 seeds): the smooth box transform squeezes the far samples of an
 // initial step of 3 in a box of width 10, as pycma's does (about 23700 median
 // on the cigar there).
+//
+// C-S2 (condition 1e14, tilted by 0.6 rad, d = 2, 20000 evaluations, seeds
+// 5000..5599): the linear relief solved 437 of 600 runs to 1e-8 (median 852
+// evaluations); without it 20 of 600 (stopReason "converged" short of the
+// target). With 40 runs and a limit of 12 solved, an intact search falls short
+// with probability about 3e-9 (p = 0.73) and the mutant reaches it with about
+// 4e-9 (p = 0.033). pycma solves 141 of 153 on the benchmark's rotated problem.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as CMAES from "../../CMAES.ts";
@@ -25,6 +32,9 @@ const replay = `GENETIC_SEED=${seed} npm run test:stat`;
 
 const D = 10;
 const LIMIT = 50_000;
+const TILTED_RUNS = 40;
+const TILTED_NEEDED = 12;
+const TILTED_BUDGET = 20_000;
 
 /** A random orthogonal matrix (Gram-Schmidt over Gaussians). */
 function rotation(rng: Random.Rng): number[][] {
@@ -76,4 +86,25 @@ describe(`CMAES statistics (${replay})`, () => {
       assert.ok(runs[2]! <= LIMIT, `${replay}: evaluations ${runs.join(", ")}`);
     });
   }
+  it(`C-S2: ellipsoid of condition 1e14 tilted against the variables, d = 2: at least ${TILTED_NEEDED} of ${TILTED_RUNS} runs reach 1e-8 within ${TILTED_BUDGET} evaluations (catches a missing linear relief of the covariance)`, () => {
+    const c = Math.cos(0.6);
+    const s = Math.sin(0.6);
+    let solved = 0;
+    for (let k = 0; k < TILTED_RUNS; k++) {
+      const es = CMAES.makeExn({
+        lower: [-5, -5],
+        upper: [5, 5],
+        sense: "minimize",
+        seed: seed + BigInt(k),
+        fitness: (x) => {
+          const a = c * (x[0]! - 1.5) + s * (x[1]! + 2);
+          const b = -s * (x[0]! - 1.5) + c * (x[1]! + 2);
+          return a * a + 1e14 * b * b;
+        },
+      });
+      const out = GA.run(es, [Stop.target(1e-8), Stop.evaluations(TILTED_BUDGET)]);
+      if (out.stopReason === "target") solved++;
+    }
+    assert.ok(solved >= TILTED_NEEDED, `${replay}: ${solved} of ${TILTED_RUNS} runs solved`);
+  });
 });

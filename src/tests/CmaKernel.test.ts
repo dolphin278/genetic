@@ -325,7 +325,7 @@ describe("CmaKernel convergence", () => {
     assert.equal(es.converged, true);
   });
 
-  it("an axis ratio above 1e7 along a tilted axis converges, one below does not (catches a degenerate C going unnoticed)", () => {
+  it("an axis ratio above 1e7 along a tilted axis converges once the linear relief is spent, one below does not (catches a degenerate C going unnoticed)", () => {
     for (const [variance, expected] of [
       [1e16, true],
       [1e12, false],
@@ -335,9 +335,18 @@ describe("CmaKernel convergence", () => {
       es.C[0] = (variance + 1) / 2;
       es.C[1] = (variance - 1) / 2;
       es.C[3] = (variance + 1) / 2;
+      es.tilted = true;
       step(es);
       assert.equal(es.converged, expected, String(variance));
     }
+  });
+
+  it("an axis ratio above 1e7 is relieved, not converged, while the linear relief is unspent (catches a collapse test that fires before the relief can act)", () => {
+    const es = engine(undefined);
+    tilt(es, 1e16);
+    step(es);
+    assert.equal(es.tilted, true);
+    assert.equal(es.converged, false);
   });
 
   it("measures the step in box units, through scale (catches a relieved search judged by sigma and C alone)", () => {
@@ -439,5 +448,161 @@ describe("CmaKernel conditioning relief", () => {
       [plain[0]! * 2, plain[1]! * 0.25, plain[2]! * 2, plain[3]! * 0.25],
       "offsets",
     );
+  });
+});
+
+/** The covariance after one batch of zero steps from `pc = 0`: only the decay, `keep · C`. */
+function decayed(es: CmaKernel.Cma): number {
+  return 1 - es.c1 - es.cmu * es.weightSum;
+}
+
+function stillStep(es: CmaKernel.Cma): void {
+  CmaKernel.sample(es, batchOf(6, 2), ScriptedRng.make(stillDraws()));
+  CmaKernel.update(es, Int32Array.of(0, 1, 2, 3, 4, 5), zeros, distinct);
+}
+
+/** Variance `variance` along (1, 1) and 1 across it: equal diagonal, so no coordinate relief applies. */
+function tilt(es: CmaKernel.Cma, variance: number): void {
+  es.C[0] = (variance + 1) / 2;
+  es.C[1] = (variance - 1) / 2;
+  es.C[3] = (variance + 1) / 2;
+}
+
+describe("CmaKernel linear relief", () => {
+  it("moves C into tf at condition 1e12 and not below (catches a threshold off by orders of magnitude, or no relief)", () => {
+    for (const [variance, expected] of [
+      [1e13, true],
+      [1e11, false],
+    ] as const) {
+      const es = engine([0, 5]);
+      tilt(es, variance);
+      stillStep(es);
+      assert.equal(es.tilted, expected, String(variance));
+    }
+  });
+
+  it("leaves tf with tf·tfᵀ equal to the sampled covariance and C, B, D, scale the identity (catches a relief that changes the distribution)", () => {
+    const es = engine([0, 5]);
+    tilt(es, 1e13);
+    const keep = decayed(es);
+    const before = [es.C[0]!, es.C[1]!, es.C[3]!].map((v) => keep * v);
+    stillStep(es);
+    assert.equal(es.tilted, true);
+    const { tf } = es;
+    near(
+      [
+        tf[0]! * tf[0]! + tf[1]! * tf[1]!,
+        tf[0]! * tf[2]! + tf[1]! * tf[3]!,
+        tf[2]! * tf[2]! + tf[3]! * tf[3]!,
+      ],
+      before,
+      "tf tfT",
+    );
+    assert.deepEqual(Array.from(es.C), [1, 0, 0, 1]);
+    assert.deepEqual(Array.from(es.B), [1, 0, 0, 1]);
+    assert.deepEqual(Array.from(es.D), [1, 1]);
+    assert.deepEqual(Array.from(es.scale), [1, 1]);
+  });
+
+  it("carries the old scale into tf and leaves the mean where it was (catches scale dropped, or the mean pushed through the inverse)", () => {
+    const es = engine([0, 5]);
+    tilt(es, 1e13);
+    es.scale.set([1, 3]);
+    const keep = decayed(es);
+    const c = [es.C[0]!, es.C[1]!, es.C[3]!].map((v) => keep * v);
+    CmaKernel.sample(es, batchOf(6, 2), ScriptedRng.make(stillDraws()));
+    es.mean.set([0.25, 0.75]);
+    CmaKernel.update(es, Int32Array.of(0, 1, 2, 3, 4, 5), zeros, distinct);
+    assert.equal(es.tilted, true);
+    assert.deepEqual(Array.from(es.mean), [0.25, 0.75]);
+    const { tf } = es;
+    // tf·tfᵀ = S·C·S with S = diag(1, 3).
+    near(
+      [
+        tf[0]! * tf[0]! + tf[1]! * tf[1]!,
+        tf[0]! * tf[2]! + tf[1]! * tf[3]!,
+        tf[2]! * tf[2]! + tf[3]! * tf[3]!,
+      ],
+      [c[0]!, 3 * c[1]!, 9 * c[2]!],
+      "tf tfT",
+    );
+  });
+
+  it("maps the rank-one path through the inverse root, so tf·pc is the old path (catches pc left alone, or scaled by D instead of 1/D)", () => {
+    const es = engine([0, 5]);
+    tilt(es, 1e13);
+    es.pc.set([0.5, 0.25]);
+    stillStep(es);
+    const keepPath = 1 - es.cc;
+    const { tf, pc } = es;
+    // tf has condition 3e6, so the product is only good to about 1e-9.
+    for (const [i, expected] of [keepPath * 0.5, keepPath * 0.25].entries()) {
+      const got = tf[i * 2]! * pc[0]! + tf[i * 2 + 1]! * pc[1]!;
+      assert.ok(Math.abs(got - expected) < 1e-9, `tf pc[${i}]: ${got} vs ${expected}`);
+    }
+  });
+
+  it("happens once: a later ill-conditioned C stays in C (catches the relief repeating and compounding rounding)", () => {
+    const es = engine([0, 5]);
+    tilt(es, 1e13);
+    stillStep(es);
+    const tf = Array.from(es.tf);
+    tilt(es, 1e13);
+    stillStep(es);
+    assert.deepEqual(Array.from(es.tf), tf);
+    assert.ok(es.D[1]! / es.D[0]! > 1e6 || es.D[0]! / es.D[1]! > 1e6);
+  });
+
+  it("applies tf to the offset of every candidate and of the mean step, not its transpose (catches tf skipped in sample or update, or transposed)", () => {
+    const run = (tf: readonly number[]): number[] => {
+      const es = engine([0, 5]);
+      es.sigma = 0.01;
+      es.tilted = true;
+      es.tf.set(tf);
+      const batch = batchOf(6, 2);
+      CmaKernel.sample(es, batch, ScriptedRng.make(words(CALM)));
+      const offsets = [batch[0]![0]! / 2, (batch[0]![1]! - 5) / 10];
+      CmaKernel.update(es, Int32Array.of(2, 0, 3, 5, 1, 4), zeros, distinct);
+      return [...offsets, es.mean[0]! - 0.5, es.mean[1]! - 0.5];
+    };
+    const plain = run([1, 0, 0, 1]);
+    const skewed = run([2, 1, 0, 0.25]);
+    near(
+      skewed,
+      [2 * plain[0]! + plain[1]!, 0.25 * plain[1]!, 2 * plain[2]! + plain[3]!, 0.25 * plain[3]!],
+      "offsets",
+    );
+  });
+
+  it("measures the step through tf and scale, per coordinate of u (catches the collapse test ignoring tf, or scale inside tf)", () => {
+    const es = engine([0, 5]);
+    es.tilted = true;
+    es.tf.set([3, 4, 0, 1]);
+    es.scale.set([1, 2]);
+    stillStep(es);
+    // Row 0 of tf·S·C·S·tfᵀ with C = keep·I: keep·(3² + (4·2)²).
+    near([es.widest ** 2], [decayed(es) * (9 + 64)], "widest");
+  });
+
+  it("a search whose tf shrinks every coordinate below 1e-12 of the box converges (catches the step measured before tf)", () => {
+    const es = engine([0, 5]);
+    es.tilted = true;
+    es.tf.set([1e-14, 0, 0, 1e-14]);
+    stillStep(es);
+    assert.equal(es.converged, true);
+  });
+});
+
+describe("CmaKernel positive definiteness", () => {
+  it("repairs a covariance with a negative eigenvalue by adding the old smallest eigenvalue, doubling per retry (catches a floor at 1e-30 that makes axis ratios of 1e15, or a repair that does not double)", () => {
+    const es = engine([0, 5]);
+    // Eigenvalues 6 and -4 (along (1, 1) and (1, -1)); D starts at 1, so the amounts are 1, 2, 4.
+    es.C.set([1, 5, 0, 1]);
+    stillStep(es);
+    const keep = decayed(es);
+    // Each retry adds to the diagonal; -4·keep + 1 + 2 + 4 > 0 is the first sum that does.
+    near([es.C[0]!, es.C[1]!, es.C[3]!], [keep + 7, 5 * keep, keep + 7], "C");
+    assert.ok(es.D[0]! > 0.1 && es.D[1]! > 0.1, Array.from(es.D).join());
+    near([es.D[0]! ** 2 + es.D[1]! ** 2], [2 * (keep + 7)], "trace");
   });
 });

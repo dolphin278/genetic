@@ -18,7 +18,10 @@ seed read this section to learn whether their run still reproduces.
   `GA.Ga`, so `GA.run`, `runAsync`, `steps`, `ask`/`tell`, `Stop` and
   `Progress` work unchanged. Candidates stay inside the box through a smooth
   transform (pycma's), so an optimum on a bound is approached as fast as pycma
-  does. Runs are the same bit for bit on every runtime.
+  does. Like pycma, it moves badly scaled variables and a tilted covariance of
+  condition 1e12 out of the search distribution, so ellipsoids tilted against
+  the variables with condition 1e14 are solved. Runs are the same bit for bit
+  on every runtime.
 - `GA.converged(ga)`: true once a CMA-ES search has collapsed, for `ask`/`tell`
   loops. Always false for a `GA.make*` engine.
 - `genetic/NSGA2`: optimise several objectives at once with NSGA-II and get the
